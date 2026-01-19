@@ -1,0 +1,774 @@
+﻿@{
+    ViewData["Title"] = "Checkout";
+}
+
+<link rel="stylesheet" href="~/css/site.css" />
+<link rel="stylesheet" href="~/css/Checkout.css" />
+<style>
+    /* ========== STOCK ERROR MODAL ========== */
+    .stock-error-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(10px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 999999;
+        animation: fadeIn 0.3s ease;
+    }
+
+        .stock-error-modal-overlay.active {
+            display: flex;
+        }
+
+    .stock-error-modal {
+        background: linear-gradient(135deg, var(--cream) 0%, var(--light-cream) 100%);
+        border: 4px solid #dc3545;
+        border-radius: 25px;
+        padding: 2.5rem;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(220, 53, 69, 0.5);
+        animation: slideUp 0.3s ease;
+        text-align: center;
+    }
+
+    @@keyframes slideUp {
+        from {
+            transform: translateY(50px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .stock-error-icon {
+        width: 90px;
+        height: 90px;
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 10px 30px rgba(220, 53, 69, 0.4);
+        animation: shake 0.5s ease;
+    }
+
+        .stock-error-icon i {
+            font-size: 3rem;
+            color: white;
+        }
+
+    @@keyframes shake {
+        0%, 100% {
+            transform: translateX(0);
+        }
+
+        25% {
+            transform: translateX(-10px);
+        }
+
+        75% {
+            transform: translateX(10px);
+        }
+    }
+
+    .stock-error-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #dc3545;
+        margin-bottom: 1rem;
+    }
+
+    .stock-error-message {
+        font-family: 'Source Serif Pro', serif;
+        font-size: 1.1rem;
+        color: var(--paper-dark);
+        margin-bottom: 1.5rem;
+        line-height: 1.8;
+        white-space: pre-line;
+        text-align: left;
+        background: rgba(220, 53, 69, 0.05);
+        padding: 1.5rem;
+        border-radius: 15px;
+        border: 2px solid rgba(220, 53, 69, 0.2);
+    }
+
+    .stock-error-refund-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 0.8rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .stock-error-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .btn-back-to-cart {
+        flex: 1;
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        color: var(--text-dark);
+        border: none;
+        border-radius: 15px;
+        font-family: 'Source Serif Pro', serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+        .btn-back-to-cart:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 198, 0, 0.6);
+        }
+
+    /* Mobile responsive */
+    @@media (max-width: 768px) {
+        .stock-error-modal {
+            width: 95%;
+            padding: 2rem;
+        }
+
+        .stock-error-icon {
+            width: 70px;
+            height: 70px;
+        }
+
+            .stock-error-icon i {
+                font-size: 2rem;
+            }
+
+        .stock-error-title {
+            font-size: 1.5rem;
+        }
+
+        .stock-error-message {
+            font-size: 1rem;
+            padding: 1rem;
+        }
+
+        .stock-error-actions {
+            flex-direction: column;
+        }
+
+        .btn-back-to-cart {
+            width: 100%;
+        }
+    }
+</style>
+<div class="checkout-page-container">
+    <div class="checkout-content">
+        <div class="checkout-header">
+            <h1><i class="fas fa-credit-card"></i> Checkout</h1>
+            <p>Complete your order securely</p>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="checkout-progress">
+            <div class="progress-step">
+                <span class="step-number">1</span>
+                <span class="step-text">Cart</span>
+            </div>
+            <i class="fas fa-chevron-right progress-arrow"></i>
+            <div class="progress-step active">
+                <span class="step-number">2</span>
+                <span class="step-text">Checkout</span>
+            </div>
+            <i class="fas fa-chevron-right progress-arrow"></i>
+            <div class="progress-step">
+                <span class="step-number">3</span>
+                <span class="step-text">Confirmation</span>
+            </div>
+        </div>
+
+        <div class="checkout-grid">
+            <!-- Checkout Form -->
+            <div class="checkout-form-section">
+                <div class="form-content">
+                    <!-- Pickup Alert -->
+                    <div class="pickup-alert">
+                        <i class="fas fa-store"></i>
+                        <div class="pickup-alert-content">
+                            <h4>Store Pickup Only</h4>
+                            <p>
+                                <strong>The Mystery Leaf</strong><br>
+                                123 Victorian Street, Kuala Lumpur<br>
+                                Open daily: 8:00 AM - 10:00 PM
+                            </p>
+                        </div>
+                    </div>
+
+                    <h2 class="section-title">
+                        <i class="fas fa-user"></i> Customer Information
+                    </h2>
+
+                    <form id="checkoutForm">
+                        <div class="form-group">
+                            <label for="customerName"><i class="fas fa-user"></i>Full Name</label>
+                            <div class="input-icon-wrapper">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text" id="customerName" name="customerName" class="input-with-icon" value="@ViewBag.UserName" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="customerEmail"><i class="fas fa-envelope"></i>Email Address</label>
+                            <div class="input-icon-wrapper">
+                                <i class="fas fa-envelope input-icon"></i>
+                                <input type="email" id="customerEmail" name="customerEmail" class="input-with-icon" value="@ViewBag.UserEmail" required>
+                            </div>
+                        </div>
+
+                        <!-- PHONE NUMBER INPUT -->
+                        <div class="form-group">
+                            <label for="customerPhone"><i class="fas fa-phone"></i>Phone Number</label>
+                            <div class="phone-input-group-single">
+                                <div class="country-code-fixed">
+                                    <i class="fas fa-globe earth-icon"></i>
+                                    <span class="flag-emoji">🇲🇾</span>
+                                    <span class="code-text">+60</span>
+                                </div>
+                                <div class="input-icon-wrapper phone-number-wrapper-full">
+                                    <i class="fas fa-phone input-icon"></i>
+                                    <input type="tel"
+                                           id="phoneNumber"
+                                           class="input-with-icon phone-number-input-full"
+                                           placeholder="123456789"
+                                           maxlength="11"
+                                           required>
+                                    <input type="hidden" id="customerPhone" name="customerPhone">
+                                </div>
+                            </div>
+                            <small class="phone-helper-text">
+                                <i class="fas fa-info-circle"></i>
+                                Enter 9-10 digits (e.g., 123456789)
+                            </small>
+                            <small class="phone-error-text" id="phoneError" style="display: none;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span id="phoneErrorMessage"></span>
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pickupTime"><i class="fas fa-clock"></i>Preferred Pickup Time</label>
+                            <div class="input-icon-wrapper">
+                                <i class="fas fa-clock input-icon"></i>
+                                <select id="pickupTime" name="pickupTime" class="input-with-icon" required>
+                                    <option value="">Select a time slot</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="orderNotes"><i class="fas fa-sticky-note"></i>Order Notes (Optional)</label>
+                            <div class="input-icon-wrapper textarea-wrapper textarea-counter-wrapper">
+                                <i class="fas fa-sticky-note input-icon-textarea"></i>
+                                <textarea id="orderNotes" name="orderNotes" class="input-with-icon-textarea" placeholder="Any special instructions for your order?" rows="3" maxlength="255"></textarea>
+                                <span class="char-counter" id="charCounter">0/255</span>
+                            </div>
+                        </div>
+
+                        <!-- Payment Section -->
+                        <div class="payment-section">
+                            <h2 class="section-title">
+                                <i class="fas fa-lock"></i> Payment Information
+                            </h2>
+
+                            <div class="payment-method-card">
+                                <p><i class="fas fa-credit-card"></i> Credit/ Debit Card Payment</p>
+                            </div>
+
+                            <div class="payment-icons">
+                                <i class="fab fa-cc-visa" title="Visa"></i>
+                                <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+                                <i class="fab fa-cc-amex" title="American Express"></i>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="order-summary-section">
+                <h3 class="summary-title">Order Summary</h3>
+
+                <div class="order-items" id="orderItems"></div>
+
+                <div class="summary-row">
+                    <span class="label">Subtotal</span>
+                    <span class="value" id="subtotal">RM0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Tax (6%)</span>
+                    <span class="value" id="tax">RM0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span class="label">Total</span>
+                    <span class="value" id="total">RM0.00</span>
+                </div>
+
+                <button class="btn-place-order" id="placeOrderBtn" type="button">
+                    <i class="fas fa-check-circle"></i> Place Order
+                </button>
+
+                <div class="secure-badge">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Secure Payment</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Stock Error Modal -->
+    <div class="stock-error-modal-overlay" id="stockErrorModal">
+        <div class="stock-error-modal">
+            <div class="stock-error-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2 class="stock-error-title">Items Sold Out!</h2>
+
+            <div class="stock-error-refund-badge">
+                <i class="fas fa-check-circle"></i>
+                <span>Payment Refunded</span>
+            </div>
+
+            <div class="stock-error-message" id="stockErrorMessage">
+                Loading error details...
+            </div>
+
+            <div class="stock-error-actions">
+                <button class="btn-back-to-cart" onclick="window.location.href='/Cart/Index'">
+                    <i class="fas fa-shopping-cart"></i>
+                    Back to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="spinner"></div>
+        <p>Processing your order...</p>
+        <p style="font-size: 0.9rem; opacity: 0.8;">Please wait a moment</p>
+    </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    // Initialize Stripe
+    const stripe = Stripe('@ViewBag.StripePublishableKey');
+
+    let cart = [];
+
+    // Character counter for order notes
+    function initializeCharCounter() {
+        const orderNotesTextarea = document.getElementById('orderNotes');
+        const charCounter = document.getElementById('charCounter');
+
+        if (orderNotesTextarea && charCounter) {
+            orderNotesTextarea.addEventListener('input', function() {
+                const currentLength = this.value.length;
+                const maxLength = 255;
+
+                charCounter.textContent = `${currentLength}/${maxLength}`;
+
+                charCounter.classList.remove('warning', 'danger');
+
+                if (currentLength >= maxLength) {
+                    charCounter.classList.add('danger');
+                } else if (currentLength >= maxLength * 0.8) {
+                    charCounter.classList.add('warning');
+                }
+            });
+        }
+    }
+
+    // PHONE VALIDATION - FIXED
+    function initializePhoneValidation() {
+        const phoneInput = document.getElementById('phoneNumber');
+        const hiddenPhone = document.getElementById('customerPhone');
+        const phoneError = document.getElementById('phoneError');
+        const phoneErrorMessage = document.getElementById('phoneErrorMessage');
+
+        if (phoneInput && hiddenPhone) {
+            function validatePhone() {
+                let number = phoneInput.value.replace(/\D/g, ''); // Only digits
+
+                console.log('CHECKOUT - User typed:', number);
+
+                // Max 10 digits (user input without 0)
+                if (number.length > 10) {
+                    number = number.substring(0, 10);
+                    phoneInput.value = number;
+                }
+
+                // Build what we'll store: 0 + user input
+                const fullPhone = '0' + number;
+
+                // Update hidden field
+                hiddenPhone.value = fullPhone;
+                console.log('CHECKOUT - Will store:', fullPhone);
+
+                // Validation - REMOVE valid class, only show invalid
+                phoneInput.classList.remove('valid', 'invalid');
+                phoneError.style.display = 'none';
+
+                if (number.length === 0) {
+                    return true;
+                } else if (number.length < 9) {
+                    phoneInput.classList.add('invalid');
+                    phoneError.style.display = 'flex';
+                    phoneErrorMessage.textContent = `Too short. Need at least 9 digits (currently ${number.length})`;
+                    return false;
+                } else if (number.length >= 9 && number.length <= 10) {
+                    // DON'T add 'valid' class - just remove 'invalid'
+                    phoneError.style.display = 'none';
+                    return true;
+                }
+
+                return true;
+            }
+
+            // Only allow numbers
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value;
+                value = value.replace(/\D/g, '');
+                e.target.value = value;
+                validatePhone();
+            });
+
+            // Prevent non numeric keys
+            phoneInput.addEventListener('keypress', function(e) {
+                const char = String.fromCharCode(e.which);
+                if (!/[0-9]/.test(char) && e.which !== 0 && e.which !== 8) {
+                    e.preventDefault();
+                }
+            });
+
+            phoneInput.addEventListener('blur', validatePhone);
+            validatePhone();
+        }
+    }
+
+    function loadCart() {
+        const savedCart = localStorage.getItem('cart');
+        if (savedCart) {
+            cart = JSON.parse(savedCart);
+        }
+
+        console.log('Loaded cart from localStorage:', cart);
+        cart.forEach((item, index) => {
+            console.log(`Item ${index}: ${item.name}`);
+            console.log('Customizations:', item.customizations);
+            console.log('Type of customizations:', typeof item.customizations);
+        });
+
+        if (cart.length === 0) {
+            window.location.href = '/Cart/Index';
+            return;
+        }
+
+        displayOrderSummary();
+        initializeTimeSlots();
+        initializeCharCounter();
+        initializePhoneValidation();
+    }
+
+    function initializeTimeSlots() {
+        const pickupTimeSelect = document.getElementById('pickupTime');
+        const now = new Date();
+        const currentHour = now.getHours();
+        const currentMinute = now.getMinutes();
+
+        pickupTimeSelect.innerHTML = '';
+
+        const isShopClosed = currentHour < 8 || currentHour >= 22;
+
+        if (isShopClosed) {
+            const closedOption = document.createElement('option');
+            closedOption.value = '';
+            closedOption.textContent = 'Shop is Closed (Open 8:00 AM - 10:00 PM)';
+            closedOption.disabled = true;
+            closedOption.selected = true;
+            pickupTimeSelect.appendChild(closedOption);
+
+            pickupTimeSelect.disabled = true;
+            pickupTimeSelect.style.cursor = 'not-allowed';
+            pickupTimeSelect.style.opacity = '0.6';
+
+            console.log(`Shop is closed. Current time: ${currentHour}:${currentMinute}`);
+            return;
+        }
+
+        pickupTimeSelect.disabled = false;
+        pickupTimeSelect.style.cursor = 'pointer';
+        pickupTimeSelect.style.opacity = '1';
+
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'Select a time slot';
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        pickupTimeSelect.appendChild(defaultOption);
+
+        const asapOption = document.createElement('option');
+        asapOption.value = 'ASAP';
+        asapOption.textContent = 'ASAP (As Soon As Possible)';
+        pickupTimeSelect.appendChild(asapOption);
+
+        const timeSlots = [
+            { value: '8:00-9:00', start: 8, display: '8:00 AM - 9:00 AM' },
+            { value: '9:00-10:00', start: 9, display: '9:00 AM - 10:00 AM' },
+            { value: '10:00-11:00', start: 10, display: '10:00 AM - 11:00 AM' },
+            { value: '11:00-12:00', start: 11, display: '11:00 AM - 12:00 PM' },
+            { value: '12:00-13:00', start: 12, display: '12:00 PM - 1:00 PM' },
+            { value: '13:00-14:00', start: 13, display: '1:00 PM - 2:00 PM' },
+            { value: '14:00-15:00', start: 14, display: '2:00 PM - 3:00 PM' },
+            { value: '15:00-16:00', start: 15, display: '3:00 PM - 4:00 PM' },
+            { value: '16:00-17:00', start: 16, display: '4:00 PM - 5:00 PM' },
+            { value: '17:00-18:00', start: 17, display: '5:00 PM - 6:00 PM' },
+            { value: '18:00-19:00', start: 18, display: '6:00 PM - 7:00 PM' },
+            { value: '19:00-20:00', start: 19, display: '7:00 PM - 8:00 PM' },
+            { value: '20:00-21:00', start: 20, display: '8:00 PM - 9:00 PM' },
+            { value: '21:00-22:00', start: 21, display: '9:00 PM - 10:00 PM' }
+        ];
+
+        timeSlots.forEach(slot => {
+            const option = document.createElement('option');
+            option.value = slot.value;
+            option.textContent = slot.display;
+
+            if (slot.start < currentHour || (slot.start === currentHour && currentMinute > 30)) {
+                option.disabled = true;
+                option.textContent = slot.display + ' (Past)';
+                option.style.color = '#999';
+            }
+
+            pickupTimeSelect.appendChild(option);
+        });
+
+        console.log(`Shop is open. Current time: ${currentHour}:${currentMinute}`);
+    }
+
+    function displayOrderSummary() {
+        const orderItemsContainer = document.getElementById('orderItems');
+
+        orderItemsContainer.innerHTML = cart.map(item => `
+            <div class="order-item">
+                <img src="${item.image || '/images/logo.png'}" alt="${item.name}" class="item-image">
+                <div class="item-info">
+                    <div class="item-info-name">${item.name}</div>
+                    <div class="item-info-details">Qty: ${item.quantity} × RM${item.price.toFixed(2)}</div>
+                </div>
+                <div class="item-price">RM${(item.price * item.quantity).toFixed(2)}</div>
+            </div>
+        `).join('');
+
+        updateTotals();
+    }
+
+    function updateTotals() {
+        // Round each item total first, then sum
+        const subtotal = cart.reduce((sum, item) => {
+            const itemTotal = Math.round(item.price * item.quantity * 100) / 100;
+            return Math.round((sum + itemTotal) * 100) / 100;
+        }, 0);
+
+        // Calculate tax with rounding
+        const tax = Math.round(subtotal * 0.06 * 100) / 100;
+
+        // Calculate total with rounding
+        const total = Math.round((subtotal + tax) * 100) / 100;
+
+        // Update display
+        document.getElementById('subtotal').textContent = `RM${subtotal.toFixed(2)}`;
+        document.getElementById('tax').textContent = `RM${tax.toFixed(2)}`;
+        document.getElementById('total').textContent = `RM${total.toFixed(2)}`;
+
+        // Debug log
+        console.log('Client Calculation:');
+        console.log(`Subtotal: RM${subtotal.toFixed(4)}`);
+        console.log(`Tax (6%): RM${tax.toFixed(4)}`);
+        console.log(`Total: RM${total.toFixed(4)}`);
+
+        return { subtotal, tax, total };
+    }
+
+    document.getElementById('placeOrderBtn').addEventListener('click', async function (e) {
+        e.preventDefault();
+
+        const form = document.getElementById('checkoutForm');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        // PHONE VALIDATION
+        const phoneInput = document.getElementById('phoneNumber');
+        const phoneNumber = phoneInput.value.replace(/\D/g, '');
+
+        // Build full number with leading 0
+        const fullPhone = '0' + phoneNumber;
+
+        console.log('PLACE ORDER - User typed:', phoneNumber);
+        console.log('PLACE ORDER - Sending to server:', fullPhone);
+
+        // Validate length (should be 10-11 digits total with the 0)
+        if (fullPhone.length < 10) {
+            alert('Phone number is too short. Please enter at least 9 digits (e.g., 123456789)');
+            phoneInput.focus();
+            return;
+        }
+
+        if (fullPhone.length > 12) {
+            alert('Phone number is too long. Maximum 11 digits allowed (after adding 0).');
+            phoneInput.focus();
+            return;
+        }
+
+        // CHECK IF SHOP IS CLOSED
+        const now = new Date();
+        const currentHour = now.getHours();
+        if (currentHour < 8 || currentHour >= 22) {
+            alert('Sorry, our shop is closed. We are open from 8:00 AM to 10:00 PM.');
+            return;
+        }
+
+        // Show loading
+        document.getElementById('loadingOverlay').classList.add('active');
+        this.disabled = true;
+
+        try {
+            // Collect form data
+            const formData = {
+                customerName: document.getElementById('customerName').value.trim(),
+                customerEmail: document.getElementById('customerEmail').value.trim(),
+                customerPhone: document.getElementById('customerPhone').value.trim(),
+                pickupTime: document.getElementById('pickupTime').value,
+                orderNotes: document.getElementById('orderNotes').value.trim() || null
+            };
+
+            // Validate
+            if (!formData.customerName || !formData.customerEmail || !formData.customerPhone || !formData.pickupTime) {
+                throw new Error('Please fill in all required fields');
+            }
+
+            console.log('FINAL PHONE IN FORM DATA:', formData.customerPhone);
+
+            // Calculate total
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.06;
+            const total = subtotal + tax;
+
+            // Prepare cart data
+            const cartData = {
+                Items: cart.map(item => ({
+                    Id: item.productId || item.id || "",
+                    Name: item.name,
+                    Price: item.price,
+                    BasePrice: item.basePrice || item.price,
+                    Quantity: item.quantity,
+                    Image: item.image,
+                    Customizations: JSON.stringify(item.customizations || {})
+                })),
+                Total: total,
+                PickupTime: formData.pickupTime,
+                OrderNotes: formData.orderNotes
+            };
+
+            console.log('CartData:', JSON.stringify(cartData, null, 2));
+
+            // Call CreateCheckoutSession
+            const response = await fetch('/Cart/CreateCheckoutSession', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(cartData)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(data.message || 'Failed to create checkout session');
+            }
+
+            // Redirect to Stripe Checkout
+            const result = await stripe.redirectToCheckout({
+                sessionId: data.sessionId
+            });
+
+            if (result.error) {
+                throw new Error(result.error.message);
+            }
+
+        } catch (error) {
+            console.error('Checkout error:', error);
+            alert(`Checkout Error: ${error.message}`);
+
+            document.getElementById('loadingOverlay').classList.remove('active');
+            document.getElementById('placeOrderBtn').disabled = false;
+        }
+    });
+
+    loadCart();
+    // ========== CHECK FOR STOCK ERROR FROM TEMPDATA ==========
+    document.addEventListener('DOMContentLoaded', function() {
+        const stockError = '@TempData["StockError"]';
+        const refundIssued = '@TempData["RefundIssued"]';
+
+        if (stockError && stockError !== '') {
+            console.log('STOCK ERROR DETECTED:', stockError);
+
+            const modal = document.getElementById('stockErrorModal');
+            const message = document.getElementById('stockErrorMessage');
+
+            // Decode the error message (handles escaped newlines)
+            const decodedMessage = stockError.replace(/\\n/g, '\n');
+            message.textContent = decodedMessage;
+
+            // Show modal
+            modal.classList.add('active');
+
+            // Prevent page interaction
+            document.body.style.overflow = 'hidden';
+        }
+    });
+
+    // Prevent modal close by clicking outside
+    document.getElementById('stockErrorModal')?.addEventListener('click', function(e) {
+        // Only close if clicking the button, not the overlay
+        if (e.target === this) {
+            e.stopPropagation();
+        }
+    });
+</script>

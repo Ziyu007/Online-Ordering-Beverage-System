@@ -1,0 +1,48 @@
+﻿
+@model Mini_Project.ViewModels.InventoryStatsVM
+
+<link rel="stylesheet" href="~/css/InventoryManagement.css" asp-append-version="true" />
+
+<div class="product-stat-card">
+    <div class="product-stat-icon" style="background:#C19A5B; color:white;">
+        <i class="fas fa-clipboard-list"></i>
+    </div>
+    <div class="product-stat-content">
+        <h3>@Model.TotalAdjustments</h3>
+        <p>Total Adjustments</p>
+        <span class="product-stat-sub">All stock transactions</span>
+    </div>
+</div>
+
+<div class="product-stat-card">
+    <div class="product-stat-icon" style="background:#1E8F3A;">
+        <i class="fas fa-arrow-down"></i>
+    </div>
+    <div class="product-stat-content">
+        <h3>@Model.IncomingCount</h3>
+        <p>Incoming Stock</p>
+        <span class="product-stat-sub">Stock added to inventory</span>
+    </div>
+</div>
+
+<div class="product-stat-card">
+    <div class="product-stat-icon" style="background:#DFA100;">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+    <div class="product-stat-content">
+        <h3>@Model.OutgoingCount</h3>
+        <p>Outgoing Stock</p>
+        <span class="product-stat-sub">Stock removed from inventory</span>
+    </div>
+</div>
+
+<div class="product-stat-card">
+    <div class="product-stat-icon" style="background:#D9534F;">
+        <i class="fas fa-calendar-day"></i>
+    </div>
+    <div class="product-stat-content">
+        <h3>@Model.TodayCount</h3>
+        <p>Today's Adjustments</p>
+        <span class="product-stat-sub">Transactions today</span>
+    </div>
+</div>

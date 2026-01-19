@@ -1,0 +1,387 @@
+﻿@{
+	ViewData["Title"] = "Home";
+}
+
+<!-- Full Width Hero Carousel -->
+<section class="hero-carousel" id="home">
+	<div class="carousel-track" id="carouselTrack">
+		<!-- Slide 1 -->
+		<div class="carousel-slide">
+			<img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" alt="Traditional English Coffee House">
+			<div class="carousel-overlay">
+				<h1 class="hero-title fade-in">
+					THE<br>
+					MYSTERY<br>
+					<span style="color: var(--gold);">LEAF</span>
+				</h1>
+				<p class="hero-subtitle fade-in delay-1">
+					Where every cup tells a story... and every leaf holds a secret
+				</p>
+				@if (Context.Session.GetInt32("UserId") != null)
+				{
+					<a href="#menu" class="btn btn-lg fade-in delay-2"><i class="fas fa-coffee me-2"></i>Browse Our Menu</a>
+				}
+				else
+				{
+					<a href="/Account/Register" class="btn btn-lg fade-in delay-2"><i class="fas fa-user-plus me-2"></i>Join The Mystery</a>
+				}
+			</div>
+		</div>
+
+		<!-- Slide 2 -->
+		<div class="carousel-slide">
+			<img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" alt="Coffee Brewing">
+			<div class="carousel-overlay">
+				<h1 class="hero-title fade-in">
+					THE<br>
+					MYSTERY<br>
+					<span style="color: var(--gold);">LEAF</span>
+				</h1>
+				<p class="hero-subtitle fade-in delay-1">Established 1892 - London's Finest Coffee & Tea Experience</p>
+				@if (Context.Session.GetInt32("UserId") != null)
+				{
+					<a href="#menu" class="btn btn-lg fade-in delay-2"><i class="fas fa-coffee me-2"></i>Browse Our Menu</a>
+				}
+				else
+				{
+					<a href="/Account/Register" class="btn btn-lg fade-in delay-2"><i class="fas fa-user-plus me-2"></i>Join The Mystery</a>
+				}
+			</div>
+		</div>
+
+		<!-- Slide 3 -->
+		<div class="carousel-slide">
+			<img src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" alt="Tea Selection">
+			<div class="carousel-overlay">
+				<h1 class="hero-title fade-in">
+					THE<br>
+					MYSTERY<br>
+					<span style="color: var(--gold);">LEAF</span>
+				</h1>
+				<p class="hero-subtitle fade-in delay-1">Discover the hidden flavors in every cup</p>
+				@if (Context.Session.GetInt32("UserId") != null)
+				{
+					<a href="#menu" class="btn btn-lg fade-in delay-2"><i class="fas fa-coffee me-2"></i>Browse Our Menu</a>
+				}
+				else
+				{
+					<a href="/Account/Register" class="btn btn-lg fade-in delay-2"><i class="fas fa-user-plus me-2"></i>Join The Mystery</a>
+				}
+			</div>
+		</div>
+	</div>
+
+	<button class="carousel-btn carousel-prev" onclick="moveSlide(-1)" aria-label="Previous slide">❮</button>
+	<button class="carousel-btn carousel-next" onclick="moveSlide(1)" aria-label="Next slide">❯</button>
+	<div class="carousel-indicators" id="carouselIndicators"></div>
+</section>
+
+<!-- Beverages Menu Section -->
+<section class="beverage-section" id="menu">
+	<div class="container">
+		<div class="section-title">
+			<h2 class="fade-up">OUR MYSTERIOUS BREWS</h2>
+			<p class="fade-up delay-1">Discover our enchanting collection of coffee and tea creations</p>
+		</div>
+
+		<div class="beverage-carousel-container">
+			<div class="beverage-scroll" id="beverageScroll">
+				@{
+					var products = ViewBag.Products as List<Product>;
+					int delayCounter = 0;
+					string[] delayClasses = { "", "delay-1", "delay-2", "delay-3" };
+
+					if (products != null && products.Any())
+					{
+						foreach (var product in products)
+						{
+							var delayClass = delayCounter < 4 ? delayClasses[delayCounter] : "";
+
+							// Truncate description if too long
+							var description = product.Description ?? "";
+							var maxLength = 60;
+							var truncatedDescription = description.Length > maxLength
+							? description.Substring(0, maxLength) + "..."
+							: description;
+
+							<div class="drink-card-wrapper fade-up @delayClass">
+								<a href="/Menu/CustomizeDrink/@product.ProductID" class="drink-card-link">
+									<div class="drink-card">
+										<img src="@product.Image" class="drink-img" alt="@product.ProductName">
+										<h3 class="drink-title">@product.ProductName</h3>
+										<p class="drink-desc" title="@product.Description">@truncatedDescription</p>
+										<p class="drink-type">
+											<text>Ice / Hot</text>
+										</p>
+									</div>
+								</a>
+							</div>
+
+							delayCounter = (delayCounter + 1) % 4;
+						}
+					}
+				}
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- How It Works -->
+<section class="content-section steps-section">
+	<div class="container">
+		<div class="section-title">
+			<h2 class="fade-up">UNRAVEL THE MYSTERY</h2>
+			<p class="fade-up delay-1">Four simple steps to discover your perfect brew</p>
+		</div>
+
+		<div class="row">
+			<div class="col-md-3">
+				<div class="step-card fade-up">
+					<div class="step-number">01</div>
+					<div class="step-icon">
+						<i class="fas fa-user-plus"></i>
+					</div>
+					<h5>Join the Mystery</h5>
+					<p>Create your account and become part of our enigmatic community</p>
+				</div>
+			</div>
+
+			<div class="col-md-3">
+				<div class="step-card fade-up delay-1">
+					<div class="step-number">02</div>
+					<div class="step-icon">
+						<i class="fas fa-search"></i>
+					</div>
+					<h5>Explore Secrets</h5>
+					<p>Browse our mysterious beverage collection</p>
+				</div>
+			</div>
+
+			<div class="col-md-3">
+				<div class="step-card fade-up delay-2">
+					<div class="step-number">03</div>
+					<div class="step-icon">
+						<i class="fas fa-shopping-cart"></i>
+					</div>
+					<h5>Place Your Order</h5>
+					<p>Select your enigmatic brew and order</p>
+				</div>
+			</div>
+
+			<div class="col-md-3">
+				<div class="step-card fade-up delay-3">
+					<div class="step-number">04</div>
+					<div class="step-icon">
+						<i class="fas fa-check-circle"></i>
+					</div>
+					<h5>Unveil the Flavor</h5>
+					<p>Discover the hidden secrets in every sip</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- CTA Section -->
+<section class="content-section cta-section">
+	<div class="container">
+		<div class="cta-content">
+			<h2 class="fade-up">Ready to Discover the Mystery?</h2>
+			<p class="lead fade-up delay-1">Join our enigmatic community and start your flavor journey today</p>
+			<div class="fade-up delay-2">
+				@if (Context.Session.GetInt32("UserId") == null)
+				{
+					<a href="/Account/Register" class="btn btn-cta-large">
+						<i class="fas fa-user-plus me-2"></i>Join The Mystery - It's Free!
+					</a>
+				}
+				else
+				{
+					<a href="#menu" class="btn btn-cta-large">
+						<i class="fas fa-coffee me-2"></i>Start Your Order
+					</a>
+				}
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	// Carousel functionality
+	let currentSlide = 0;
+	const slides = document.querySelectorAll('.carousel-slide');
+	const track = document.getElementById('carouselTrack');
+	const indicatorsContainer = document.getElementById('carouselIndicators');
+
+	// Create indicators
+	slides.forEach((_, index) => {
+		const indicator = document.createElement('button');
+		indicator.className = 'carousel-indicator';
+		indicator.setAttribute('aria-label', `Go to slide ${index + 1}`);
+		if (index === 0) indicator.classList.add('active');
+		indicator.addEventListener('click', () => goToSlide(index));
+		indicatorsContainer.appendChild(indicator);
+	});
+
+	function moveSlide(direction) {
+		currentSlide = (currentSlide + direction + slides.length) % slides.length;
+		updateCarousel();
+	}
+
+	function goToSlide(index) {
+		currentSlide = index;
+		updateCarousel();
+	}
+
+	function updateCarousel() {
+		track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+		// Update indicators
+		document.querySelectorAll('.carousel-indicator').forEach((indicator, index) => {
+			indicator.classList.toggle('active', index === currentSlide);
+		});
+	}
+
+	// Auto-advance carousel
+	let carouselInterval = setInterval(() => moveSlide(1), 5000);
+
+	// Pause carousel on hover
+	track.addEventListener('mouseenter', () => {
+		clearInterval(carouselInterval);
+	});
+
+	track.addEventListener('mouseleave', () => {
+		carouselInterval = setInterval(() => moveSlide(1), 5000);
+	});
+
+	// Touch and scroll functionality for beverage carousel
+	let isDragging = false;
+	let startX;
+	let scrollLeft;
+	const beverageScroll = document.getElementById('beverageScroll');
+
+	beverageScroll.addEventListener('mousedown', (e) => {
+		isDragging = true;
+		startX = e.pageX - beverageScroll.offsetLeft;
+		scrollLeft = beverageScroll.scrollLeft;
+		beverageScroll.style.cursor = 'grabbing';
+	});
+
+	beverageScroll.addEventListener('mouseleave', () => {
+		isDragging = false;
+		beverageScroll.style.cursor = 'grab';
+	});
+
+	beverageScroll.addEventListener('mouseup', () => {
+		isDragging = false;
+		beverageScroll.style.cursor = 'grab';
+	});
+
+	beverageScroll.addEventListener('mousemove', (e) => {
+		if (!isDragging) return;
+		e.preventDefault();
+		const x = e.pageX - beverageScroll.offsetLeft;
+		const walk = (x - startX) * 2;
+		beverageScroll.scrollLeft = scrollLeft - walk;
+	});
+
+	// Touch events for mobile
+	beverageScroll.addEventListener('touchstart', (e) => {
+		isDragging = true;
+		startX = e.touches[0].pageX - beverageScroll.offsetLeft;
+		scrollLeft = beverageScroll.scrollLeft;
+	});
+
+	beverageScroll.addEventListener('touchend', () => {
+		isDragging = false;
+	});
+
+	beverageScroll.addEventListener('touchmove', (e) => {
+		if (!isDragging) return;
+		const x = e.touches[0].pageX - beverageScroll.offsetLeft;
+		const walk = (x - startX) * 2;
+		beverageScroll.scrollLeft = scrollLeft - walk;
+	});
+
+	// Enhanced scroll animations
+	document.addEventListener('DOMContentLoaded', function() {
+		const fadeElements = document.querySelectorAll('.fade-in, .fade-up');
+
+		const fadeInOnScroll = function() {
+			fadeElements.forEach(element => {
+				const elementTop = element.getBoundingClientRect().top;
+				const elementVisible = 150;
+
+				if (elementTop < window.innerHeight - elementVisible) {
+					element.style.opacity = "1";
+					element.style.transform = "translateY(0)";
+				}
+			});
+		};
+
+		// Set initial state for all animated elements
+		fadeElements.forEach(element => {
+			if (element.classList.contains('fade-up')) {
+				element.style.opacity = "0";
+				element.style.transform = "translateY(30px)";
+			} else if (element.classList.contains('fade-in')) {
+				element.style.opacity = "0";
+				element.style.transform = "translateY(20px)";
+			}
+			element.style.transition = "opacity 0.8s ease, transform 0.8s ease";
+		});
+
+		// Staggered animation for step cards
+		const stepCards = document.querySelectorAll('.step-card');
+		stepCards.forEach((card, index) => {
+			card.style.opacity = "0";
+			card.style.transform = "translateY(30px)";
+			card.style.transition = `opacity 0.8s ease ${index * 0.2}s, transform 0.8s ease ${index * 0.2}s`;
+		});
+
+		window.addEventListener('scroll', fadeInOnScroll);
+		fadeInOnScroll(); // Check on load
+
+		// Trigger animations on load with slight delay
+		setTimeout(() => {
+			fadeInOnScroll();
+		}, 100);
+	});
+
+	// Smooth scroll for anchor links
+	document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+		anchor.addEventListener('click', function (e) {
+			const href = this.getAttribute('href');
+			if (href !== '#' && href.length > 1) {
+				const target = document.querySelector(href);
+				if (target) {
+					e.preventDefault();
+					target.scrollIntoView({
+						behavior: 'smooth',
+						block: 'start'
+					});
+				}
+			}
+		});
+	});
+
+	// Intersection Observer for more precise animations
+	const observerOptions = {
+		threshold: 0.1,
+		rootMargin: '0px 0px -50px 0px'
+	};
+
+	const observer = new IntersectionObserver((entries) => {
+		entries.forEach(entry => {
+			if (entry.isIntersecting) {
+				entry.target.style.opacity = "1";
+				entry.target.style.transform = "translateY(0)";
+			}
+		});
+	}, observerOptions);
+
+	// Observe all animated elements
+	document.querySelectorAll('.fade-up, .fade-in, .step-card').forEach(el => {
+		observer.observe(el);
+	});
+</script>

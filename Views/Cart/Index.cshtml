@@ -1,0 +1,895 @@
+﻿@{
+    ViewData["Title"] = "Shopping Cart";
+}
+@section Scripts {
+    <!-- SignalR Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+}
+<link rel="stylesheet" href="~/css/site.css" />
+<link rel="stylesheet" href="~/css/Cart.css" />
+
+<div class="cart-page-container">
+    <div class="cart-content">
+        <div class="cart-header">
+            <!-- Back button in top left corner -->
+            <a href="/Home/Menu" class="back-to-menu-btn">
+                <i class="fas fa-chevron-left"></i> Back to Menu
+            </a>
+
+            <h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
+            <p>Review your items before checkout</p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="cart-search-section">
+            <div class="search-bar-container">
+                <input type="text"
+                       id="cartSearchBar"
+                       class="cart-search-bar"
+                       placeholder="Search items in your cart..."
+                       autocomplete="off">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </div>
+
+        <div class="cart-grid empty" id="cartGrid">
+            <!-- Cart Items -->
+            <div class="cart-items-section">
+                <div class="cart-items-header" id="cartItemsHeader" style="display: none;">
+                    <span class="items-count" id="itemsCount">0 items</span>
+                    <button class="clear-all-btn" id="clearAllBtn">
+                        <i class="fas fa-trash-alt"></i> Clear All
+                    </button>
+                </div>
+
+                <div class="cart-items" id="cartItemsContainer">
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3>Your cart is empty</h3>
+                        <p>Add some delicious items from our menu!</p>
+                        <a href="/Home/Menu" class="btn-continue-shopping">
+                            <i class="fas fa-utensils"></i> Browse Menu
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="cart-summary" id="cartSummary" style="display: none;">
+                <h3 class="summary-title">Order Summary</h3>
+                <div class="summary-row">
+                    <span class="label">Subtotal</span>
+                    <span class="value" id="subtotal">RM0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Tax (6%)</span>
+                    <span class="value" id="tax">RM0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span class="label">Total</span>
+                    <span class="value" id="total">RM0.00</span>
+                </div>
+                <button class="btn-checkout" id="checkoutBtn">
+                    <i class="fas fa-lock"></i> Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- DELETE ITEM CONFIRMATION MODAL -->
+    <div class="cart-modal-overlay" id="deleteItemModal" style="display: none;">
+        <div class="cart-modal">
+            <div class="modal-icon-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2 class="modal-title">Remove Item?</h2>
+            <p class="modal-message" id="deleteItemMessage">Are you sure you want to remove this item from your cart?</p>
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" id="btnCancelDelete">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn-modal-confirm" id="btnConfirmDelete">
+                    <i class="fas fa-trash"></i>
+                    Remove
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLEAR ALL CONFIRMATION MODAL -->
+    <div class="cart-modal-overlay" id="clearAllModal" style="display: none;">
+        <div class="cart-modal">
+            <div class="modal-icon-danger">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h2 class="modal-title-danger">Clear Entire Cart?</h2>
+            <p class="modal-message-danger">
+                This will remove <strong>all items</strong> from your cart. This action cannot be undone.
+            </p>
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" id="btnCancelClear">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn-modal-confirm-danger" id="btnConfirmClear">
+                    <i class="fas fa-trash-alt"></i>
+                    Clear All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STOCK ERROR MODAL -->
+    <div class="cart-modal-overlay" id="stockErrorModal" style="display: none;">
+        <div class="cart-modal">
+            <div class="modal-icon-danger">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <h2 class="modal-title-danger">Insufficient Stock!</h2>
+            <p class="modal-message-danger" id="stockErrorMessage">
+                Some items in your cart exceed available stock. Please adjust quantities.
+            </p>
+            <div class="modal-actions">
+                <button class="btn-modal-confirm-danger" id="btnCloseStockError" style="flex: unset;">
+                    <i class="fas fa-check"></i>
+                    Got it
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+    let filteredCart = [];
+    let isUpdating = false;
+    let stockCache = {}; // Cache for stock data
+
+    console.log('Cart page loaded');
+
+    // Fetch stock for a product
+    async function fetchStock(productId) {
+        if (stockCache[productId]) {
+            return stockCache[productId];
+        }
+
+        try {
+            const response = await fetch(`/Menu/CheckStock?productId=${productId}`);
+            const data = await response.json();
+
+            stockCache[productId] = {
+                inStock: data.inStock,
+                stockQuantity: data.stockQuantity || 0
+            };
+
+            return stockCache[productId];
+        } catch (error) {
+            console.error('Error fetching stock:', error);
+            return { inStock: true, stockQuantity: 999 }; // Default to high stock on error
+        }
+    }
+
+    // Fetch all stock data for cart items
+    async function fetchAllStockData() {
+        const promises = cart.map(item => {
+            const productId = item.productId || item.id;
+            if (productId) {
+                return fetchStock(productId);
+            }
+            return Promise.resolve({ inStock: true, stockQuantity: 999 });
+        });
+
+        await Promise.all(promises);
+        console.log('Stock data loaded for all items');
+    }
+
+    // UPDATE NAVBAR CART BADGE
+    // function to check if customizations are identical
+    function areCustomizationsIdentical(custom1, custom2) {
+        console.log('Comparing customizations:', custom1, custom2);
+
+        if (!custom1 && !custom2) {
+            console.log('Both null/undefined - IDENTICAL');
+            return true;
+        }
+        if (!custom1 || !custom2) {
+            console.log('One is null - NOT IDENTICAL');
+            return false;
+        }
+
+        const keys = ['size', 'temperature', 'sugarLevel', 'iceLevel'];
+
+        for (const key of keys) {
+            if (custom1[key] !== custom2[key]) {
+                console.log(`Different ${key}: ${custom1[key]} vs ${custom2[key]}`);
+                return false;
+            }
+        }
+
+        const toppings1 = custom1.toppings || [];
+        const toppings2 = custom2.toppings || [];
+
+        if (toppings1.length !== toppings2.length) {
+            console.log(`Different topping count: ${toppings1.length} vs ${toppings2.length}`);
+            return false;
+        }
+
+        const ids1 = toppings1.map(t => t.id || t.productId || t.name).sort().join(',');
+        const ids2 = toppings2.map(t => t.id || t.productId || t.name).sort().join(',');
+
+        if (ids1 !== ids2) {
+            console.log(`Different toppings: ${ids1} vs ${ids2}`);
+            return false;
+        }
+
+        console.log('Customizations are IDENTICAL');
+        return true;
+    }
+
+    // merge function if only identical items
+    function smartMergeCart(newCart) {
+        console.log('Starting smart merge with', newCart.length, 'items');
+        const merged = [];
+
+        for (const item of newCart) {
+            if (!item) {
+                console.warn('Skipping null item');
+                continue;
+            }
+
+            console.log('Processing item:', item.name);
+
+            const existingIndex = merged.findIndex(m =>
+                (m.productId && item.productId && m.productId === item.productId) ||
+                (m.name === item.name && m.basePrice === item.basePrice)
+            );
+
+            if (existingIndex >= 0) {
+                console.log('Found existing item, checking customizations...');
+                if (areCustomizationsIdentical(merged[existingIndex].customizations, item.customizations)) {
+                    const oldQty = merged[existingIndex].quantity;
+                    merged[existingIndex].quantity += item.quantity;
+                    console.log(`MERGED: ${item.name} - Qty: ${oldQty} + ${item.quantity} = ${merged[existingIndex].quantity}`);
+                } else {
+                    merged.push({ ...item });
+                    console.log(`NOT MERGED: ${item.name} (different customizations) - Added as new item`);
+                }
+            } else {
+                merged.push({ ...item });
+                console.log(`NEW ITEM: ${item.name} - Added to cart`);
+            }
+        }
+
+        console.log('Merge complete. Result:', merged.length, 'items');
+        return merged;
+    }
+
+    // Load cart from localStorage
+    async function loadCart() {
+        if (isUpdating) {
+            console.log('Already updating, skipping loadCart');
+            return;
+        }
+
+        console.log('Loading cart from localStorage...');
+        const savedCart = localStorage.getItem('cart');
+
+        if (savedCart) {
+            try {
+                cart = JSON.parse(savedCart);
+                console.log('Cart loaded:', cart.length, 'items');
+
+                cart = cart.map(item => {
+                    if (!item) return null;
+
+                    let customizations = item.customizations;
+
+                    if (typeof customizations === 'string') {
+                        try {
+                            customizations = JSON.parse(customizations);
+                        } catch (e) {
+                            console.warn('Failed to parse customizations string:', e);
+                            customizations = null;
+                        }
+                    }
+
+                    if (!customizations) {
+                        customizations = {};
+                    }
+
+                    if (!customizations.toppings) {
+                        customizations.toppings = [];
+                    }
+
+                    let unitPrice = 0;
+                    if (typeof item.price === 'number' && item.price > 0 && item.price < 100) {
+                        unitPrice = item.price;
+                    } else if (typeof item.basePrice === 'number' && item.basePrice > 0) {
+                        unitPrice = item.basePrice;
+                    } else if (typeof item.finalPrice === 'number' && item.finalPrice > 0 && item.quantity > 0) {
+                        unitPrice = item.finalPrice / item.quantity;
+                    }
+
+                    return {
+                        name: item.name || 'Unknown Item',
+                        price: unitPrice,
+                        quantity: typeof item.quantity === 'number' ? item.quantity : parseInt(item.quantity) || 1,
+                        image: item.image || '/images/logo.png',
+                        basePrice: item.basePrice || unitPrice,
+                        customizations: customizations,
+                        productId: item.productId || item.id || '',
+                        finalPrice: item.finalPrice || (unitPrice * (typeof item.quantity === 'number' ? item.quantity : 1))
+                    };
+                }).filter(item => item !== null);
+
+                console.log('Cart cleaned:', cart.length, 'valid items');
+
+                const originalLength = cart.length;
+                cart = smartMergeCart(cart);
+
+                if (cart.length !== originalLength) {
+                    console.log(`Merged items: ${originalLength} → ${cart.length}`);
+                    isUpdating = true;
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    isUpdating = false;
+                }
+
+                // Fetch stock data after loading cart
+                await fetchAllStockData();
+
+            } catch (error) {
+                console.error('Error parsing cart:', error);
+                cart = [];
+            }
+        } else {
+            console.log('No cart found in localStorage');
+            cart = [];
+        }
+
+        filteredCart = [...cart];
+        renderCart();
+        updateCartBadge();
+    }
+
+    // Save cart to localStorage
+    function saveCart() {
+        if (isUpdating) {
+            console.log('Already updating, skipping saveCart');
+            return;
+        }
+
+        console.log('Saving cart to localStorage...');
+
+        const originalLength = cart.length;
+        cart = smartMergeCart(cart);
+
+        if (cart.length !== originalLength) {
+            console.log(`Merged before save: ${originalLength} → ${cart.length}`);
+        }
+
+        isUpdating = true;
+        localStorage.setItem('cart', JSON.stringify(cart));
+        isUpdating = false;
+
+        console.log('Cart saved:', cart.length, 'items');
+        updateCartBadge();
+    }
+
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'cart' && !isUpdating) {
+            console.log('Storage event detected from another tab!');
+            console.log('Old value length:', e.oldValue ? JSON.parse(e.oldValue).length : 0);
+            console.log('New value length:', e.newValue ? JSON.parse(e.newValue).length : 0);
+            loadCart();
+        }
+    });
+
+    let lastCartState = JSON.stringify(cart);
+    setInterval(() => {
+        const savedCart = localStorage.getItem('cart');
+        if (savedCart && savedCart !== lastCartState && !isUpdating) {
+            console.log('Cart change detected (periodic check)');
+            lastCartState = savedCart;
+            loadCart();
+        }
+    }, 100);
+
+    document.getElementById('cartSearchBar')?.addEventListener('input', function (e) {
+        const searchTerm = e.target.value.toLowerCase().trim();
+        console.log('Search term:', searchTerm);
+
+        if (searchTerm === '') {
+            filteredCart = [...cart];
+        } else {
+            filteredCart = cart.filter(item =>
+                item.name.toLowerCase().includes(searchTerm)
+            );
+        }
+
+        console.log('Filtered results:', filteredCart.length, 'items');
+        renderCart();
+    });
+
+    // Render cart items
+    async function renderCart() {
+        console.log('Rendering cart...');
+        const container = document.getElementById('cartItemsContainer');
+        const summary = document.getElementById('cartSummary');
+        const header = document.getElementById('cartItemsHeader');
+        const itemsCountEl = document.getElementById('itemsCount');
+        const cartGrid = document.getElementById('cartGrid');
+
+        if (!cart || cart.length === 0) {
+            console.log('Cart is empty');
+            cartGrid.classList.add('empty');
+            container.innerHTML = `
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3>Your cart is empty</h3>
+                    <p>Add some delicious items from our menu!</p>
+                    <a href="/Home/Menu" class="btn-continue-shopping">
+                        <i class="fas fa-utensils"></i> Browse Menu
+                    </a>
+                </div>
+            `;
+            summary.style.display = 'none';
+            header.style.display = 'none';
+            return;
+        }
+
+        const validCart = cart.filter(item => {
+            if (!item) return false;
+
+            const hasName = item.name && typeof item.name === 'string';
+            const hasQuantity = typeof item.quantity === 'number' && item.quantity > 0;
+            const hasPrice = typeof item.price === 'number' && !isNaN(item.price);
+
+            if (!hasName || !hasQuantity || !hasPrice) {
+                console.warn('Invalid cart item removed:', item);
+                return false;
+            }
+
+            return true;
+        });
+
+        if (validCart.length !== cart.length) {
+            cart = validCart;
+            saveCart();
+        }
+
+        if (validCart.length === 0) {
+            console.log('No valid items in cart');
+            cartGrid.classList.add('empty');
+            container.innerHTML = `
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3>Your cart is empty</h3>
+                    <p>Add some delicious items from our menu!</p>
+                    <a href="/Home/Menu" class="btn-continue-shopping">
+                        <i class="fas fa-utensils"></i> Browse Menu
+                    </a>
+                </div>
+            `;
+            summary.style.display = 'none';
+            header.style.display = 'none';
+            return;
+        }
+
+        console.log('Rendering', validCart.length, 'valid items');
+        cartGrid.classList.remove('empty');
+        summary.style.display = 'block';
+        header.style.display = 'flex';
+
+        const totalItems = validCart.reduce((sum, item) => sum + item.quantity, 0);
+        itemsCountEl.textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+
+        if (filteredCart.length === 0) {
+            container.innerHTML = `
+                <div class="no-results">
+                    <i class="fas fa-search"></i>
+                    <h4>No items found</h4>
+                    <p>Try adjusting your search term</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Render with stock info
+        const itemsHtml = await Promise.all(filteredCart.map(async (item, index) => {
+            const displayPrice = item.price || item.basePrice || 0;
+            const itemTotal = displayPrice * item.quantity;
+
+            // Get stock info
+            const productId = item.productId || item.id;
+            const stockInfo = productId ? await fetchStock(productId) : { inStock: true, stockQuantity: 999 };
+            const maxStock = stockInfo.stockQuantity;
+            const isLowStock = maxStock > 0 && maxStock < 5;
+            const isOutOfStock = maxStock === 0;
+
+            // Check if quantity exceeds stock
+            const exceedsStock = item.quantity > maxStock;
+
+            return `
+            <div class="cart-item ${exceedsStock ? 'stock-error' : ''}">
+                <div class="item-image">
+                    <img src="${item.image}" alt="${item.name}">
+                </div>
+                <div class="item-details">
+                    <h3 class="item-name">${item.name}</h3>
+
+                    ${item.customizations ? `
+                    <div class="customization-details">
+                        <small>
+                            ${item.customizations.size || 'Regular'} •
+                            ${item.customizations.temperature || 'Cold'} •
+                            ${item.customizations.sugarLevel || '100'}% Sugar •
+                            ${item.customizations.iceLevel || 'Normal'}
+                        </small>
+                    </div>
+                    ` : ''}
+
+                    ${item.customizations?.toppings?.length > 0 ?
+                        `<div class="toppings-list">
+                            <small>${item.customizations.toppings.map(t => t.name).join(', ')}</small>
+                        </div>` : ''}
+
+                    <p class="item-price">RM${displayPrice.toFixed(2)} each</p>
+                </div>
+                <div class="item-actions">
+                    <div class="quantity-controls">
+                        <button class="qty-btn" onclick="updateQuantity(${index}, -1)" ${item.quantity <= 1 ? 'disabled' : ''}>
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <span class="qty-display">${item.quantity}</span>
+                        <button class="qty-btn" onclick="updateQuantity(${index}, 1)" ${item.quantity >= maxStock ? 'disabled' : ''}>
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <!-- NEW: Stock info display -->
+                    ${isOutOfStock ?
+                        `<div class="stock-info-cart out-of-stock">❌ Out of stock</div>` :
+                    isLowStock ?
+                        `<div class="stock-info-cart low-stock">⚠️ Only <strong>${maxStock}</strong> left!</div>` :
+                    exceedsStock ?
+                        `<div class="stock-info-cart out-of-stock">❌ Only <strong>${maxStock}</strong> available</div>` :
+                        `<div class="stock-info-cart available">📦 <strong>${maxStock}</strong> available</div>`
+                    }
+
+                    <div class="item-total">RM${itemTotal.toFixed(2)}</div>
+                    <button class="btn-remove" onclick="removeItem(${index})">
+                        <i class="fas fa-trash"></i> Remove
+                    </button>
+                </div>
+            </div>
+            `;
+        }));
+
+        container.innerHTML = itemsHtml.join('');
+
+        updateSummary();
+        console.log('Render complete');
+    }
+
+    // Update quantity with stock validation
+    async function updateQuantity(index, change) {
+        console.log(`Updating quantity for item ${index}: ${change > 0 ? '+' : ''}${change}`);
+
+        const item = cart[index];
+        const productId = item.productId || item.id;
+
+        if (productId && change > 0) {
+            // Check stock before increasing
+            const stockInfo = await fetchStock(productId);
+            const maxStock = stockInfo.stockQuantity;
+
+            if (item.quantity >= maxStock) {
+                showToast(`Maximum stock reached! Only ${maxStock} available.`, 'error');
+                return;
+            }
+        }
+
+        cart[index].quantity += change;
+
+        if (cart[index].quantity <= 0) {
+            removeItem(index);
+        } else {
+            saveCart();
+            const searchTerm = document.getElementById('cartSearchBar').value.toLowerCase().trim();
+            if (searchTerm === '') {
+                filteredCart = [...cart];
+            } else {
+                filteredCart = cart.filter(item =>
+                    item.name.toLowerCase().includes(searchTerm)
+                );
+            }
+            await renderCart();
+        }
+    }
+
+    // Remove item
+    let itemToRemove = null;
+
+    function removeItem(index) {
+        const itemName = cart[index].name;
+        itemToRemove = index;
+
+        const modal = document.getElementById('deleteItemModal');
+        const message = document.getElementById('deleteItemMessage');
+        message.innerHTML = `Are you sure you want to remove <strong>${itemName}</strong> from your cart?`;
+        modal.style.display = 'flex';
+    }
+
+    document.getElementById('btnConfirmDelete')?.addEventListener('click', async function() {
+        if (itemToRemove !== null) {
+            console.log(`Removing item: ${cart[itemToRemove].name}`);
+            cart.splice(itemToRemove, 1);
+            saveCart();
+
+            const searchTerm = document.getElementById('cartSearchBar').value.toLowerCase().trim();
+            if (searchTerm === '') {
+                filteredCart = [...cart];
+            } else {
+                filteredCart = cart.filter(item =>
+                    item.name.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            await renderCart();
+            itemToRemove = null;
+        }
+
+        document.getElementById('deleteItemModal').style.display = 'none';
+    });
+
+    document.getElementById('btnCancelDelete')?.addEventListener('click', function() {
+        itemToRemove = null;
+        document.getElementById('deleteItemModal').style.display = 'none';
+    });
+
+    document.getElementById('deleteItemModal')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            itemToRemove = null;
+            this.style.display = 'none';
+        }
+    });
+
+    document.getElementById('clearAllBtn')?.addEventListener('click', function () {
+        const modal = document.getElementById('clearAllModal');
+        modal.style.display = 'flex';
+    });
+
+    document.getElementById('btnConfirmClear')?.addEventListener('click', function() {
+        console.log('Clearing all items');
+        cart = [];
+        filteredCart = [];
+        saveCart();
+        renderCart();
+
+        document.getElementById('clearAllModal').style.display = 'none';
+    });
+
+    document.getElementById('btnCancelClear')?.addEventListener('click', function() {
+        document.getElementById('clearAllModal').style.display = 'none';
+    });
+
+    document.getElementById('clearAllModal')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.style.display = 'none';
+        }
+    });
+
+    function updateSummary() {
+        const validItems = cart.filter(item => {
+            if (!item) return false;
+            const hasValidPrice =
+                (typeof item.price === 'number' && !isNaN(item.price) && item.price > 0) ||
+                (typeof item.basePrice === 'number' && !isNaN(item.basePrice) && item.basePrice > 0);
+            const hasValidQuantity = typeof item.quantity === 'number' && item.quantity > 0;
+            return hasValidPrice && hasValidQuantity;
+        });
+
+        const subtotal = validItems.reduce((sum, item) => {
+            const itemPrice = item.price || item.basePrice || 0;
+            return sum + (itemPrice * item.quantity);
+        }, 0);
+
+        const tax = subtotal * 0.06;
+        const total = subtotal + tax;
+
+        document.getElementById('subtotal').textContent = `RM${subtotal.toFixed(2)}`;
+        document.getElementById('tax').textContent = `RM${tax.toFixed(2)}`;
+        document.getElementById('total').textContent = `RM${total.toFixed(2)}`;
+
+        console.log(`Summary - Subtotal: RM${subtotal.toFixed(2)}, Tax: RM${tax.toFixed(2)}, Total: RM${total.toFixed(2)}`);
+    }
+
+    // Checkout with stock validation
+    document.getElementById('checkoutBtn').addEventListener('click', async function() {
+        if (cart.length === 0) return;
+
+        console.log('Validating stock before checkout...');
+
+        // Validate all items against stock
+        const stockErrors = [];
+
+        for (const item of cart) {
+            const productId = item.productId || item.id;
+            if (!productId) continue;
+
+            const stockInfo = await fetchStock(productId);
+            const maxStock = stockInfo.stockQuantity;
+
+            if (item.quantity > maxStock) {
+                stockErrors.push({
+                    name: item.name,
+                    requested: item.quantity,
+                    available: maxStock
+                });
+            }
+        }
+
+        // Show error if any item exceeds stock
+        if (stockErrors.length > 0) {
+            console.log('Stock validation failed:', stockErrors);
+
+            const errorList = stockErrors.map(err =>
+                `<li><strong>${err.name}</strong>: Requested ${err.requested}, only ${err.available} available</li>`
+            ).join('');
+
+            const modal = document.getElementById('stockErrorModal');
+            const message = document.getElementById('stockErrorMessage');
+            message.innerHTML = `
+                <p>The following items exceed available stock:</p>
+                <ul style="text-align: left; margin: 1rem auto; max-width: 300px;">
+                    ${errorList}
+                </ul>
+                <p>Please adjust quantities before proceeding.</p>
+            `;
+            modal.style.display = 'flex';
+
+            return;
+        }
+
+        console.log('Stock validation passed, proceeding to checkout');
+        localStorage.setItem('cart', JSON.stringify(cart));
+        window.location.href = '/Cart/Checkout';
+    });
+
+    // Close stock error modal
+    document.getElementById('btnCloseStockError')?.addEventListener('click', function() {
+        document.getElementById('stockErrorModal').style.display = 'none';
+    });
+
+    document.getElementById('stockErrorModal')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.style.display = 'none';
+        }
+    });
+
+    // Toast notification function
+    function showToast(message, type = 'success') {
+        document.querySelectorAll('.custom-toast').forEach(toast => toast.remove());
+
+        const toast = document.createElement('div');
+        toast.className = `custom-toast toast-${type}`;
+        toast.style.cssText = `
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: ${type === 'success' ? 'linear-gradient(135deg, #28a745 0%, #20c997 100%)' :
+                           type === 'error' ? 'linear-gradient(135deg, #dc3545 0%, #c82333 100%)' :
+                           'linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%)'};
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 9999;
+            font-weight: 600;
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Source Serif Pro', serif;
+            border: 2px solid rgba(255,255,255,0.3);
+            max-width: 350px;
+        `;
+        toast.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            <span>${message}</span>
+        `;
+
+        document.body.appendChild(toast);
+
+        if (!document.getElementById('toast-animations')) {
+            const style = document.createElement('style');
+            style.id = 'toast-animations';
+            style.textContent = `
+                @@keyframes slideIn {
+                    from {
+                        transform: translateX(400px);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+                @@keyframes slideOut {
+                    from {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                    to {
+                        transform: translateX(400px);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        setTimeout(() => {
+            toast.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+    // ========== SIGNALR REAL-TIME STOCK UPDATES ==========
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/orderHub")
+        .build();
+
+    connection.on("ReceiveOrderUpdate", function(orderId, status, statusName, pickUpTime) {
+        console.log(`Order update received: ${orderId} -> ${statusName}`);
+
+        // When ANY order is placed/updated, refresh stock for ALL items
+        console.log('Refreshing stock data due to order update...');
+        stockCache = {}; // Clear cache to force refresh
+
+        fetchAllStockData().then(() => {
+            console.log('Stock data refreshed, re-rendering cart');
+            renderCart(); // Re-render with updated stock
+        }).catch(err => {
+            console.error('Error refreshing stock:', err);
+        });
+    });
+
+    connection.start()
+        .then(() => {
+            console.log("SignalR Connected - Real-time stock updates enabled");
+        })
+        .catch(err => {
+            console.error("SignalR Connection Error:", err);
+            console.log("Falling back to polling only");
+        });
+
+    // ========== SMART POLLING  ==========
+    setInterval(async () => {
+        console.log('Periodic stock check');
+        stockCache = {};
+        await fetchAllStockData();
+        await renderCart();
+    }, 30000);
+
+    // ========== REFRESH STOCK WHEN TAB BECOMES VISIBLE ==========
+    document.addEventListener('visibilitychange', async function() {
+        if (!document.hidden) {
+            console.log('Tab became visible, refreshing stock...');
+            stockCache = {};
+            await fetchAllStockData();
+            await renderCart();
+        }
+    });
+
+    // ========== REFRESH STOCK WHEN USER RETURNS FROM ANOTHER PAGE ==========
+    window.addEventListener('focus', async function() {
+        console.log('Window focused, refreshing stock...');
+        stockCache = {};
+        await fetchAllStockData();
+        await renderCart();
+    });
+
+    // Initialize
+    console.log('Initializing cart page...');
+    loadCart();
+</script>

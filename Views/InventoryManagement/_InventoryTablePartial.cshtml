@@ -1,0 +1,150 @@
+﻿﻿
+@model Mini_Project.ViewModels.TransactionListVM
+@using Mini_Project.Models
+
+@{
+    var hasTransactions = Model.Items != null && Model.Items.Any();
+    var totalPages = ViewBag.TotalPages ?? 1;
+    var currentPage = ViewBag.CurrentPage ?? 1;
+    var hasActiveFilters = ViewBag.HasActiveFilters ?? false;
+    
+    // Hidden inputs for JavaScript to extract pagination info
+    <input type="hidden" id="totalPages" value="@totalPages" />
+    <input type="hidden" id="currentPage" value="@currentPage" />
+    <input type="hidden" id="hasActiveFilters" value="@hasActiveFilters.ToString().ToLower()" />
+}
+
+@if (!hasTransactions)
+{
+    <tr>
+        <td colspan="8">
+            <div class="products-table-empty-state" style="border: none; padding-top: 2rem; padding-bottom: 1rem;">
+                <!-- SINGLE ICON - matches Product Management -->
+                <div class="products-table-empty-icon" style="font-size: 3rem; margin-bottom: 0.75rem;">
+                    @if (hasActiveFilters)
+                    {
+                        <i class="fas fa-times-circle"></i>
+                    }
+                    else
+                    {
+                        <i class="fas fa-box-open"></i>
+                    }
+                </div>
+                <div class="products-table-empty-content">
+                    <h3 class="products-table-empty-title">
+                        @if (hasActiveFilters)
+                        {
+                            <text>No Matching Stock Adjustments</text>
+                        }
+                        else
+                        {
+                            <text>No Stock Adjustments Found</text>
+                        }
+                    </h3>
+                    <p class="products-table-empty-message">
+                        @if (hasActiveFilters)
+                        {
+                            <text>Try adjusting your search filters.</text>
+                        }
+                        else
+                        {
+                            <text>No stock adjustments have been made yet.</text>
+                        }
+                    </p>
+
+                    <!-- BUTTONS - Side by side for search results -->
+                    <div class="d-flex gap-2" style="margin-top: 1rem; margin-bottom: 0.5rem; justify-content: center;">
+                        @if (hasActiveFilters)
+                        {
+                            <!-- For search results: Add Stock Adjustment + Clear Filters side by side -->
+                            <a href="@Url.Action("StockAdjustment", "InventoryManagement")"
+                               class="btn-admin-with-icon">
+                                <i class="fas fa-plus"></i> Add Stock Adjustment
+                            </a>
+                            <a href="@Url.Action("Inventory", "InventoryManagement")"
+                               class="btn-admin-secondary">
+                                <i class="fas fa-undo"></i> Clear Filters
+                            </a>
+                        }
+                        else
+                        {
+                            <!-- For no stock at all: Just Add Stock Adjustment -->
+                            <a href="@Url.Action("StockAdjustment", "InventoryManagement")"
+                               class="btn-admin-with-icon">
+                                <i class="fas fa-plus"></i> Add Stock Adjustment
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </td>
+    </tr>
+}
+else
+{
+    foreach (var row in Model.Items)
+    {
+        var typeChipClass = row.Type == TransactionType.Incoming
+            ? "inventory-stock-badge-healthy"
+            : "inventory-stock-badge-out";
+
+        var typeIcon = row.Type == TransactionType.Incoming
+            ? "fas fa-arrow-down"
+            : "fas fa-arrow-up";
+
+        <tr>
+            <td class="text-center">
+                <strong>#@row.TransactionID</strong>
+            </td>
+
+            <td class="text-center">
+                <strong>@row.ProductName</strong>
+                <div class="admin-table-sub-text">
+                    Product ID: @row.ProductID
+                </div>
+            </td>
+
+            <td class="text-center">
+                @row.TransactionDate.ToString("yyyy-MM-dd")
+                <div class="admin-table-sub-text">
+                    @row.TransactionTime.ToString(@"hh\:mm")
+                </div>
+            </td>
+
+            <td class="text-center">
+                <span class="inventory-stock-badge @typeChipClass">
+                    <i class="@typeIcon"></i>
+                    @(row.Type == TransactionType.Incoming ? "Incoming" : "Outgoing")
+                </span>
+            </td>
+
+            <td class="text-center">
+                <strong>@row.Quantity</strong>
+            </td>
+
+            <td class="text-center">@row.AdminName</td>
+
+            <td class="text-center">
+                @if (!string.IsNullOrWhiteSpace(row.TransactionName))
+                {
+                    <strong>@row.TransactionName</strong>
+                }
+                else
+                {
+                    <span class="admin-table-sub-text">-</span>
+                }
+            </td>
+
+            <td class="text-center">
+                @if (!string.IsNullOrWhiteSpace(row.Description))
+                {
+                    <span class="admin-table-sub-text">@row.Description</span>
+                }
+                else
+                {
+                    <span class="admin-table-sub-text">-</span>
+                }
+            </td>
+        </tr>
+    }
+}

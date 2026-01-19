@@ -1,0 +1,1133 @@
+﻿@model Mini_Project.Models.OrderManagementViewModel
+@using Mini_Project.Helpers
+@{
+    ViewData["Title"] = "Order Management";
+    Layout = "_StaffLayout";
+
+    // Store stats in ViewData for layout access
+    ViewData["PendingOrders"] = Model.Statistics.PendingOrders;
+
+    // Calculate Today's orders (all orders placed today, not just completed)
+    var today = DateTime.Now.Date;
+    var todayOrders = Model.Orders.Count(o => o.OrderDate == today);
+    ViewData["TodayOrders"] = todayOrders;
+}
+
+<link rel="stylesheet" href="~/css/accountManagement.css">
+<link rel="stylesheet" href="~/css/OrderManagement.css">
+
+<div class="order-management-container">
+    <!-- ========== HEADER ========== -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h1 class="admin-page-title"><i class="fas fa-shopping-bag me-2"></i>Order Management</h1>
+            <p>Manage and track all beverage orders</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn-admin btn-admin-outline" onclick="refreshOrders()">
+                <i class="fas fa-sync me-2"></i>Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== ORDER STATISTICS ========== -->
+    <div class="order-stats-grid">
+        <div class="order-stat-card active" onclick="setActiveTab('all')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #6b7280, #374151);">
+                <i class="fas fa-list"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statAll">@Model.Statistics.TotalOrders</h3>
+                <span>All Orders</span>
+            </div>
+        </div>
+        <div class="order-stat-card" onclick="setActiveTab('pending')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statPending">@Model.Statistics.PendingOrders</h3>
+                <span>Pending</span>
+            </div>
+        </div>
+        <div class="order-stat-card" onclick="setActiveTab('preparing')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                <i class="fas fa-blender"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statPreparing">@Model.Statistics.PreparingOrders</h3>
+                <span>Preparing</span>
+            </div>
+        </div>
+        <div class="order-stat-card" onclick="setActiveTab('ready')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
+                <i class="fas fa-flag-checkered"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statReady">@Model.Statistics.ReadyOrders</h3>
+                <span>Ready</span>
+            </div>
+        </div>
+        <div class="order-stat-card" onclick="setActiveTab('completed')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #10b981, #047857);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statCompleted">@Model.Statistics.CompletedToday</h3>
+                <span>Completed</span>
+            </div>
+        </div>
+        <div class="order-stat-card" onclick="setActiveTab('cancelled')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                <i class="fas fa-ban"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statCancelled">@Model.Statistics.CancelledOrders</h3>
+                <span>Cancelled</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== REAL-TIME SEARCH FILTER ========== -->
+    <div class="order-filter-panel">
+        <div class="filter-grid">
+            <div class="realtime-search">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="form-control-admin" id="searchOrders" placeholder="Search orders, customers, or items...">
+            </div>
+
+            <!-- Date Range Filter -->
+            <div class="date-range-filter">
+                <div class="date-input-group">
+                    <i class="fas fa-calendar-alt date-icon"></i>
+                    <input type="date" class="form-control-admin date-input" id="startDate">
+                </div>
+                <span class="date-range-separator">to</span>
+                <div class="date-input-group">
+                    <i class="fas fa-calendar-alt date-icon"></i>
+                    <input type="date" class="form-control-admin date-input" id="endDate">
+                </div>
+            </div>
+
+            <button class="btn-admin btn-admin-outline" onclick="clearAllFilters()">
+                <i class="fas fa-times me-2"></i>Clear All
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== SHOPEE-STYLE TABS & TABLE CONTAINER ========== -->
+    <div class="shopee-table-container">
+        <!-- Tabs Section -->
+        <div class="shopee-tabs-container">
+            <div class="shopee-tabs">
+                <button class="shopee-tab active" data-tab="all" onclick="setActiveTab('all')">
+                    <span>All</span>
+                    <span class="tab-badge">@Model.Statistics.TotalOrders</span>
+                </button>
+                <button class="shopee-tab" data-tab="pending" onclick="setActiveTab('pending')">
+                    <span>Pending</span>
+                    <span class="tab-badge">@Model.Statistics.PendingOrders</span>
+                </button>
+                <button class="shopee-tab" data-tab="preparing" onclick="setActiveTab('preparing')">
+                    <span>Preparing</span>
+                    <span class="tab-badge">@Model.Statistics.PreparingOrders</span>
+                </button>
+                <button class="shopee-tab" data-tab="ready" onclick="setActiveTab('ready')">
+                    <span>Ready for Pickup</span>
+                    <span class="tab-badge">@Model.Statistics.ReadyOrders</span>
+                </button>
+                <button class="shopee-tab" data-tab="completed" onclick="setActiveTab('completed')">
+                    <span>Completed</span>
+                    <span class="tab-badge">@Model.Statistics.CompletedOrders</span>
+                </button>
+                <button class="shopee-tab" data-tab="cancelled" onclick="setActiveTab('cancelled')">
+                    <span>Cancelled</span>
+                    <span class="tab-badge">@Model.Statistics.CancelledOrders</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="orders-table-container">
+            <div class="table-container">
+                <div id="ordersTableContainer">
+                    @await Html.PartialAsync("_OrderManagementTablePartial", Model.Orders)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== PAGINATION ========== -->
+    <!-- ========== PAGINATION ========== -->
+    <div class="pagination-container visible">
+        <span class="page-info" id="pageInfo">Showing 1-15 of 15 orders</span>
+        <div class="admin-pagination">
+            <button class="page-btn"><i class="fas fa-chevron-left"></i></button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="confirmation-modal" id="confirmationModal">
+    <div class="confirmation-content" id="confirmationContent">
+        <div class="confirmation-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h3 class="confirmation-title" id="confirmationTitle">Confirm Action</h3>
+        <p class="confirmation-message" id="confirmationMessage">Are you sure you want to proceed?</p>
+        <div class="confirmation-actions">
+            <button class="btn-admin btn-confirm" id="confirmAction">
+                <i class="fas fa-check me-2"></i>Confirm
+            </button>
+            <button class="btn-admin btn-cancel" onclick="hideConfirmation()">
+                <i class="fas fa-times me-2"></i>Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+    <script>
+        // Store current statistics for updating navbar
+        const currentStats = {
+            pendingOrders: @Model.Statistics.PendingOrders,
+            todayOrders: @todayOrders
+        };
+
+        // Current active tab and sort state
+        let currentTab = 'all';
+        let sortColumn = 'orderDate';
+        let sortDirection = 'desc';
+        let searchTimeout;
+
+        // Store filter state
+        let currentFilters = {
+            searchTerm: '',
+            startDate: '',
+            endDate: '',
+            status: 'all',
+            sortColumn: 'orderDate',
+            sortDirection: 'desc'
+        };
+
+        // Store filtered counts
+        let filteredCounts = {
+            all: 0,
+            pending: 0,
+            preparing: 0,
+            ready: 0,
+            completed: 0,
+            cancelled: 0
+        };
+
+        // Real-time SignalR Connection
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/orderHub")
+            .configureLogging(signalR.LogLevel.Information)
+            .build();
+
+        // Listen for real-time order updates
+        connection.on("ReceiveOrderUpdate", (orderId, status, statusName, pickUpTime) => {
+            console.log(`🔔 Real-time update: Order ${orderId} -> ${statusName} (${status})`);
+
+            // Show notification
+            showCustomNotification(`Order ${orderId} status updated to ${statusName}`, 'info');
+
+            // Update local stats based on status change
+            if (statusName === 'Pending') {
+                currentStats.pendingOrders++;
+            } else if (statusName === 'Cancelled' || statusName === 'Completed') {
+                currentStats.pendingOrders = Math.max(0, currentStats.pendingOrders - 1);
+            }
+
+            // ✅ UPDATE EVERYTHING IMMEDIATELY!
+            updateNavbarStats();
+            loadFilteredCountsForCurrentFilters(); // No delay!
+
+            // ✅ REFRESH TABLE AFTER COUNTS ARE LOADED
+            setTimeout(() => {
+                loadOrders();
+            }, 300);
+        });
+
+        // Start SignalR connection
+        async function startConnection() {
+            try {
+                await connection.start();
+                console.log("SignalR Connected for real-time updates");
+            } catch (err) {
+                console.error("SignalR Connection Error: ", err);
+                setTimeout(startConnection, 5000);
+            }
+        }
+
+        // Load filtered counts from server
+        function loadFilteredCountsForCurrentFilters() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const searchTerm = document.getElementById('searchOrders').value;
+
+            let url = `/Staff/GetFilteredCounts?searchTerm=${encodeURIComponent(searchTerm)}`;
+
+            if (startDate) {
+                url += `&startDate=${encodeURIComponent(startDate)}`;
+            }
+            if (endDate) {
+                url += `&endDate=${encodeURIComponent(endDate)}`;
+            }
+
+            console.log('Loading filtered counts with URL:', url);
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Filtered counts response:', data);
+                    if (data.success) {
+                        filteredCounts = {
+                            all: data.totalOrders,
+                            pending: data.pendingOrders,
+                            preparing: data.preparingOrders,
+                            ready: data.readyOrders,
+                            completed: data.completedOrders,
+                            cancelled: data.cancelledOrders
+                        };
+
+                        console.log('Updated filteredCounts:', filteredCounts);
+
+                        // Update all tab badges
+                        updateTabBadges();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading filtered counts:', error);
+                });
+        }
+
+        // Update tab badges with filtered counts
+        function updateTabBadges() {
+            console.log('Updating tab badges with:', filteredCounts);
+
+            // Update tabs
+            const allTab = document.querySelector('.shopee-tab[data-tab="all"] .tab-badge');
+            const pendingTab = document.querySelector('.shopee-tab[data-tab="pending"] .tab-badge');
+            const preparingTab = document.querySelector('.shopee-tab[data-tab="preparing"] .tab-badge');
+            const readyTab = document.querySelector('.shopee-tab[data-tab="ready"] .tab-badge');
+            const completedTab = document.querySelector('.shopee-tab[data-tab="completed"] .tab-badge');
+            const cancelledTab = document.querySelector('.shopee-tab[data-tab="cancelled"] .tab-badge');
+
+            if (allTab) allTab.textContent = filteredCounts.all;
+            if (pendingTab) pendingTab.textContent = filteredCounts.pending;
+            if (preparingTab) preparingTab.textContent = filteredCounts.preparing;
+            if (readyTab) readyTab.textContent = filteredCounts.ready;
+            if (completedTab) completedTab.textContent = filteredCounts.completed;
+            if (cancelledTab) cancelledTab.textContent = filteredCounts.cancelled;
+
+            // Also update stat cards
+            document.getElementById('statAll').textContent = filteredCounts.all;
+            document.getElementById('statPending').textContent = filteredCounts.pending;
+            document.getElementById('statPreparing').textContent = filteredCounts.preparing;
+            document.getElementById('statReady').textContent = filteredCounts.ready;
+            document.getElementById('statCompleted').textContent = filteredCounts.completed;
+            document.getElementById('statCancelled').textContent = filteredCounts.cancelled;
+        }
+
+        // Load orders with filters
+        function loadOrders() {
+            // Get current filter values
+            currentFilters.searchTerm = document.getElementById('searchOrders').value;
+            currentFilters.startDate = document.getElementById('startDate').value;
+            currentFilters.endDate = document.getElementById('endDate').value;
+            currentFilters.status = currentTab;
+            currentFilters.sortColumn = sortColumn;
+            currentFilters.sortDirection = sortDirection;
+
+            // Validate date range
+            const startDate = new Date(currentFilters.startDate);
+            const endDate = new Date(currentFilters.endDate);
+
+            if (currentFilters.startDate && currentFilters.endDate && startDate > endDate) {
+                showCustomNotification('Start date cannot be later than end date', 'error');
+                return;
+            }
+
+            // Build URL with all filters
+            let url = `/Staff/SearchOrders?searchTerm=${encodeURIComponent(currentFilters.searchTerm)}&sortColumn=${currentFilters.sortColumn}&sortDirection=${currentFilters.sortDirection}`;
+
+            // Add date filters if they have values
+            if (currentFilters.startDate) {
+                url += `&startDate=${encodeURIComponent(currentFilters.startDate)}`;
+            }
+            if (currentFilters.endDate) {
+                url += `&endDate=${encodeURIComponent(currentFilters.endDate)}`;
+            }
+
+            // Add status filter if not "all"
+            if (currentTab !== 'all') {
+                const statusMap = {
+                    'pending': 'pending',
+                    'preparing': 'preparing',
+                    'ready': 'ready',
+                    'completed': 'completed',
+                    'cancelled': 'cancelled'
+                };
+                url += `&status=${encodeURIComponent(statusMap[currentTab])}`;
+            }
+
+            console.log('Loading orders with URL:', url);
+
+            // Load filtered counts FIRST to update badges
+            loadFilteredCountsForCurrentFilters();
+
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.text();
+                })
+                .then(html => {
+                    document.getElementById('ordersTableContainer').innerHTML = html;
+                    updatePaginationInfo();
+                    attachSortListeners();
+                    updateSortIndicators();
+                })
+                .catch(error => {
+                    console.error('Error loading orders:', error);
+                    showCustomNotification('Error loading orders. Please try again.', 'error');
+                });
+        }
+
+        // Clear all filters
+        function clearAllFilters() {
+            // Reset search
+            document.getElementById('searchOrders').value = '';
+
+            // Clear date inputs (set to empty)
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+
+            // Remove date constraints
+            document.getElementById('startDate').removeAttribute('max');
+            document.getElementById('endDate').removeAttribute('min');
+
+            // Reset to "all" tab
+            setActiveTab('all');
+
+            // Reload orders
+            loadOrders();
+            showCustomNotification('All filters cleared', 'info');
+        }
+
+        // Real-time search implementation
+        document.getElementById('searchOrders').addEventListener('input', function(e) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadOrders();
+            }, 500);
+        });
+
+        // Enhanced date filter change listeners with validation
+        document.getElementById('startDate').addEventListener('change', function() {
+            const startDate = this.value;
+            const endDateInput = document.getElementById('endDate');
+
+            if (startDate) {
+                // Set minimum date for end date
+                endDateInput.min = startDate;
+
+                // If end date is before start date, clear it
+                if (endDateInput.value && endDateInput.value < startDate) {
+                    endDateInput.value = '';
+                    showCustomNotification('End date adjusted to match date range', 'info');
+                }
+            } else {
+                // Remove min constraint if start date is cleared
+                endDateInput.removeAttribute('min');
+            }
+
+            loadOrders();
+        });
+
+        document.getElementById('endDate').addEventListener('change', function() {
+            const endDate = this.value;
+            const startDateInput = document.getElementById('startDate');
+
+            if (endDate) {
+                // Set maximum date for start date
+                startDateInput.max = endDate;
+
+                // If start date is after end date, clear it
+                if (startDateInput.value && startDateInput.value > endDate) {
+                    startDateInput.value = '';
+                    showCustomNotification('Start date adjusted to match date range', 'info');
+                }
+            } else {
+                // Remove max constraint if end date is cleared
+                startDateInput.removeAttribute('max');
+            }
+
+            loadOrders();
+        });
+
+        // Tab Management Functions
+        function setActiveTab(tab) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.shopee-tab').forEach(t => {
+                t.classList.remove('active');
+            });
+
+            // Remove active class from all stat cards
+            document.querySelectorAll('.order-stat-card').forEach(card => {
+                card.classList.remove('active');
+            });
+
+            // Add active class to clicked tab
+            document.querySelector(`.shopee-tab[data-tab="${tab}"]`).classList.add('active');
+
+            // Add active class to corresponding stat card
+            document.querySelector(`.order-stat-card[onclick="setActiveTab('${tab}')"]`)?.classList.add('active');
+
+            currentTab = tab;
+            loadOrders();
+        }
+
+        // Sort table function
+        function sortTable(column) {
+            // Update sort direction
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'desc';
+            }
+
+            // Update sort indicators
+            updateSortIndicators();
+
+            // Reload orders with sorting
+            loadOrders();
+        }
+
+        function updateSortIndicators() {
+            // Remove all sort classes from headers
+            document.querySelectorAll('[data-sort]').forEach(header => {
+                header.classList.remove('sort-asc', 'sort-desc');
+            });
+
+            // Add sort classes to current column
+            const currentHeader = document.querySelector(`[data-sort="${sortColumn}"]`);
+            if (currentHeader) {
+                currentHeader.classList.add(sortDirection === 'asc' ? 'sort-asc' : 'sort-desc');
+            }
+        }
+
+        function refreshOrders() {
+            loadOrders();
+            // Also refresh navbar stats
+            loadNavbarStats();
+            showCustomNotification('Orders refreshed successfully', 'success');
+        }
+
+        function updatePaginationInfo() {
+            const rows = document.querySelectorAll('.order-table tbody tr');
+            const orderCount = rows.length - (rows.length > 0 && rows[0].querySelector('.admin-empty-state') ? 1 : 0);
+            const totalCount = filteredCounts.all || document.querySelector('.shopee-tab.active .tab-badge')?.textContent || '0';
+            document.getElementById('pageInfo').textContent = `Showing ${orderCount} of ${totalCount} orders`;
+        }
+
+        // Status update functions
+        let currentOrderId = '';
+        let currentNewStatus = '';
+
+        function showConfirmation(orderId, newStatus, title, message) {
+            currentOrderId = orderId;
+            currentNewStatus = newStatus;
+
+            document.getElementById('confirmationTitle').textContent = title;
+            document.getElementById('confirmationMessage').textContent = message;
+            document.getElementById('confirmationModal').classList.add('active');
+
+            // Update icon based on action type
+            const icon = document.querySelector('.confirmation-icon i');
+            if (newStatus === 'Cancelled') {
+                icon.className = 'fas fa-exclamation-circle';
+                document.getElementById('confirmationContent').className = 'confirmation-content confirmation-danger';
+            } else if (newStatus === 'Completed') {
+                icon.className = 'fas fa-check-circle';
+                document.getElementById('confirmationContent').className = 'confirmation-content confirmation-success';
+            } else {
+                icon.className = 'fas fa-exclamation-triangle';
+                document.getElementById('confirmationContent').className = 'confirmation-content confirmation-warning';
+            }
+        }
+
+        function hideConfirmation() {
+            document.getElementById('confirmationModal').classList.remove('active');
+            currentOrderId = '';
+            currentNewStatus = '';
+        }
+
+        // Handle confirm action
+        document.getElementById('confirmAction').addEventListener('click', function() {
+            if (currentOrderId && currentNewStatus) {
+                updateOrderStatus(currentOrderId, currentNewStatus);
+                hideConfirmation();
+            }
+        });
+
+        function updateOrderStatus(orderId, newStatus) {
+            console.log(`Updating order ${orderId} to status: ${newStatus}`);
+
+            // Map the status to the correct string value for the API
+            const statusMap = {
+                'Preparing': 'Preparing',
+                'ReadyForPickup': 'ReadyForPickup',
+                'Completed': 'Completed',
+                'Cancelled': 'Cancelled'
+            };
+
+            const apiStatus = statusMap[newStatus];
+
+            if (!apiStatus) {
+                showCustomNotification('Invalid status provided', 'error');
+                return;
+            }
+
+            fetch('/Staff/UpdateStatus', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    orderId: orderId,
+                    newStatus: apiStatus
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response received:', data);
+                if (data.success) {
+                    showCustomNotification(data.message, 'success');
+                    // Update local stats immediately
+                    if (newStatus === 'Cancelled') {
+                        currentStats.pendingOrders = Math.max(0, currentStats.pendingOrders - 1);
+                    } else if (newStatus === 'Completed') {
+                        currentStats.pendingOrders = Math.max(0, currentStats.pendingOrders - 1);
+                    }
+                    updateNavbarStats();
+                } else {
+                    showCustomNotification(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating order status:', error);
+                showCustomNotification('Error updating order status. Please try again.', 'error');
+            });
+        }
+
+        // Function to update navbar stats
+        function updateNavbarStats() {
+            // Update the navbar display with current stats
+            const todayOrdersElement = document.getElementById('todayOrdersStat');
+            const pendingOrdersElement = document.getElementById('pendingOrdersStat');
+
+            if (todayOrdersElement) {
+                todayOrdersElement.textContent = currentStats.todayOrders;
+            }
+
+            if (pendingOrdersElement) {
+                pendingOrdersElement.textContent = currentStats.pendingOrders;
+            }
+
+            // Also update the orders badge
+            const ordersBadge = document.querySelector('.admin-nav-link[href="/OrderManagement/OrderManagement"] .admin-badge');
+            if (ordersBadge) {
+                ordersBadge.textContent = currentStats.pendingOrders;
+            }
+        }
+
+        // Function to load navbar stats via AJAX
+        function loadNavbarStats() {
+            fetch('/Staff/GetNavbarStats')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update local stats
+                        currentStats.pendingOrders = data.pendingOrders;
+                        currentStats.todayOrders = data.todayOrders;
+
+                        // Update UI
+                        updateNavbarStats();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading navbar stats:', error);
+                });
+        }
+
+        function showCustomNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `custom-notification notification-${type}`;
+
+            const icons = {
+                'success': 'check-circle',
+                'error': 'times-circle',
+                'warning': 'exclamation-triangle',
+                'info': 'info-circle'
+            };
+
+            notification.innerHTML = `
+                <i class="fas fa-${icons[type]}"></i>
+                <span>${message}</span>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+
+            // Remove notification after delay
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // View order details (navigate to details page)
+        function viewOrderDetails(orderId) {
+            window.location.href = `/Staff/Details?id=${encodeURIComponent(orderId)}`;
+        }
+
+        function exportOrders() {
+            showCustomNotification('Export feature would be implemented here', 'info');
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Start SignalR connection
+            startConnection();
+
+            // Handle connection closed
+            connection.onclose(async () => {
+                console.log("SignalR disconnected. Reconnecting...");
+                await startConnection();
+            });
+
+            updateSortIndicators();
+            attachSortListeners();
+            updateNavbarStats(); // Initialize navbar stats
+
+            // Initial load of filtered counts
+            loadFilteredCountsForCurrentFilters();
+
+            // Close modal when clicking outside
+            document.getElementById('confirmationModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hideConfirmation();
+                }
+            });
+        });
+
+        function attachSortListeners() {
+            // Attach click events to sortable headers
+            document.querySelectorAll('[data-sort]').forEach(header => {
+                header.addEventListener('click', () => {
+                    sortTable(header.getAttribute('data-sort'));
+                });
+            });
+        }
+                // ========================================
+        // MOBILE JAVASCRIPT ENHANCEMENTS
+        // Add this to your OrderManagement.cshtml Scripts section
+        // ========================================
+
+        // Add data-labels to table cells for mobile view
+        function addMobileTableLabels() {
+            const table = document.querySelector('.order-table');
+            if (!table) return;
+
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th =>
+                th.textContent.trim().replace(/\s+/g, ' ')
+            );
+
+            table.querySelectorAll('tbody tr').forEach(row => {
+                const cells = row.querySelectorAll('td');
+                cells.forEach((cell, index) => {
+                    if (headers[index]) {
+                        cell.setAttribute('data-label', headers[index]);
+                    }
+                });
+            });
+        }
+
+        // Detect mobile device
+        function isMobileDevice() {
+            return window.innerWidth <= 768;
+        }
+
+        // Touch-friendly swipe detection for tabs
+        function initializeTabSwipe() {
+            if (!isMobileDevice()) return;
+
+            const tabsContainer = document.querySelector('.shopee-tabs');
+            if (!tabsContainer) return;
+
+            let startX = 0;
+            let scrollLeft = 0;
+            let isDown = false;
+
+            tabsContainer.addEventListener('mousedown', (e) => {
+                isDown = true;
+                startX = e.pageX - tabsContainer.offsetLeft;
+                scrollLeft = tabsContainer.scrollLeft;
+            });
+
+            tabsContainer.addEventListener('mouseleave', () => {
+                isDown = false;
+            });
+
+            tabsContainer.addEventListener('mouseup', () => {
+                isDown = false;
+            });
+
+            tabsContainer.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - tabsContainer.offsetLeft;
+                const walk = (x - startX) * 2;
+                tabsContainer.scrollLeft = scrollLeft - walk;
+            });
+
+            // Touch events
+            tabsContainer.addEventListener('touchstart', (e) => {
+                startX = e.touches[0].pageX - tabsContainer.offsetLeft;
+                scrollLeft = tabsContainer.scrollLeft;
+            });
+
+            tabsContainer.addEventListener('touchmove', (e) => {
+                const x = e.touches[0].pageX - tabsContainer.offsetLeft;
+                const walk = (x - startX) * 2;
+                tabsContainer.scrollLeft = scrollLeft - walk;
+            });
+        }
+
+        // Optimize table for mobile
+        function optimizeTableForMobile() {
+            if (!isMobileDevice()) return;
+
+            const table = document.querySelector('.order-table');
+            if (!table) return;
+
+            // Add mobile-optimized class
+            table.classList.add('mobile-optimized');
+
+            // Simplify order items display on mobile
+            document.querySelectorAll('.order-items-list').forEach(itemsList => {
+                const items = itemsList.querySelectorAll('.order-item');
+                if (items.length > 2) {
+                    // Show only first 2 items on mobile
+                    items.forEach((item, index) => {
+                        if (index >= 2) {
+                            item.style.display = 'none';
+                        }
+                    });
+                }
+            });
+        }
+
+        // Enhance modal for mobile
+        function enhanceModalForMobile() {
+            if (!isMobileDevice()) return;
+
+            const modal = document.getElementById('confirmationModal');
+            if (!modal) return;
+
+            // Prevent body scroll when modal is open
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.attributeName === 'class') {
+                        if (modal.classList.contains('active')) {
+                            document.body.style.overflow = 'hidden';
+                        } else {
+                            document.body.style.overflow = '';
+                        }
+                    }
+                });
+            });
+
+            observer.observe(modal, { attributes: true });
+
+            // Swipe down to close modal on mobile
+            let startY = 0;
+            const modalContent = modal.querySelector('.confirmation-content');
+
+            if (modalContent) {
+                modalContent.addEventListener('touchstart', (e) => {
+                    startY = e.touches[0].pageY;
+                });
+
+                modalContent.addEventListener('touchmove', (e) => {
+                    const currentY = e.touches[0].pageY;
+                    const diff = currentY - startY;
+
+                    // If swiped down more than 100px, close modal
+                    if (diff > 100) {
+                        hideConfirmation();
+                    }
+                });
+            }
+        }
+
+        // Virtual keyboard handling
+        function handleVirtualKeyboard() {
+            if (!isMobileDevice()) return;
+
+            const searchInput = document.getElementById('searchOrders');
+            if (!searchInput) return;
+
+            // Scroll to input when focused (to avoid keyboard covering it)
+            searchInput.addEventListener('focus', () => {
+                setTimeout(() => {
+                    searchInput.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                }, 300);
+            });
+
+            // Close keyboard when search is submitted
+            searchInput.addEventListener('search', () => {
+                searchInput.blur();
+            });
+        }
+
+        // Pull to refresh functionality
+        function initializePullToRefresh() {
+            if (!isMobileDevice()) return;
+
+            let startY = 0;
+            let currentY = 0;
+            let isPulling = false;
+            const threshold = 80;
+
+            const container = document.querySelector('.order-management-container');
+            if (!container) return;
+
+            // Create refresh indicator
+            const refreshIndicator = document.createElement('div');
+            refreshIndicator.className = 'pull-refresh-indicator';
+            refreshIndicator.innerHTML = '<i class="fas fa-sync-alt"></i> Pull to refresh';
+            refreshIndicator.style.cssText = `
+                position: fixed;
+                top: -50px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--paper-accent);
+                color: white;
+                padding: 0.5rem 1rem;
+                border-radius: 20px;
+                font-size: 0.85rem;
+                z-index: 9999;
+                transition: top 0.3s ease;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            `;
+            document.body.appendChild(refreshIndicator);
+
+            container.addEventListener('touchstart', (e) => {
+                if (window.scrollY === 0) {
+                    startY = e.touches[0].pageY;
+                    isPulling = true;
+                }
+            });
+
+            container.addEventListener('touchmove', (e) => {
+                if (!isPulling) return;
+
+                currentY = e.touches[0].pageY;
+                const distance = currentY - startY;
+
+                if (distance > 0 && distance < threshold * 2) {
+                    refreshIndicator.style.top = `${Math.min(distance - 50, 20)}px`;
+
+                    if (distance > threshold) {
+                        refreshIndicator.innerHTML = '<i class="fas fa-arrow-down"></i> Release to refresh';
+                    } else {
+                        refreshIndicator.innerHTML = '<i class="fas fa-sync-alt"></i> Pull to refresh';
+                    }
+                }
+            });
+
+            container.addEventListener('touchend', () => {
+                if (!isPulling) return;
+
+                const distance = currentY - startY;
+
+                if (distance > threshold) {
+                    // Trigger refresh
+                    refreshIndicator.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+                    refreshIndicator.style.top = '20px';
+
+                    setTimeout(() => {
+                        refreshOrders();
+                        refreshIndicator.style.top = '-50px';
+                    }, 1000);
+                } else {
+                    refreshIndicator.style.top = '-50px';
+                }
+
+                isPulling = false;
+                startY = 0;
+                currentY = 0;
+            });
+        }
+
+        // Haptic feedback for mobile (if supported)
+        function addHapticFeedback() {
+            if (!isMobileDevice() || !('vibrate' in navigator)) return;
+
+            // Add haptic feedback to buttons
+            document.querySelectorAll('.btn-order-action, .shopee-tab, .btn-admin').forEach(button => {
+                button.addEventListener('click', () => {
+                    navigator.vibrate(10); // Short vibration
+                });
+            });
+        }
+
+        // Optimize performance for mobile
+        function optimizePerformance() {
+            if (!isMobileDevice()) return;
+
+            // Lazy load images
+            const images = document.querySelectorAll('img[src]');
+
+            if ('IntersectionObserver' in window) {
+                const imageObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            img.src = img.dataset.src || img.src;
+                            imageObserver.unobserve(img);
+                        }
+                    });
+                });
+
+                images.forEach(img => imageObserver.observe(img));
+            }
+
+            // Debounce scroll events
+            let scrollTimeout;
+            window.addEventListener('scroll', () => {
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(() => {
+                    // Handle scroll end
+                }, 150);
+            }, { passive: true });
+        }
+
+        // Add mobile-specific navigation
+        function addMobileNavigation() {
+            if (!isMobileDevice()) return;
+
+            // Add back to top button
+            const backToTop = document.createElement('button');
+            backToTop.className = 'mobile-back-to-top';
+            backToTop.innerHTML = '<i class="fas fa-arrow-up"></i>';
+            backToTop.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                background: var(--paper-accent);
+                color: white;
+                border: none;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                font-size: 1.2rem;
+                cursor: pointer;
+                z-index: 1000;
+                display: none;
+                transition: all 0.3s ease;
+            `;
+
+            document.body.appendChild(backToTop);
+
+            // Show/hide based on scroll position
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTop.style.display = 'flex';
+                    backToTop.style.alignItems = 'center';
+                    backToTop.style.justifyContent = 'center';
+                } else {
+                    backToTop.style.display = 'none';
+                }
+            });
+
+            backToTop.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if ('vibrate' in navigator) {
+                    navigator.vibrate(20);
+                }
+            });
+        }
+
+        // Initialize all mobile enhancements
+        function initializeMobileEnhancements() {
+            if (isMobileDevice()) {
+                console.log('Initializing mobile enhancements...');
+
+                addMobileTableLabels();
+                initializeTabSwipe();
+                optimizeTableForMobile();
+                enhanceModalForMobile();
+                handleVirtualKeyboard();
+                initializePullToRefresh();
+                addHapticFeedback();
+                optimizePerformance();
+                addMobileNavigation();
+
+                console.log('Mobile enhancements initialized');
+            }
+        }
+
+        // Re-initialize on window resize
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                initializeMobileEnhancements();
+            }, 250);
+        });
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeMobileEnhancements);
+        } else {
+            initializeMobileEnhancements();
+        }
+
+        // Re-run after AJAX updates
+        const originalLoadOrders = window.loadOrders;
+        if (typeof originalLoadOrders === 'function') {
+            window.loadOrders = function() {
+                originalLoadOrders.apply(this, arguments);
+                setTimeout(() => {
+                    addMobileTableLabels();
+                    optimizeTableForMobile();
+                }, 500);
+            };
+        }
+    </script>
+}

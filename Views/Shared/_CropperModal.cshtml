@@ -1,0 +1,52 @@
+﻿@* _CropperModal.cshtml - TWO-STEP CROPPER *@
+
+<!-- Backdrop -->
+<div id="cropperBackdrop" class="cropper-backdrop-popup"></div>
+
+<!-- Cropper Modal - Popup positioned lower -->
+<div id="cropperModal" class="cropper-modal-popup">
+    <div class="cropper-header-popup">
+        <h2 class="cropper-title-popup">
+            <i class="fas fa-crop-alt"></i>
+            Edit Image
+        </h2>
+        <button id="cropperCloseBtn" class="cropper-close-btn-popup" title="Close">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <div class="cropper-body-popup">
+        <!-- Canvas Container - Fixed size, not scrollable -->
+        <div class="cropper-canvas-wrapper-popup">
+            <canvas id="cropCanvas"></canvas>
+            <!-- Crop frame is initially hidden -->
+            <div id="cropSelection" class="crop-selection-popup" style="display: none;"></div>
+        </div>
+
+        <!-- Popup Controls - TWO STEP PROCESS -->
+        <div class="cropper-controls-popup">
+            <!-- STEP 1: Edit buttons (Crop, Rotate, Undo) -->
+            <div id="editButtons" class="cropper-edit-buttons">
+                <button id="activateCropBtn" class="btn-cropper-popup btn-cropper-crop-activate">
+                    <i class="fas fa-crop-alt"></i> Crop
+                </button>
+                <button id="cropRotateBtn" class="btn-cropper-popup btn-cropper-rotate-popup">
+                    <i class="fas fa-redo"></i> Rotate
+                </button>
+                <button id="cropUndoBtn" class="btn-cropper-popup btn-cropper-undo-popup" disabled>
+                    <i class="fas fa-undo"></i> Undo
+                </button>
+            </div>
+
+            <!-- STEP 2: Action buttons (Cancel, Save) -->
+            <div id="actionButtons" class="cropper-action-buttons">
+                <button id="cropCancelBtn" class="btn-cropper-popup btn-cropper-cancel-popup">
+                    Cancel
+                </button>
+                <button id="cropApplyBtn" class="btn-cropper-popup btn-cropper-save-popup" style="display: none;">
+                    <i class="fas fa-check"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

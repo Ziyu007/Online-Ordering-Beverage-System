@@ -1,0 +1,519 @@
+﻿@model Mini_Project.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Register - The Mystery Leaf";
+}
+
+<div class="register-container-modern">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100 py-5">
+            <div class="col-md-11 col-lg-10">
+                <div class="row g-0 register-wrapper">
+                    <!-- Left Side - Victorian Branding -->
+                    <div class="col-lg-5 register-brand-side">
+                        <div class="brand-content">
+                            <div class="brand-icon mb-4">
+                                <img src="~/images/favicon.png" alt="The Mystery Leaf Logo" class="img-fluid" />
+                            </div>
+                            <h2 class="brand-title mb-3">Join The Mystery!</h2>
+                            <p class="brand-description mb-4">
+                                Become part of our community and unlock access to secret flavors and hidden brews since 1892.
+                            </p>
+                            <div class="brand-benefits">
+                                <div class="benefit-item">
+                                    <div class="benefit-icon">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div class="benefit-text">
+                                        <h5>Free Membership</h5>
+                                        <p>No fees, just mysteries to discover</p>
+                                    </div>
+                                </div>
+                                <div class="benefit-item">
+                                    <div class="benefit-icon">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div class="benefit-text">
+                                        <h5>Enigmatic Selection</h5>
+                                        <p>Mysterious brews to explore</p>
+                                    </div>
+                                </div>
+                                <div class="benefit-item">
+                                    <div class="benefit-icon">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div class="benefit-text">
+                                        <h5>Secret Recipes</h5>
+                                        <p>Access to our hidden flavor catalog</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Side - Register Form -->
+                    <div class="col-lg-7 register-form-side">
+                        <div class="register-form-content">
+                            <div class="text-center mb-4">
+                                <h3 class="register-heading">Begin Your Journey</h3>
+                                <p class="register-subheading">Fill in the details to unlock the mystery</p>
+                            </div>
+
+                            <form asp-action="Register" method="post" class="modern-register-form">
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                                <!-- Username & Email Row -->
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="form-group-modern mb-3">
+                                            <label asp-for="Name" class="form-label-modern">
+                                                <i class="fas fa-user-circle me-1"></i> Username <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="fas fa-user input-icon"></i>
+                                                <input asp-for="Name"
+                                                       class="form-control-modern"
+                                                       placeholder="Enter Your Full Name..." />
+                                            </div>
+                                            <span asp-validation-for="Name" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group-modern mb-3">
+                                            <label asp-for="Email" class="form-label-modern">
+                                                <i class="fas fa-envelope me-1"></i>Email <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="fas fa-envelope input-icon"></i>
+                                                <input asp-for="Email"
+                                                       class="form-control-modern"
+                                                       type="email"
+                                                       placeholder="Enter Your Email..." />
+                                            </div>
+                                            <span asp-validation-for="Email" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Password & Confirm Password Row -->
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="form-group-modern mb-3">
+                                            <label asp-for="Password" class="form-label-modern">
+                                                <i class="fas fa-key me-1"></i>Enter a Password <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="fas fa-lock input-icon"></i>
+                                                <input asp-for="Password"
+                                                       class="form-control-modern"
+                                                       type="password"
+                                                       id="passwordInput"
+                                                       placeholder="Min 6 characters" />
+                                                <button type="button" class="password-toggle" onclick="togglePassword('passwordInput', 'toggleIcon1')">
+                                                    <i class="fas fa-eye" id="toggleIcon1"></i>
+                                                </button>
+                                            </div>
+                                            <span asp-validation-for="Password" class="text-danger small"></span>
+                                            <div id="passwordStrength" class="password-strength-indicator mt-2"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group-modern mb-3">
+                                            <label asp-for="ConfirmPassword" class="form-label-modern">
+                                                <i class="fas fa-lock me-1"></i>Confirm Password <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="input-icon-wrapper">
+                                                <i class="fas fa-lock input-icon"></i>
+                                                <input asp-for="ConfirmPassword"
+                                                       class="form-control-modern"
+                                                       type="password"
+                                                       id="confirmPasswordInput"
+                                                       placeholder="Re-enter password" />
+                                                <button type="button" class="password-toggle" onclick="togglePassword('confirmPasswordInput', 'toggleIcon2')">
+                                                    <i class="fas fa-eye" id="toggleIcon2"></i>
+                                                </button>
+                                            </div>
+                                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Phone Number -->
+                                <div class="form-group-modern mb-3">
+                                    <label asp-for="Phone" class="form-label-modern">
+                                        <i class="fas fa-phone me-1"></i>Phone Number <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-icon-wrapper">
+                                        <i class="fas fa-phone input-icon"></i>
+                                        <input asp-for="Phone"
+                                               class="form-control-modern"
+                                               placeholder="+60 123-456-789" />
+                                    </div>
+                                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                                </div>
+
+                                <!-- reCAPTCHA -->
+                                <div class="form-group-modern mb-4 text-center">
+                                    <div class="g-recaptcha" data-sitekey="@ViewBag.RecaptchaSiteKey" data-callback="onRecaptchaSuccess"></div>
+                                    <input type="hidden" id="RecaptchaResponse" name="RecaptchaResponse" />
+                                    <span id="recaptchaError" class="text-danger small" style="display: none;">
+                                        Please verify that you are not a robot
+                                    </span>
+                                </div>
+                                <!-- Terms & Conditions -->
+                                <div class="form-check-modern mb-4">
+                                    <input asp-for="AgreeToTerms" class="form-check-input-modern" type="checkbox" id="agreeTerms" />
+                                    <input type="hidden" asp-for="AgreeToTerms" value="false" />
+                                    <label class="form-check-label-modern" for="agreeTerms">
+                                        I agree to the <a href="#" class="terms-link-inline">Terms of Mystery</a><span class="text-danger">*</span>
+                                    </label>
+                                    <span asp-validation-for="AgreeToTerms" class="text-danger small d-block"></span>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" class="btn-modern-primary w-100 mb-3">
+                                    <i class="fas fa-user-plus me-2"></i>Join The Mystery
+                                </button>
+
+                                <!-- Login Link -->
+                                <div class="text-center">
+                                    <p class="signup-text">
+                                        Already a member?
+                                        <a asp-action="Login" class="signup-link">Enter The Mystery</a>
+                                    </p>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Terms & Conditions Modal -->
+<div id="termsModal" class="custom-modal">
+    <div class="custom-modal-overlay" onclick="closeTermsModal()"></div>
+    <div class="custom-modal-dialog">
+        <div class="custom-modal-content">
+            <!-- Header -->
+            <div class="custom-modal-header">
+                <h5 class="custom-modal-title">
+                    <i class="fas fa-scroll me-2"></i>Terms of Mystery
+                </h5>
+                <button type="button" class="custom-modal-close" onclick="closeTermsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="custom-modal-body">
+                <div class="terms-section">
+                    <h3><i class="fas fa-coffee text-warning me-2"></i>1. Welcome to The Mystery Leaf</h3>
+                    <p>
+                        By creating an account with The Mystery Leaf Coffee Shop, you agree to enter a world of enigmatic brews
+                        and secret flavors. These terms govern your journey through our establishment, est. 1892.
+                    </p>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-user-plus text-warning me-2"></i>2. Account Registration</h3>
+                    <p>
+                        You must provide accurate and complete information when creating your account. You are responsible for
+                        maintaining the confidentiality of your account credentials and for all activities under your account.
+                    </p>
+                    <ul class="list-unstyled ms-4">
+                        <li><i class="fas fa-check text-success me-2"></i>One account per person</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Provide valid contact information</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Keep your password secure and confidential</li>
+                    </ul>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-flask text-warning me-2"></i>3. The Mystery of Our Beverages</h3>
+                    <p>
+                        Our secret recipes and hidden flavors are proprietary. While we encourage you to explore and enjoy,
+                        attempting to replicate or reverse-engineer our mysterious brews is strictly prohibited.
+                    </p>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-shopping-bag text-warning me-2"></i>4. Order & Pickup Policy</h3>
+                    <p>All orders placed through our platform are for store pickup only at:</p>
+                    <div class="alert alert-warning border-warning" role="alert">
+                        <strong><i class="fas fa-map-marker-alt me-2"></i>The Mystery Leaf</strong><br>
+                        47 Enigma Lane, London<br>
+                        <i class="far fa-clock me-2"></i>Open daily: 8:00 AM - 10:00 PM
+                    </div>
+                    <ul class="list-unstyled ms-4">
+                        <li><i class="fas fa-clock text-info me-2"></i>Orders must be picked up within 2 hours of scheduled time</li>
+                        <li><i class="fas fa-credit-card text-info me-2"></i>Payment is processed at time of order</li>
+                    </ul>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-shield-alt text-warning me-2"></i>5. Privacy & Data Protection</h3>
+                    <p>
+                        We respect your privacy and protect your personal information in accordance with data protection laws.
+                        Your data is used solely for order processing, account management, and improving your experience at
+                        The Mystery Leaf.
+                    </p>
+                    <ul class="list-unstyled ms-4">
+                        <li><i class="fas fa-lock text-primary me-2"></i>We never share your data with third parties without consent</li>
+                        <li><i class="fas fa-key text-primary me-2"></i>Your payment information is securely encrypted</li>
+                    </ul>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-exclamation-triangle text-warning me-2"></i>6. Allergen Information</h3>
+                    <p>
+                        While our mysterious recipes are secret, we take allergies seriously. Please inform our staff of any
+                        dietary restrictions or allergies. We cannot guarantee complete absence of allergens due to shared
+                        equipment and preparation areas.
+                    </p>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-copyright text-warning me-2"></i>7. Intellectual Property</h3>
+                    <p>
+                        All content, including but not limited to logos, designs, recipes, and branding materials, are the
+                        intellectual property of The Mystery Leaf Coffee Shop. Unauthorized use is prohibited.
+                    </p>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-edit text-warning me-2"></i>8. Modifications to Terms</h3>
+                    <p>
+                        We reserve the right to modify these terms at any time. Continued use of our services after changes
+                        constitutes acceptance of the modified terms. We will notify you of significant changes via email.
+                    </p>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-balance-scale text-warning me-2"></i>9. Limitation of Liability</h3>
+                    <p>
+                        The Mystery Leaf Coffee Shop is not liable for any indirect, incidental, or consequential damages
+                        arising from the use of our services or consumption of our products beyond what is required by law.
+                    </p>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-envelope text-warning me-2"></i>10. Contact Us</h3>
+                    <p>For questions about these terms or our services, please contact us:</p>
+                    <div class="alert alert-info border-info" role="alert">
+                        <strong><i class="fas fa-envelope me-2"></i>Email:</strong> enquiriesmysteryleaf@gmail.com<br>
+                        <strong><i class="fas fa-phone me-2"></i>Phone:</strong> +60 12 222 56785<br>
+                        <strong><i class="fas fa-map-marker-alt me-2"></i>Address:</strong>  47 Enigma Lane, London
+                    </div>
+                </div>
+
+                <div class="alert alert-dark text-center" role="alert">
+                    <p class="mb-0">
+                        <strong>Last Updated:</strong> November 30, 2025<br>
+                        <strong>Established:</strong> 1892<br>
+                        <em class="text-muted">"Where every cup tells a story... and every leaf holds a secret"</em>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="custom-modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeTermsModal()">
+                    <i class="fas fa-times me-2"></i>Close
+                </button>
+                <button type="button" class="btn btn-warning btn-accept-terms" onclick="acceptTerms()">
+                    <i class="fas fa-check-circle me-2"></i>I Accept the Terms
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<link rel="stylesheet" href="~/css/TermsModal.css" />
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+
+    <!-- Google reCAPTCHA -->
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+    <script>
+        // reCAPTCHA callback
+        function onRecaptchaSuccess(token) {
+            document.getElementById('RecaptchaResponse').value = token;
+            document.getElementById('recaptchaError').style.display = 'none';
+        }
+
+        // Validate reCAPTCHA before form submission
+        const form = document.querySelector('.modern-register-form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const recaptchaResponse = document.getElementById('RecaptchaResponse').value;
+                const recaptchaError = document.getElementById('recaptchaError');
+
+                if (!recaptchaResponse) {
+                    e.preventDefault();
+                    recaptchaError.style.display = 'block';
+                    document.querySelector('.g-recaptcha').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return false;
+                } else {
+                    recaptchaError.style.display = 'none';
+                }
+            });
+        }
+
+        // Toggle Password Visibility
+        function togglePassword(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Password Strength Indicator
+        const passwordInput = document.getElementById('passwordInput');
+        if (passwordInput) {
+            passwordInput.addEventListener('input', function() {
+                const password = this.value;
+                const strengthDiv = document.getElementById('passwordStrength');
+
+                if (password.length === 0) {
+                    strengthDiv.innerHTML = '';
+                    return;
+                }
+
+                let strength = 0;
+                if (password.length >= 6) strength++;
+                if (password.length >= 10) strength++;
+                if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+                if (/\d/.test(password)) strength++;
+                if (/[^a-zA-Z\d]/.test(password)) strength++;
+
+                const levels = [
+                    { text: 'Weak', color: '#DC2626', width: '20%' },
+                    { text: 'Fair', color: '#F59E0B', width: '40%' },
+                    { text: 'Good', color: '#EAB308', width: '60%' },
+                    { text: 'Strong', color: '#10B981', width: '80%' },
+                    { text: 'Very Strong', color: '#059669', width: '100%' }
+                ];
+
+                const level = levels[Math.min(strength - 1, 4)];
+
+                strengthDiv.innerHTML = `
+                    <div class="strength-bar-container">
+                        <div class="strength-bar" style="width: ${level.width}; background-color: ${level.color};"></div>
+                    </div>
+                    <small style="color: ${level.color}; font-weight: 600;">${level.text}</small>
+                `;
+            });
+        }
+        const usernameInput = document.querySelector('input[name="Name"]');
+        const usernameValidation = usernameInput?.closest('.form-group-modern')?.querySelector('.text-danger');
+        let usernameTimeout;
+
+        if (usernameInput) {
+            usernameInput.addEventListener('input', function() {
+                clearTimeout(usernameTimeout);
+
+                const username = this.value.trim();
+
+                // Clear previous validation message
+                if (usernameValidation) {
+                    usernameValidation.textContent = '';
+                }
+
+                // Don't check if empty
+                if (username.length === 0) {
+                    return;
+                }
+
+                // Debounce the check (wait 500ms after user stops typing)
+                usernameTimeout = setTimeout(async () => {
+                    try {
+                        const response = await fetch(`/Account/CheckUsername?username=${encodeURIComponent(username)}`);
+                        const data = await response.json();
+
+                        if (!data.isAvailable) {
+                            if (usernameValidation) {
+                                usernameInput.classList.add('is-invalid');
+                            }
+                        } else {
+                            usernameValidation.textContent = '';
+                            usernameInput.classList.remove('is-invalid');
+                        }
+                    } catch (error) {
+                        console.error('Error checking username:', error);
+                    }
+                }, 500);
+            });
+        }
+
+        // ===== SIMPLE MODAL FUNCTIONS =====
+        function openTermsModal() {
+            const modal = document.getElementById('termsModal');
+            if (modal) {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeTermsModal() {
+            const modal = document.getElementById('termsModal');
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+        }
+
+        function acceptTerms() {
+            document.getElementById('agreeTerms').checked = true;
+            closeTermsModal();
+
+            const checkboxLabel = document.querySelector('.form-check-label-modern');
+            const originalText = checkboxLabel.innerHTML;
+            checkboxLabel.innerHTML = '<i class="fas fa-check-circle text-success me-2"></i>Terms Accepted!';
+
+            setTimeout(() => {
+                checkboxLabel.innerHTML = originalText;
+            }, 2000);
+        }
+
+        // When page loads
+        window.addEventListener('load', function() {
+            // Fade in animation
+            const registerWrapper = document.querySelector('.register-wrapper');
+            if (registerWrapper) {
+                registerWrapper.style.opacity = '0';
+                registerWrapper.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    registerWrapper.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                    registerWrapper.style.opacity = '1';
+                    registerWrapper.style.transform = 'translateY(0)';
+                }, 100);
+            }
+
+            // Attach click to Terms link
+            const termsLink = document.querySelector('.terms-link-inline');
+            if (termsLink) {
+                termsLink.onclick = function(e) {
+                    e.preventDefault();
+                    openTermsModal();
+                };
+            }
+
+            // Close modal with ESC key
+            document.onkeydown = function(e) {
+                if (e.key === 'Escape') {
+                    closeTermsModal();
+                }
+            };
+        });
+    </script>
+}

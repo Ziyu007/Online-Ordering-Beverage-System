@@ -1,0 +1,959 @@
+﻿@model Mini_Project.Models.Customer
+@{
+    ViewData["Title"] = "Customer Details";
+    Layout = "_AdminLayout";
+}
+
+<link rel="stylesheet" href="~/css/accountManagement.css">
+
+<div class="customer-details-container">
+    <!-- ========== HEADER ========== -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="margin-bottom:20px">
+        <div>
+            <h1 class="admin-page-title"><i class="fas fa-user me-2"></i>Customer Details</h1>
+            <p>View customer information and order history</p>
+        </div>
+        <a href="@Url.Action("AccountManagement")" class="btn-admin btn-admin-primary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Account Management
+        </a>
+    </div>
+
+    <!-- ========== TOP SECTION: CUSTOMER INFO (LEFT) & QUICK ACTIONS (RIGHT) ========== -->
+    <div class="customer-top-section">
+        <!-- LEFT: CUSTOMER INFORMATION WITH SUMMARY -->
+        <div class="customer-info-card">
+            <div class="customer-info-header">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="account-avatar" style="width: 70px; height: 70px;">
+                        @if (!string.IsNullOrEmpty(Model.Profile))
+                        {
+                            <img src="@Model.Profile" alt="@Model.Name" class="account-avatar-img">
+                        }
+                        else
+                        {
+                            var initials = GetInitials(Model.Name);
+                            <div class="default-avatar" style="width: 70px; height: 70px; font-size: 1.3rem;">
+                                @initials
+                            </div>
+                        }
+                    </div>
+                    <div>
+                        <h4 class="account-name mb-1">@Model.Name</h4>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <span class="role-badge role-customer">Customer</span>
+                            <span class="status-badge status-active">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="customer-info-body">
+                <!-- Customer Details -->
+                <div class="customer-info-content">
+                    <div class="customer-detail-group">
+                        <div class="customer-detail-item">
+                            <i class="fas fa-id-card"></i>
+                            <strong>Customer ID:</strong>
+                            <span>@Model.UserID</span>
+                        </div>
+                        <div class="customer-detail-item">
+                            <i class="fas fa-envelope"></i>
+                            <strong>Email:</strong>
+                            <span>@Model.Email</span>
+                        </div>
+                        <div class="customer-detail-item">
+                            <i class="fas fa-phone"></i>
+                            <strong>Phone:</strong>
+                            <span>@Model.Phone</span>
+                        </div>
+                    </div>
+                    <div class="customer-detail-group">
+                        <div class="customer-detail-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <strong>Registered:</strong>
+                            <span>@Model.RegistrationDate.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <div class="customer-detail-item">
+                            <i class="fas fa-shopping-cart"></i>
+                            <strong>Total Orders:</strong>
+                            <span>@Model.Orders.Count</span>
+                        </div>
+                        <div class="customer-detail-item">
+                            <i class="fas fa-money-bill-wave"></i>
+                            @{
+                                var totalSpent = Model.Orders.Where(o => o.OrderStatus == OrderStatus.Completed).Sum(o => o.TotalAmount);
+                            }
+                            <strong>Total Spent:</strong>
+                            <span>RM@(totalSpent.ToString("F2"))</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Summary INSIDE LEFT BOX -->
+                <div class="customer-summary-section">
+                    <h6 class="customer-summary-title">
+                        <i class="fas fa-chart-bar"></i>Customer Summary
+                    </h6>
+                    <div class="customer-summary-grid">
+                        <div class="customer-summary-item">
+                            <span class="customer-summary-number">@Model.Orders.Count</span>
+                            <span class="customer-summary-label">Total Orders</span>
+                        </div>
+                        <div class="customer-summary-item">
+                            @{
+                                var completedOrders = Model.Orders.Count(o => o.OrderStatus == OrderStatus.Completed);
+                            }
+                            <span class="customer-summary-number">@completedOrders</span>
+                            <span class="customer-summary-label">Completed</span>
+                        </div>
+                        <div class="customer-summary-item">
+                            @{
+                                var pendingOrders = Model.Orders.Count(o => o.OrderStatus == OrderStatus.Pending);
+                            }
+                            <span class="customer-summary-number">@pendingOrders</span>
+                            <span class="customer-summary-label">Pending</span>
+                        </div>
+                        <div class="customer-summary-item">
+                            @{
+                                var cancelledOrders = Model.Orders.Count(o => o.OrderStatus == OrderStatus.Cancelled);
+                            }
+                            <span class="customer-summary-number">@cancelledOrders</span>
+                            <span class="customer-summary-label">Cancelled</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: QUICK ACTIONS -->
+        <div class="quick-actions-card">
+            <div class="quick-actions-header">
+                <h5 class="account-name mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="quick-actions-body">
+                <div class="quick-actions-grid">
+                    <!-- Communication Section -->
+                    <div class="quick-action-section">
+                        <div class="quick-action-buttons">
+                            <button class="quick-action-btn" onclick="makePhoneCall('@Model.Phone')">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div class="quick-action-content">
+                                    <span class="quick-action-title">Call Customer</span>
+                                    <span class="quick-action-subtitle">@Model.Phone</span>
+                                </div>
+                            </button>
+
+                            <button class="quick-action-btn" onclick="sendEmail('@Model.Email')">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="quick-action-content">
+                                    <span class="quick-action-title">Send Email</span>
+                                    <span class="quick-action-subtitle">@Model.Email</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Utility Section -->
+                    <div class="quick-action-section">
+                        <div class="quick-action-buttons">
+                            <button class="quick-action-btn" onclick="copyToClipboard('@Model.Phone', 'Phone number')">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-mobile-alt"></i>
+                                </div>
+                                <div class="quick-action-content">
+                                    <span class="quick-action-title">Copy Phone</span>
+                                    <span class="quick-action-subtitle">Copy to clipboard</span>
+                                </div>
+                            </button>
+
+                            <button class="quick-action-btn" onclick="copyToClipboard('@Model.Email', 'Email address')">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-at"></i>
+                                </div>
+                                <div class="quick-action-content">
+                                    <span class="quick-action-title">Copy Email</span>
+                                    <span class="quick-action-subtitle">Copy to clipboard</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ORDER HISTORY - BELOW ========== -->
+    <div class="order-history-section">
+        <div class="account-card customer-card">
+            <div class="account-card-header">
+                <div class="order-history-header">
+                    <h5 class="account-name mb-0"><i class="fas fa-shopping-bag me-2"></i>Order History</h5>
+                </div>
+            </div>
+
+            <div class="account-card-body">
+                @if (Model.Orders.Any())
+                {
+                    <div class="accounts-table-container">
+                        <div class="table-container">
+                            <table class="table admin-table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Date</th>
+                                        <th>Items</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate).ThenByDescending(o => o.OrderTime))
+                                    {
+                                        <tr>
+                                            <td><strong>@order.OrderID</strong></td>
+                                            <td>@order.OrderDate.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                <div class="order-items">
+                                                    @foreach (var item in order.OrderedItems.Take(2))
+                                                    {
+                                                        <small class="d-block">• @item.Product.ProductName x @item.Quantity</small>
+                                                    }
+                                                    @if (order.OrderedItems.Count > 2)
+                                                    {
+                                                        <small class="text-muted">+@(order.OrderedItems.Count - 2) more items</small>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td><strong>RM @order.TotalAmount.ToString("F2")</strong></td>
+                                            <td>
+                                                @{
+                                                    var statusClass = "";
+                                                    var statusText = order.OrderStatus.ToString();
+
+                                                    switch (order.OrderStatus)
+                                                    {
+                                                        case OrderStatus.Completed:
+                                                            statusClass = "status-completed";
+                                                            break;
+                                                        case OrderStatus.Cancelled:
+                                                            statusClass = "status-cancelled";
+                                                            break;
+                                                        case OrderStatus.Pending:
+                                                            statusClass = "status-pending";
+                                                            break;
+                                                        case OrderStatus.Preparing:
+                                                            statusClass = "status-preparing";
+                                                            break;
+                                                        case OrderStatus.ReadyForPickup:
+                                                            statusClass = "status-ready";
+                                                            break;
+                                                        default:
+                                                            statusClass = "status-pending";
+                                                            break;
+                                                    }
+                                                }
+                                                <span class="order-status-badge @statusClass">@statusText</span>
+                                            </td>
+                                            <td>
+                                                <div class="action-buttons">
+                                                    <a href="@Url.Action("Details", "OrderManagement", new { id = order.OrderID })"
+                                                       class="btn-action btn-view btn-action-sm" title="View Order">
+                                                        <i class="fas fa-eye"></i> View
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="admin-empty-state">
+                        <i class="fas fa-shopping-bag"></i>
+                        <h4>No Orders Yet</h4>
+                        <p>This customer hasn't placed any orders yet.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== RECENT ACTIVITY ========== -->
+    @if (Model.Orders.Any())
+    {
+        <div class="account-card customer-card">
+            <div class="account-card-header">
+                <h5 class="account-name mb-0"><i class="fas fa-history me-2"></i>Recent Activity</h5>
+            </div>
+            <div class="account-card-body">
+                <div class="activity-timeline">
+                    @foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate).Take(5))
+                    {
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-title">
+                                    Order <strong>@order.OrderID</strong> - <span class="order-status-text-@order.OrderStatus.ToString().ToLower()">@order.OrderStatus</span>
+                                </div>
+                                <div class="activity-desc">
+                                    @order.OrderedItems.Count items • RM @order.TotalAmount.ToString("F2")
+                                </div>
+                                <div class="activity-time">
+                                    @order.OrderDate.ToString("MMM dd, yyyy") at @FormatTime(order.OrderTime)
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@functions {
+    private string GetInitials(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+            return "U";
+
+        var names = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (names.Length >= 2)
+            return $"{names[0][0]}{names[1][0]}".ToUpper();
+        else if (names.Length == 1)
+            return names[0].Length >= 2 ? names[0].Substring(0, 2).ToUpper() : names[0].ToUpper();
+        else
+            return "U";
+    }
+
+    private string FormatTime(TimeSpan time)
+    {
+        try
+        {
+            var dateTime = DateTime.Today.Add(time);
+            return dateTime.ToString("hh:mm tt");
+        }
+        catch
+        {
+            return time.ToString(@"hh\:mm");
+        }
+    }
+}
+
+@section Scripts {
+    <script>
+        // Quick Actions JavaScript Functions
+        function makePhoneCall(phoneNumber) {
+            if (phoneNumber && phoneNumber.trim() !== "") {
+                window.open(`tel:${phoneNumber}`);
+            } else {
+                showNotification('No phone number available for this customer', 'warning');
+            }
+        }
+
+        function sendEmail(email) {
+            if (email && email.trim() !== "") {
+                const subject = `Regarding your account - ${new Date().toLocaleDateString()}`;
+                window.open(`mailto:${email}?subject=${encodeURIComponent(subject)}`);
+            } else {
+                showNotification('No email address available for this customer', 'warning');
+            }
+        }
+
+        function copyToClipboard(text, type) {
+            if (!text || text.trim() === "") {
+                showNotification(`No ${type?.toLowerCase()} available to copy`, 'warning');
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(function() {
+                showNotification(`${type} copied to clipboard!`, 'success');
+            }).catch(function(err) {
+                console.error('Could not copy text: ', err);
+                showNotification('Failed to copy to clipboard', 'error');
+            });
+        }
+
+        function showCustomerStatistics() {
+            // This would typically open a modal with detailed statistics
+            showNotification('Customer statistics feature would open here', 'info');
+        }
+
+        function exportCustomerData(userId) {
+            // Show loading state
+            const btn = event.target.closest('.quick-action-btn');
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<div class="quick-action-icon"><i class="fas fa-spinner fa-spin"></i></div><div class="quick-action-content"><span class="quick-action-title">Exporting...</span><span class="quick-action-subtitle">Please wait</span></div>';
+            btn.disabled = true;
+
+            // Simulate export process
+            setTimeout(() => {
+                showNotification('Customer data exported successfully as PDF!', 'success');
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        function showNotification(message, type = 'info') {
+            // Simple notification - you can replace with a proper notification system
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-${getNotificationIcon(type)} me-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+
+        function getNotificationIcon(type) {
+            switch(type) {
+                case 'success': return 'check-circle';
+                case 'warning': return 'exclamation-triangle';
+                case 'error': return 'times-circle';
+                default: return 'info-circle';
+            }
+        }
+    </script>
+}
+
+@section Styles {
+    <style>
+        /* ========================================
+                           CUSTOMER DETAILS - SPECIFIC STYLES
+                           ======================================== */
+
+        /* ========== ORDER STATUS BADGES ========== */
+        .order-status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 2px solid;
+            font-family: 'Playfair Display', serif;
+            display: inline-block;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.15); /* Amber with 15% opacity */
+            color: #B45309; /* Dark amber text */
+            border-color: #F59E0B; /* Amber border */
+        }
+
+        .status-preparing {
+            background: rgba(59, 130, 246, 0.15); /* Blue with 15% opacity */
+            color: #1D4ED8; /* Dark blue text */
+            border-color: #3B82F6; /* Blue border */
+        }
+
+        .status-ready {
+            background: rgba(168, 85, 247, 0.15); /* Purple with 15% opacity */
+            color: #7C3AED; /* Dark purple text */
+            border-color: #8B5CF6; /* Purple border */
+        }
+
+        .status-completed {
+            background: rgba(16, 185, 129, 0.15); /* Emerald Green with 15% opacity */
+            color: #047857; /* Dark green text */
+            border-color: #10B981; /* Emerald Green border */
+        }
+
+        .status-cancelled {
+            background: rgba(156, 163, 175, 0.15); /* Grey with 15% opacity */
+            color: #4B5563; /* Dark grey text */
+            border-color: #9CA3AF; /* Grey border */
+        }
+
+        /* Activity status text colors */
+        .order-status-text-pending {
+            color: #B45309;
+        }
+
+        .order-status-text-preparing {
+            color: #1D4ED8;
+        }
+
+        .order-status-text-readyforpickup {
+            color: #7C3AED;
+        }
+
+        .order-status-text-completed {
+            color: #047857;
+        }
+
+        .order-status-text-cancelled {
+            color: #4B5563;
+        }
+
+        /* Main container positioning */
+        .customer-details-container {
+            margin: 2rem auto;
+            padding: 0 1rem;
+            max-width: 1400px;
+            gap: 3rem;
+        }
+
+        /* Top section - Customer info and quick actions */
+        .customer-top-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            align-items: stretch; /* This makes both columns same height */
+        }
+
+        /* Customer info card */
+        .customer-info-card {
+            background: var(--cream);
+            border-radius: 16px;
+            border: 3px solid var(--vintage-border);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .customer-info-header {
+            padding: 1.5rem 1.5rem 1rem;
+            background: linear-gradient(135deg, rgba(139, 90, 43, 0.1) 0%, transparent 100%);
+            border-bottom: 2px solid var(--vintage-border);
+        }
+
+        .customer-info-body {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Customer summary inside left box */
+        .customer-summary-section {
+            margin-top: auto;
+            padding-top: 1.5rem;
+            border-top: 2px dashed var(--vintage-border);
+        }
+
+        .customer-summary-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .customer-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .customer-summary-item {
+            background: rgba(139, 90, 43, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            border: 2px solid var(--vintage-border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+            .customer-summary-item:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+
+        .customer-summary-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1;
+            display: block;
+        }
+
+        .customer-summary-label {
+            font-size: 0.75rem;
+            color: var(--text-dark);
+            opacity: 0.8;
+            display: block;
+            margin-top: 0.25rem;
+            font-weight: 600;
+        }
+
+        /* Quick actions card - UPDATED FOR SAME HEIGHT */
+        .quick-actions-card {
+            background: var(--cream);
+            border-radius: 16px;
+            border: 3px solid var(--vintage-border);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%; /* Make it take full height of grid */
+        }
+
+        .quick-actions-header {
+            padding: 1.25rem 1.5rem;
+            background: linear-gradient(135deg, rgba(139, 90, 43, 0.1) 0%, transparent 100%);
+            border-bottom: 2px solid var(--vintage-border);
+        }
+
+        .quick-actions-body {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Enhanced Quick Actions Styling */
+        .quick-actions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            flex: 1;
+        }
+
+        .quick-action-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .quick-action-section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed var(--vintage-border);
+        }
+
+        .quick-action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            border-radius: 12px;
+            border: 2px solid var(--vintage-border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            text-align: left;
+            color: var(--text-dark);
+        }
+
+            .quick-action-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(139, 90, 43, 0.15);
+                background: white;
+                border-color: var(--paper-accent);
+            }
+
+            .quick-action-btn:active {
+                transform: translateY(0);
+            }
+
+        .quick-action-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--paper-accent) 0%, #a56a3a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .quick-action-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .quick-action-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .quick-action-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-dark);
+            opacity: 0.7;
+        }
+
+        /* Order history section */
+        .order-history-section {
+            background: transparent;
+            margin-top: 20px;
+        }
+
+        .order-history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 0 0.5rem;
+        }
+
+        /* Activity Timeline */
+        .activity-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+            .activity-timeline::before {
+                content: '';
+                position: absolute;
+                left: 15px;
+                top: 0;
+                bottom: 0;
+                width: 2px;
+                background: var(--vintage-border);
+            }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .activity-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--paper-accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+            z-index: 2;
+            border: 2px solid var(--vintage-border);
+            position: absolute;
+            left: -2rem;
+        }
+
+        .activity-content {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--vintage-border);
+            margin-left: 1rem;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .activity-desc {
+            font-size: 0.8rem;
+            color: var(--text-dark);
+            opacity: 0.8;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            font-size: 0.7rem;
+            color: var(--text-dark);
+            opacity: 0.6;
+        }
+
+        /* Order items styling */
+        .order-items {
+            max-width: 200px;
+        }
+
+            .order-items small {
+                line-height: 1.4;
+            }
+
+        /* Customer info layout */
+        .customer-info-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .customer-detail-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .customer-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed var(--vintage-border);
+        }
+
+            .customer-detail-item:last-child {
+                border-bottom: none;
+            }
+
+            .customer-detail-item i {
+                color: var(--paper-accent);
+                width: 16px;
+                text-align: center;
+            }
+
+            .customer-detail-item strong {
+                color: var(--text-dark);
+                min-width: 120px;
+            }
+
+            .customer-detail-item span {
+                color: var(--text-dark);
+                opacity: 0.9;
+            }
+
+        /* Responsive Design */
+        @@media (max-width: 1200px) {
+            .customer-top-section {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .customer-info-content {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .customer-summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .customer-details-container {
+                gap: 1.5rem;
+                padding: 0.5rem 0;
+            }
+
+            .customer-info-header,
+            .quick-actions-header {
+                padding: 1.25rem;
+            }
+
+            .customer-info-body,
+            .quick-actions-body {
+                padding: 1.25rem;
+            }
+
+            .activity-timeline {
+                padding-left: 1.5rem;
+            }
+
+            .activity-icon {
+                width: 25px;
+                height: 25px;
+                left: -1.75rem;
+            }
+
+            .activity-content {
+                margin-left: 0.5rem;
+                padding: 0.75rem;
+            }
+
+            .order-history-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .customer-summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-action-btn {
+                padding: 0.875rem;
+            }
+
+            .quick-action-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .customer-info-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .customer-detail-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+                text-align: left;
+            }
+
+                .customer-detail-item strong {
+                    min-width: auto;
+                }
+
+            .activity-timeline {
+                padding-left: 1rem;
+            }
+
+            .activity-icon {
+                left: -1.25rem;
+            }
+
+            .customer-summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-action-buttons {
+                gap: 0.5rem;
+            }
+        }
+    </style>
+}

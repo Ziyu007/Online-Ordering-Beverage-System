@@ -1,0 +1,1953 @@
+﻿@{
+    ViewData["Title"] = "Order Tracking";
+}
+
+@{
+    var orderNumber = Context.Request.Query["orderId"].ToString();
+}
+
+@model Mini_Project.Controllers.OrderTrackingDto
+
+<div class="order-tracking-page-container">
+    <div class="order-tracking-content">
+        <div class="tracking-header">
+            <a href="/Orders/OrderHistory" class="back-button">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            <h2>Tracking Order #@orderNumber</h2>
+        </div>
+
+        <div class="order-details-container" id="orderDetailsContainer">
+            <!-- Order details will be dynamically loaded here -->
+        </div>
+
+        <div class="loading-message" id="loadingMessage">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading order details...</p>
+        </div>
+
+        <div class="error-message" id="errorMessage" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Order Not Found</h3>
+            <p>We couldn't find the order you're looking for.</p>
+            <a href="/Orders/OrderHistory" class="btn-back">Back to Order History</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .order-tracking-page-container {
+        min-height: 100vh;
+        padding: 20px 50px 50px;
+        background-color: var(--paper-brown);
+        background-image: url("https://www.transparenttextures.com/patterns/bedge-grunge.png");
+        background-attachment: fixed;
+        position: relative;
+        margin-top: 8.5rem;
+        z-index: 10;
+    }
+
+    .order-tracking-content {
+        max-width: 1100px;
+        margin: 0 auto;
+        background: var(--cream);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        border: 3px solid var(--gold);
+        position: relative;
+        z-index: 1;
+    }
+
+    .tracking-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid var(--vintage-border);
+    }
+
+        .tracking-header h2 {
+            font-family: 'Source Serif Pro', serif;
+            color: var(--paper-dark);
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+    .back-button {
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        border: none;
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-dark);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+        .back-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 198, 0, 0.6);
+        }
+
+    .btn-back {
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        color: var(--text-dark);
+        padding: 0.8rem 2rem;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 1rem;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 198, 0, 0.4);
+            text-decoration: none;
+            color: var(--text-dark);
+        }
+
+    .loading-message, .error-message {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: var(--light-cream);
+        border-radius: 15px;
+        border: 2px solid var(--vintage-border);
+        margin: 2rem 0;
+    }
+
+        .loading-message i {
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+
+        .error-message i {
+            font-size: 4rem;
+            color: #d32f2f;
+            margin-bottom: 1rem;
+        }
+
+        .error-message h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--paper-dark);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .error-message p {
+            font-family: 'Source Serif Pro', serif;
+            color: var(--paper-accent);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+    /* Order Summary */
+    .order-summary {
+        background: var(--light-cream);
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        border: 2px solid var(--vintage-border);
+    }
+
+        .order-summary h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--paper-dark);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+    .order-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .meta-label {
+        font-size: 0.9rem;
+        color: var(--paper-accent);
+        font-weight: 600;
+    }
+
+    .meta-value {
+        font-family: 'Source Serif Pro', serif;
+        color: var(--paper-dark);
+        font-size: 1rem;
+    }
+
+    .order-status {
+        padding: 0.5rem 0.8rem;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        display: inline-block;
+    }
+
+        .order-status.pending {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .order-status.preparing {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .order-status.ready {
+            background: #e8f5e8;
+            color: #388e3c;
+        }
+
+        .order-status.completed {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .order-status.cancelled {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+    /* ========== MODERN PROGRESS TRACKER (GRAB STYLE) ========== */
+    .progress-tracker {
+        margin-bottom: 2rem;
+        position: relative;
+        padding: 3rem 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .progress-container {
+        position: relative;
+        padding: 0 60px;
+    }
+
+    /* Base track (light gray background) */
+    .progress-track {
+        position: absolute;
+        top: 30px;
+        left: 60px;
+        right: 60px;
+        height: 8px;
+        background: #e0e0e0;
+        border-radius: 10px;
+        z-index: 1;
+    }
+
+    /* Animated golden progress line */
+    .progress-bar {
+        position: absolute;
+        top: 30px;
+        left: 60px;
+        height: 8px;
+        background: linear-gradient( 90deg, #ffc600 0%, #ffb400 25%, #ffc600 50%, #ffb400 75%, #ffc600 100% );
+        background-size: 200% 100%;
+        border-radius: 10px;
+        width: 0%;
+        z-index: 2;
+        transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 8px rgba(255, 198, 0, 0.3);
+        animation: waterFlow 2s linear infinite;
+        overflow: hidden;
+    }
+
+    /* Continuous water flowing animation */
+    @@keyframes waterFlow {
+        0% {
+            background-position: 0% 0%;
+        }
+
+        100% {
+            background-position: 200% 0%;
+        }
+    }
+
+    /* Glowing white dot at the end */
+    .progress-bar::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: -4px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        transform: translateY(-50%);
+        box-shadow: 0 0 0 4px rgba(255, 198, 0, 0.2);
+        animation: pulse 2s infinite;
+    }
+
+    /* Shimmer effect */
+    .progress-bar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient( 90deg, transparent 0%, rgba(255, 255, 255, 0.6) 50%, transparent 10% );
+        border-radius: 10px;
+        overflow: hidden;
+        animation: shimmer 3s infinite;
+    }
+
+    @@keyframes shimmer {
+        0% {
+            transform: translateX(-100%);
+        }
+
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    .progress-steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        position: relative;
+        z-index: 3;
+    }
+
+    .progress-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        position: relative;
+    }
+
+        .progress-step.active .step-icon {
+            background: #ffc600;
+            color: #2a1800;
+            border-color: #ffc600;
+            transform: scale(1);
+            box-shadow: 0 4px 12px rgba(255, 198, 0, 0.4);
+        }
+
+        .progress-step.completed .step-icon {
+            background: #ffc600;
+            color: #2a1800;
+            border-color: #ffc600;
+        }
+
+            .progress-step.completed .step-icon i::before {
+                content: "\f00c";
+                font-family: "Font Awesome 6 Free";
+                font-weight: 900;
+            }
+
+        .progress-step .step-icon {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #999;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 3;
+            margin-bottom: 0.8rem;
+        }
+
+    .step-label {
+        font-family: 'Source Serif Pro', serif;
+        color: #666;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 0.3rem;
+    }
+
+    .progress-step.active .step-label,
+    .progress-step.completed .step-label {
+        color: #2a1800;
+        font-weight: 700;
+    }
+
+    /* ========== ANIMATIONS ========== */
+    @@keyframes pulse {
+        0%, 100% {
+            box-shadow: 0 0 0 4px rgba(255, 198, 0, 0.2);
+        }
+
+        50% {
+            box-shadow: 0 0 0 8px rgba(255, 198, 0, 0.1);
+        }
+    }
+
+    /* Order Items */
+    .order-items-section {
+        margin-bottom: 2rem;
+    }
+
+        .order-items-section h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--paper-dark);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+    .order-items {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .order-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--light-cream);
+        border-radius: 10px;
+        border: 1px solid var(--vintage-border);
+    }
+
+    .item-image {
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        object-fit: contain;
+        background: var(--cream);
+    }
+
+    .item-details {
+        flex: 1;
+    }
+
+    .item-name {
+        font-family: 'Playfair Display', serif;
+        color: var(--paper-dark);
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+    }
+
+    .item-customization {
+        font-size: 0.8rem;
+        color: var(--paper-accent);
+        margin-bottom: 0.3rem;
+    }
+
+    .item-toppings {
+        font-size: 0.8rem;
+        color: var(--paper-accent);
+        margin-bottom: 0.3rem;
+    }
+
+    .item-quantity {
+        font-size: 0.9rem;
+        color: var(--paper-dark);
+        font-weight: 600;
+    }
+
+    .item-price {
+        font-family: 'Source Serif Pro', serif;
+        color: var(--paper-accent);
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    /* Estimated Time */
+    .estimated-time {
+        margin-bottom: 1rem;
+    }
+
+    .time-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        border-radius: 15px;
+        color: var(--text-dark);
+    }
+
+        .time-card i {
+            font-size: 2rem;
+            animation: clockTick 2s infinite;
+        }
+
+    .order-remarks {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: var(--light-cream);
+        border-radius: 15px;
+        border: 2px solid var(--vintage-border);
+    }
+
+        .order-remarks h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--paper-dark);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+    .remarks-content {
+        font-family: 'Source Serif Pro', serif;
+        color: var(--paper-dark);
+        font-size: 1rem;
+        line-height: 1.6;
+        padding: 1rem;
+        background: var(--cream);
+        border-radius: 10px;
+        border: 1px solid var(--vintage-border);
+    }
+    /* ========== SUCCESS TOAST (MATCHING PROFILE PAGE) ========== */
+    .tracking-success-toast {
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 1.2rem 2rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(40, 167, 69, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-family: 'Source Serif Pro', serif;
+        font-weight: 600;
+        font-size: 1rem;
+        z-index: 9999;
+        opacity: 0;
+        transform: translateX(400px);
+        transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+        .tracking-success-toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .tracking-success-toast i {
+            font-size: 1.5rem;
+            animation: checkPulse 0.6s ease-in-out;
+        }
+
+    @@keyframes checkPulse {
+        0% {
+            transform: scale(0);
+        }
+
+        50% {
+            transform: scale(1.2);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    /* MOBILE RESPONSIVE */
+    @@media (max-width: 768px) {
+        .tracking-success-toast {
+            top: 80px;
+            right: 10px;
+            left: 10px;
+            padding: 1rem 1.5rem;
+            font-size: 0.95rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .tracking-success-toast {
+            top: 70px;
+            padding: 0.9rem 1.2rem;
+            font-size: 0.9rem;
+        }
+
+            .tracking-success-toast i {
+                font-size: 1.3rem;
+            }
+    }
+
+    @@keyframes clockTick {
+        0%, 100% {
+            transform: rotate(0deg);
+        }
+
+        25% {
+            transform: rotate(-10deg);
+        }
+
+        75% {
+            transform: rotate(10deg);
+        }
+    }
+
+    .time-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .time-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    .time-value {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    /* Cancelled Notice */
+    .cancelled-notice .time-card {
+        background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+    }
+
+    /* Mobile Responsive */
+    @@media (max-width: 768px) {
+        .order-tracking-page-container {
+            padding: 80px 15px 20px;
+            margin-top: 4rem;
+            background-attachment: scroll;
+        }
+
+        .order-tracking-content {
+            padding: 1.2rem;
+            margin: 0 10px;
+        }
+
+        .tracking-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.8rem;
+            padding-bottom: 1rem;
+        }
+
+            .tracking-header h2 {
+                font-size: 1.4rem;
+                text-align: center;
+                width: 100%;
+            }
+
+        .back-button {
+            width: 40px;
+            height: 40px;
+            font-size: 0.9rem;
+        }
+        /* Order Summary */
+        .order-meta {
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+        }
+
+        .meta-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--vintage-border);
+        }
+
+            .meta-item:last-child {
+                border-bottom: none;
+            }
+        /* Progress Tracker */
+        .progress-tracker {
+            padding: 2rem 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-container {
+            padding: 0 30px;
+        }
+        /* Progress track  */
+        .progress-track {
+            top: 25px;
+            left: 30px;
+            right: 30px;
+            height: 4px;
+            display: block !important;
+        }
+        /* Progress bar  */
+        .progress-bar {
+            top: 25px;
+            left: 30px;
+            height: 4px;
+            display: block !important;
+        }
+
+            .progress-bar::after {
+                width: 10px;
+                height: 10px;
+                right: -2px;
+                box-shadow: 0 0 0 2px rgba(255, 198, 0, 0.2);
+            }
+        /* Progress steps */
+        .progress-steps {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        .progress-step {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .step-icon {
+            width: 45px;
+            height: 45px;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            border: 2px solid #e0e0e0;
+        }
+
+        .step-label {
+            font-size: 0.65rem;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+        /* Order Items */
+        .order-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.8rem;
+        }
+
+        .item-image {
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+        }
+
+        .item-details {
+            width: 100%;
+        }
+
+        .item-price {
+            align-self: flex-end;
+            margin-top: 0.5rem;
+        }
+        /* Time Card */
+        .time-card {
+            flex-direction: column;
+            text-align: center;
+            gap: 0.8rem;
+            padding: 1rem;
+        }
+
+            .time-card i {
+                font-size: 1.5rem;
+            }
+
+        .time-value {
+            font-size: 1.1rem;
+        }
+        /* Buttons */
+        .btn-back {
+            width: 100%;
+            text-align: center;
+            padding: 0.8rem 1rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .order-tracking-page-container {
+            padding: 70px 10px 15px;
+            margin-top: 3.5rem;
+            min-height: calc(var(--vh, 1vh) * 100);
+        }
+
+        .order-tracking-content {
+            padding: 1rem;
+            border-radius: 15px;
+        }
+
+        .tracking-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .order-summary h2 {
+            font-size: 1.2rem;
+        }
+
+        .order-status {
+            font-size: 0.7rem;
+            padding: 0.3rem 0.6rem;
+        }
+        /* Further adjustments for small screens */
+        .progress-tracker {
+            padding: 1.5rem 0.5rem;
+        }
+
+        .progress-container {
+            padding: 0 20px;
+        }
+
+        .progress-track {
+            left: 20px;
+            right: 20px;
+            height: 3px;
+        }
+
+        .progress-bar {
+            left: 20px;
+            height: 3px;
+        }
+            /* Make progress bar animations more subtle on mobile */
+            .progress-bar::after {
+                width: 12px;
+                height: 12px;
+                right: -3px;
+            }
+
+        .progress-steps {
+            gap: 0.3rem;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 1rem;
+        }
+
+        .step-label {
+            font-size: 0.6rem;
+        }
+
+        .item-customization {
+            font-size: 0.7rem;
+        }
+
+        .item-quantity {
+            font-size: 0.8rem;
+        }
+    }
+
+    @@media (min-width: 481px) and (max-width: 768px) {
+        .progress-track,
+        .progress-bar {
+            display: block !important;
+        }
+
+        .progress-track {
+            height: 5px;
+        }
+
+        .progress-bar {
+            height: 5px;
+        }
+    }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const orderDetailsContainer = document.getElementById('orderDetailsContainer');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Get order number from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderNumber = urlParams.get('orderId') || urlParams.get('orderNumber');
+
+        // Get order data from server-side model
+        const order = @Html.Raw(Json.Serialize(Model));
+
+        // Helper function to format date as d/M/yyyy (5/12/2025)
+        function formatDateOnly(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) return 'Invalid Date';
+
+            const day = date.getDate();
+            const month = date.getMonth() + 1;
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        // Helper function to format time
+        function formatTime(timeSpan) {
+            if (!timeSpan) return '';
+            // If it's a TimeSpan object from server
+            if (timeSpan.hours !== undefined && timeSpan.minutes !== undefined) {
+                const hours = timeSpan.hours.toString().padStart(2, '0');
+                const minutes = timeSpan.minutes.toString().padStart(2, '0');
+                return `${hours}:${minutes}`;
+            }
+            return timeSpan.toString();
+        }
+
+        if (order && order.orderID) {
+            console.log("Order from server-side model:", order);
+            displayOrderDetails(order);
+
+            // ✅ NEW: Load live status from database after displaying
+            setTimeout(() => {
+                loadLiveStatusFromDatabase(order.orderID);
+            }, 500);
+        } else {
+            // If no model data, try to fetch via API
+            loadOrderDetails(orderNumber);
+        }
+
+        // ✅ NEW: Function to load live status from database
+        async function loadLiveStatusFromDatabase(orderId) {
+            try {
+                console.log('📡 Fetching live status from database for:', orderId);
+
+                const response = await fetch(`/Orders/GetOrderStatus?orderId=${orderId}`);
+
+                if (!response.ok) {
+                    console.error('❌ Failed to fetch live status:', response.status);
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    console.log('✅ Live status loaded from DB:', data.statusName, `(${data.status})`);
+
+                    // Map integer status to frontend status
+                    const statusMap = {
+                        0: 'pending',
+                        1: 'preparing',
+                        2: 'ready',
+                        3: 'completed',
+                        4: 'cancelled'
+                    };
+
+                    const frontendStatus = statusMap[data.status] || 'pending';
+
+                    // Update UI with live status
+                    updateStatusBadge(frontendStatus);
+                    updateProgressVisuals(frontendStatus);
+
+                    if (data.pickUpTime) {
+                        updateEstimatedTimeDisplay(frontendStatus, data.pickUpTime);
+                    }
+
+                    console.log('✅ UI updated with live database status');
+                } else {
+                    console.error('❌ Error in response:', data.message);
+                }
+            } catch (error) {
+                console.error('❌ Error loading live status:', error);
+            }
+        }
+
+    async function loadOrderDetails(orderNumber) {
+        try {
+            console.log("Fetching order details for:", orderNumber);
+            const response = await fetch(`/Orders/GetOrderDetails?orderNumber=${orderNumber}`);
+
+            console.log("Response status:", response.status);
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error("API Error:", errorText);
+                throw new Error(`Order not found (${response.status})`);
+            }
+
+            const orderData = await response.json();
+            console.log("Order data from API:", orderData);
+
+            // Check if we got valid data
+            if (!orderData || !orderData.orderID) {
+                throw new Error('Invalid order data received');
+            }
+
+            displayOrderDetails(orderData);
+
+            // Load live status after displaying
+            setTimeout(() => {
+                loadLiveStatusFromDatabase(orderData.orderID);
+            }, 500);
+        } catch (error) {
+            console.error('Error loading order details:', error);
+            showErrorMessage();
+        }
+    }
+
+            function displayOrderDetails(order) {
+        console.log("Order data received:", order);
+
+        loadingMessage.style.display = 'none';
+
+        // Map database status to frontend status
+        const statusMap = {
+            0: 'pending',
+            1: 'preparing',
+            2: 'ready',
+            3: 'completed',
+            4: 'cancelled'
+        };
+
+        const frontendStatus = statusMap[order.orderStatus] || 'pending';
+
+        // Format the date to match OrderHistory
+        const formattedDate = formatDateOnly(order.orderDate);
+        const formattedTime = order.orderTime ? formatTime(order.orderTime) : '';
+
+        // First, separate drinks and toppings
+        const drinks = order.orderedItems ? order.orderedItems.filter(item => !item.isTopping) : [];
+        const toppings = order.orderedItems ? order.orderedItems.filter(item => item.isTopping) : [];
+
+        console.log("=== DEBUG INFO ===");
+        console.log("Total items:", order.orderedItems?.length || 0);
+        console.log("Drinks:", drinks.length, drinks.map(d => ({ name: d.productName, groupID: d.groupID })));
+        console.log("Toppings:", toppings.length, toppings.map(t => ({ name: t.productName, groupID: t.groupID })));
+
+        // Group toppings by their GroupID
+        const toppingsByGroup = {};
+        toppings.forEach(topping => {
+            const groupId = topping.groupID;
+            if (groupId) {
+                if (!toppingsByGroup[groupId]) {
+                    toppingsByGroup[groupId] = [];
+                }
+                toppingsByGroup[groupId].push(topping);
+            }
+        });
+
+        console.log("Toppings grouped by groupID:", toppingsByGroup);
+
+        orderDetailsContainer.innerHTML = `
+            <div class="order-summary">
+                <h2>Order Summary</h2>
+                <div class="order-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Order Number</span>
+                        <span class="meta-value">${order.orderID}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Order Date</span>
+                        <span class="meta-value">${formattedDate}</span>
+                    </div>
+                    ${formattedTime ? `
+                    <div class="meta-item">
+                        <span class="meta-label">Order Time</span>
+                        <span class="meta-value">${formattedTime}</span>
+                    </div>
+                    ` : ''}
+                    <div class="meta-item">
+                        <span class="meta-label">Total Amount <small>(incl 6% tax)</small></span>
+                        <span class="meta-value">RM${order.totalAmount ? order.totalAmount.toFixed(2) : '0.00'}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Status</span>
+                        <span class="meta-value">
+                            <span class="order-status ${frontendStatus}">
+                                ${getStatusDisplayText(frontendStatus)}
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            ${frontendStatus !== 'cancelled' ? `
+            <div class="progress-tracker">
+                <div class="progress-container">
+                    <div class="progress-track"></div>
+                    <div class="progress-bar" id="progressBar"></div>
+                    <div class="progress-steps">
+                        <div class="progress-step ${getStepStatus(frontendStatus, 1)}">
+                            <div class="step-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <div class="step-label">Pending</div>
+                        </div>
+                        <div class="progress-step ${getStepStatus(frontendStatus, 2)}">
+                            <div class="step-icon">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                            <div class="step-label">Preparing</div>
+                        </div>
+                        <div class="progress-step ${getStepStatus(frontendStatus, 3)}">
+                            <div class="step-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="step-label">Ready for Pick-up</div>
+                        </div>
+                        <div class="progress-step ${getStepStatus(frontendStatus, 4)}">
+                            <div class="step-icon">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="step-label">Completed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ` : `
+            <div class="cancelled-notice">
+                <div class="time-card">
+                    <i class="fas fa-times-circle"></i>
+                    <div class="time-info">
+                        <span class="time-label">Order Status</span>
+                        <span class="time-value">Cancelled</span>
+                    </div>
+                </div>
+            </div>
+            `}
+
+            <div class="order-items-section">
+                <h3>Order Items</h3>
+                <div class="order-items">
+                    ${drinks.length > 0 ?
+                        drinks.map(drink => {
+                            // Get toppings for this drink's groupID
+                            const drinkGroupId = drink.groupID;
+                            const drinkToppings = drinkGroupId ? (toppingsByGroup[drinkGroupId] || []) : [];
+
+                            console.log(`Drink: ${drink.productName}, groupID: ${drinkGroupId}, toppings found: ${drinkToppings.length}`);
+
+                            // Calculate total price for this drink (including toppings)
+                            const toppingsTotal = drinkToppings.reduce((sum, topping) =>
+                                sum + ((topping.unitPrice || 0) * (topping.quantity || 1)), 0);
+                            const totalPrice = ((drink.unitPrice || 0) * (drink.quantity || 1)) + toppingsTotal;
+
+                            return `
+                                <div class="order-item">
+                                    <img src="${drink.productImage || '/images/logo.png'}"
+                                         alt="${drink.productName || 'Product'}"
+                                         class="item-image"
+                                         onerror="this.src='/images/logo.png'">
+                                    <div class="item-details">
+                                        <div class="item-name">${drink.productName || 'Product'}</div>
+
+                                        <!-- Show customizations -->
+                                        ${(drink.sugarLevel != null || drink.iceLevel != null || drink.size != null || drink.temperature != null) ? `
+                                        <div class="item-customization">
+                                            ${drink.sugarLevel != null ? `Sugar ${getDisplayValue('sugar', drink.sugarLevel)}` : ''}
+                                            ${drink.iceLevel != null ? `${drink.sugarLevel != null ? ', ' : ''}${getDisplayValue('ice', drink.iceLevel)}` : ''}
+                                            ${drink.size != null ? `${(drink.sugarLevel != null || drink.iceLevel != null) ? ', ' : ''}${getDisplayValue('size', drink.size)}` : ''}
+                                            ${drink.temperature != null ? `${(drink.sugarLevel != null || drink.iceLevel != null || drink.size != null) ? ', ' : ''}${getDisplayValue('temp', drink.temperature)}` : ''}
+                                        </div>
+                                        ` : ''}
+
+                                           ${drinkToppings.length > 0 ? `
+                                            <div class="item-toppings">
+                                                <span class="toppings-label">Add-ons: </span>
+                                                ${[...new Set(drinkToppings.map(topping => topping.productName))].join(', ')}
+                                            </div>
+                                            ` : ''}
+
+                                        <div class="item-quantity">Qty: ${drink.quantity || 1}</div>
+                                    </div>
+                                    <div class="item-price">RM${totalPrice.toFixed(2)}</div>
+                                </div>
+                            `;
+                        }).join('')
+                        : `<p>No items found for this order.</p>`
+                    }
+                </div>
+            </div>
+
+            ${frontendStatus !== 'cancelled' && frontendStatus !== 'completed' ? `
+            <div class="estimated-time">
+                <div class="time-card">
+                    <i class="fas fa-clock"></i>
+                    <div class="time-info">
+                        ${frontendStatus === 'pending' ? `
+                        <span class="time-label">Estimated Ready Time</span>
+                        <span class="time-value">${getStartTimeFromRange(order.pickUpTime, order.orderDate, frontendStatus)}</span>
+                        ` : `
+                        <span class="time-label">${frontendStatus === 'preparing' ? 'Preparing' : 'Ready for Pickup'}</span>
+                        <span class="time-value">${getStartTimeFromRange(order.pickUpTime, order.orderDate, frontendStatus)}</span>
+                        `}
+                    </div>
+                </div>
+            </div>
+            ` : ''}
+        `;
+
+        // Animate progress bar after DOM is ready
+        if (frontendStatus !== 'cancelled') {
+            setTimeout(() => animateProgressBar(frontendStatus), 100);
+        }
+    }
+
+        function getDisplayValue(type, value) {
+        console.log(`Getting display value for ${type}:`, value, typeof value);
+
+        if (value === null || value === undefined || value === '') {
+            return 'Default';
+        }
+
+        const maps = {
+            sugar: {
+                // Handle enum values from database
+                'L0': '0%',
+                'L30': '30%',
+                'L50': '50%',
+                'L70': '70%',
+                'L100': '100%',
+                // Handle string/numeric values
+                '0': '0%',
+                '1': '30%',
+                '2': '50%',
+                '3': '70%',
+                '4': '100%',
+                0: '0%',
+                1: '30%',
+                2: '50%',
+                3: '70%',
+                4: '100%',
+            },
+            ice: {
+                // Handle enum values from database
+                'NoIce': 'No Ice',
+                'LessIce': 'Less Ice',
+                'HalfIce': 'Half Ice',
+                'Normal': 'Normal Ice',
+                // Handle string values from frontend/cart
+                'no-ice': 'No Ice',
+                'less-ice': 'Less Ice',
+                'half-ice': 'Half Ice',
+                'normal': 'Normal Ice',
+                // Handle numeric values (if any)
+                '0': 'No Ice',
+                '1': 'Less Ice',
+                '2': 'Half Ice',
+                '3': 'Normal Ice',
+                0: 'No Ice',
+                1: 'Less Ice',
+                2: 'Half Ice',
+                3: 'Normal Ice'
+            },
+            size: {
+                'Regular': 'Regular',
+                'Large': 'Large',
+                'regular': 'Regular',
+                'large': 'Large',
+                '0': 'Regular',
+                '1': 'Large',
+                0: 'Regular',
+                1: 'Large'
+            },
+            temp: {
+                'Cold': 'Cold',
+                'Hot': 'Hot',
+                'cold': 'Cold',
+                'hot': 'Hot',
+                '1': 'Cold',
+                '0': 'Hot',
+                1: 'Cold',
+                0: 'Hot'
+            }
+        };
+
+        const map = maps[type] || {};
+
+        // First, try to get the exact value
+        let displayValue = map[value];
+
+        // If not found, try converting to string
+        if (!displayValue && value !== null && value !== undefined) {
+            const stringValue = value.toString();
+            displayValue = map[stringValue];
+
+            // If still not found, check case-insensitive
+            if (!displayValue) {
+                const lowerValue = stringValue.toLowerCase();
+                for (const [key, val] of Object.entries(map)) {
+                    if (key.toLowerCase() === lowerValue) {
+                        displayValue = val;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // If still not found, return the original value
+        return displayValue || value || 'Default';
+    }
+
+    function getStartTimeFromRange(timeRange, orderDate, orderStatus) {
+        if (!timeRange) return 'ASAP';
+
+        // If order is already preparing or beyond, show a more specific message
+        if (orderStatus === 'preparing') {
+            return calculateEstimatedCompletionTime(orderStatus, timeRange);
+        }
+
+        if (orderStatus === 'ready' || orderStatus === 'completed') {
+            return 'Ready for Pickup';
+        }
+
+        // If it's already a single time (not a range)
+        if (!timeRange.includes('-')) {
+            return timeRange;
+        }
+
+        // Extract times from "17:00-18:00" format
+        const times = timeRange.split('-');
+        if (times.length < 2) return 'ASAP';
+
+        const pickupStart = times[0].trim();
+        const pickupEnd = times[1].trim();
+
+        // Get current time
+        const now = new Date();
+        const currentHour = now.getHours().toString().padStart(2, '0');
+        const currentMinute = now.getMinutes().toString().padStart(2, '0');
+        const currentTimeString = `${currentHour}:${currentMinute}`;
+
+        // Convert time strings to comparable minutes
+        function timeToMinutes(timeStr) {
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            return hours * 60 + minutes;
+        }
+
+        const startMinutes = timeToMinutes(pickupStart);
+        const endMinutes = timeToMinutes(pickupEnd);
+        const currentMinutes = timeToMinutes(currentTimeString);
+
+        // Check if we're within the pickup window
+        if (currentMinutes >= startMinutes && currentMinutes <= endMinutes) {
+            // We're within pickup window, calculate actual estimate
+            // Add average preparation time (15 minutes) to current time
+            const estimatedMinutes = currentMinutes + 15; // 15 minutes preparation
+
+            // If estimated time exceeds pickup end, show ASAP
+            if (estimatedMinutes > endMinutes) {
+                return 'ASAP';
+            }
+
+            // Convert back to time format
+            const estimatedHour = Math.floor(estimatedMinutes / 60);
+            const estimatedMinute = estimatedMinutes % 60;
+            return `${estimatedHour.toString().padStart(2, '0')}:${estimatedMinute.toString().padStart(2, '0')}`;
+        }
+
+        // Check if pickup start time has already passed today
+        if (currentMinutes > endMinutes) {
+            // Pickup window has ended, show ASAP (will be next available slot)
+            return 'ASAP';
+        }
+
+        // Check if pickup start time is in the future
+        if (currentMinutes < startMinutes) {
+            // Pickup is in the future, but we might still prepare it earlier
+            // Calculate when it will likely be ready (pickup start time minus preparation buffer)
+            const preparationBuffer = 15; // minutes
+            const readyMinutes = startMinutes - preparationBuffer;
+
+            // If ready time would be now or in the past, show pickup start time
+            if (readyMinutes <= currentMinutes) {
+                return pickupStart;
+            }
+
+            // Convert to time format
+            const readyHour = Math.floor(readyMinutes / 60);
+            const readyMinute = readyMinutes % 60;
+            return `${readyHour.toString().padStart(2, '0')}:${readyMinute.toString().padStart(2, '0')}`;
+        }
+
+        // Default fallback
+        return 'ASAP';
+    }
+
+    function calculateEstimatedCompletionTime(orderStatus, pickupTimeRange) {
+        const now = new Date();
+
+        // Different preparation times based on order complexity/time of day
+        const estimatedTimes = {
+            'pending': 10,    // 10 minutes to start preparing + queue time
+            'preparing': 15,  // 15 minutes average preparation time
+            'ready': 0,       // Already ready
+        };
+
+        if (!estimatedTimes.hasOwnProperty(orderStatus)) return 'ASAP';
+
+        const additionalMinutes = estimatedTimes[orderStatus];
+        const estimatedTime = new Date(now.getTime() + additionalMinutes * 60000);
+
+        const hours = estimatedTime.getHours().toString().padStart(2, '0');
+        const minutes = estimatedTime.getMinutes().toString().padStart(2, '0');
+
+        // If we have a pickup time range, ensure the estimate is within it
+        if (pickupTimeRange && pickupTimeRange.includes('-')) {
+            const times = pickupTimeRange.split('-');
+            const pickupStart = times[0].trim();
+            const pickupEnd = times[1].trim();
+
+            function timeToMinutes(timeStr) {
+                const [hours, minutes] = timeStr.split(':').map(Number);
+                return hours * 60 + minutes;
+            }
+
+            const estimatedMinutes = timeToMinutes(`${hours}:${minutes}`);
+            const startMinutes = timeToMinutes(pickupStart);
+            const endMinutes = timeToMinutes(pickupEnd);
+
+            // Adjust if estimate is outside pickup window
+            if (estimatedMinutes < startMinutes) {
+                return pickupStart;
+            } else if (estimatedMinutes > endMinutes) {
+                return pickupEnd;
+            }
+        }
+
+        return `${hours}:${minutes}`;
+    }
+
+        function animateProgressBar(status) {
+            const progressBar = document.getElementById('progressBar');
+            if (!progressBar) return;
+
+            const statusWidths = {
+                'pending': '11%',
+                'preparing': '33.33%',
+                'ready': '55.55%',
+                'completed': '89%'
+            };
+
+            // Start animation
+            setTimeout(() => {
+                progressBar.style.width = statusWidths[status] || '0%';
+            }, 500);
+        }
+
+        function getStatusDisplayText(status) {
+            const statusMap = {
+                'pending': 'Pending',
+                'preparing': 'Preparing',
+                'ready': 'Ready for Pick-up',
+                'completed': 'Completed',
+                'cancelled': 'Cancelled'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getStepStatus(orderStatus, stepNumber) {
+            const statusSteps = {
+                'pending': 1,
+                'preparing': 2,
+                'ready': 3,
+                'completed': 4,
+                'cancelled': 0
+            };
+
+            const currentStep = statusSteps[orderStatus] || 0;
+
+            if (stepNumber < currentStep) {
+                return 'completed';
+            } else if (stepNumber === currentStep) {
+                return 'active';
+            } else {
+                return '';
+            }
+        }
+
+        function showErrorMessage() {
+            loadingMessage.style.display = 'none';
+            errorMessage.style.display = 'block';
+        }
+    });
+        // Reorder functionality
+    async function reorderToCheckout(orderNumber) {
+        try {
+            console.log("Starting reorder for:", orderNumber);
+
+            // Show loading state
+            const reorderBtn = event.target.closest('.reorder-btn');
+            const originalText = reorderBtn.innerHTML;
+            reorderBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding to Cart...';
+            reorderBtn.disabled = true;
+
+            // Fetch order details
+            const response = await fetch(`/Orders/GetOrderDetails?orderNumber=${orderNumber}`);
+
+            if (!response.ok) {
+                throw new Error(`Failed to fetch order: ${response.status}`);
+            }
+
+            const orderData = await response.json();
+
+            if (!orderData || !orderData.orderID) {
+                throw new Error('Invalid order data received');
+            }
+
+            // Filter out toppings from the order items
+            const mainItems = orderData.orderedItems.filter(item => !item.isTopping);
+
+            if (mainItems.length === 0) {
+                throw new Error('No valid items to reorder');
+            }
+
+            // Prepare reorder request
+            const reorderRequest = {
+                OrderId: orderData.orderID,
+                Items: mainItems.map(item => ({
+                    Id: item.product.productID,
+                    Name: item.product.productName,
+                    Quantity: item.quantity,
+                    Price: item.unitPrice,
+                    Image: item.product.image,
+                    Customization: JSON.stringify({
+                        sugarLevel: item.sugarLevel,
+                        iceLevel: item.iceLevel,
+                        size: item.size,
+                        temperature: item.temperature
+                    })
+                }))
+            };
+
+            // Send reorder request
+            const reorderResponse = await fetch('/Orders/Reorder', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(reorderRequest)
+            });
+
+            const reorderResult = await reorderResponse.json();
+
+            if (!reorderResult.success) {
+                throw new Error(reorderResult.message || 'Reorder failed');
+            }
+
+            console.log('Reorder successful, redirecting to checkout...');
+
+            // Redirect directly to checkout page
+            window.location.href = '/Cart/Checkout';
+
+        } catch (error) {
+            console.error('Reorder error:', error);
+
+            // Restore button
+            const reorderBtn = event.target.closest('.reorder-btn');
+            reorderBtn.innerHTML = originalText;
+            reorderBtn.disabled = false;
+
+            // Show error message (optional)
+            alert(`Failed to reorder: ${error.message}`);
+        }
+    }
+
+    // Mobile-specific fixes
+    if (window.innerWidth <= 768) {
+        // Prevent zoom on input focus (iOS)
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.style.fontSize = '16px';
+                });
+            });
+        });
+
+        // Fix for iOS 100vh issue
+        function setRealViewportHeight() {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+
+        setRealViewportHeight();
+        window.addEventListener('resize', setRealViewportHeight);
+        window.addEventListener('orientationchange', setRealViewportHeight);
+    }
+
+    // ================ UPGRADED SIGNALR IMPLEMENTATION ================
+    let connection = null;
+
+    // Initialize SignalR
+    async function startSignalR(orderNumber) {
+        try {
+            console.log('Starting SignalR for order:', orderNumber);
+
+            // Check if signalR is loaded
+            if (typeof signalR === 'undefined') {
+                console.error('SignalR library not loaded!');
+                // Load SignalR dynamically
+                await loadSignalRLibrary();
+            }
+
+            // Create connection
+            connection = new signalR.HubConnectionBuilder()
+                .withUrl("/orderHub")
+                .configureLogging(signalR.LogLevel.Information)
+                .withAutomaticReconnect([0, 2000, 5000, 10000])
+                .build();
+
+    // Add deduplication to prevent duplicate toasts
+    let lastUpdateTimestamp = 0;
+    let lastUpdateStatus = null;
+
+    // Handle incoming messages with 4 parameters
+    connection.on("ReceiveOrderUpdate", (orderId, status, statusName, pickUpTime) => {
+        console.log('SignalR message received:', {
+            orderId,
+            status,
+            statusName,
+            pickUpTime
+        });
+
+        // Check if it's for our order
+        if (orderId === orderNumber) {
+            console.log('This update is for our order!');
+
+            // Ignore duplicate messages within 1 second
+            const now = Date.now();
+            if (lastUpdateStatus === status && (now - lastUpdateTimestamp) < 10000) {
+                console.log('Duplicate message ignored (within 10 second)');
+                return;
+            }
+
+            // Update deduplication trackers
+            lastUpdateTimestamp = now;
+            lastUpdateStatus = status;
+
+            // Map integer status to frontend status
+            const statusMap = {
+                0: 'pending',
+                1: 'preparing',
+                2: 'ready',
+                3: 'completed',
+                4: 'cancelled'
+            };
+
+            const frontendStatus = statusMap[status] || 'pending';
+
+            updateOrderStatus(frontendStatus, pickUpTime);
+        }
+    });
+
+            // Handle reconnection
+            connection.onreconnecting(() => {
+                console.log('SignalR reconnecting...');
+            });
+
+            connection.onreconnected(async () => {
+                console.log('SignalR reconnected!');
+                // Rejoin order group
+                await connection.invoke("JoinOrderGroup", orderNumber);
+                // Refresh status from database
+                loadLiveStatusFromDatabase(orderNumber);
+            });
+
+            // Handle connection events
+            connection.onclose(() => {
+                console.log('SignalR connection closed. Reconnecting...');
+                setTimeout(() => startSignalR(orderNumber), 5000);
+            });
+
+            // Start connection
+            await connection.start();
+            console.log('SignalR Connected!');
+
+            // Join order-specific group
+            await connection.invoke("JoinOrderGroup", orderNumber);
+            console.log(`Joined order group: Order_${orderNumber}`);
+
+        } catch (err) {
+            console.error('SignalR connection error:', err);
+            // Retry after 3 seconds
+            setTimeout(() => startSignalR(orderNumber), 3000);
+        }
+    }
+
+    // Load SignalR library dynamically
+    function loadSignalRLibrary() {
+        return new Promise((resolve, reject) => {
+            if (typeof signalR !== 'undefined') {
+                resolve();
+                return;
+            }
+
+            console.log('Loading SignalR library...');
+            const script = document.createElement('script');
+            script.src = "https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.js";
+            script.onload = () => {
+                console.log('SignalR library loaded');
+                resolve();
+            };
+            script.onerror = () => {
+                console.error('Failed to load SignalR library');
+                reject();
+            };
+            document.head.appendChild(script);
+        });
+    }
+
+    // Update order status in UI (with pickUpTime)
+    function updateOrderStatus(frontendStatus, pickUpTime) {
+        console.log('Updating UI with status:', frontendStatus, 'pickUpTime:', pickUpTime);
+
+        // Update status badge
+        updateStatusBadge(frontendStatus);
+
+        // Update progress bar and steps
+        updateProgressVisuals(frontendStatus);
+
+        // Show notification
+        showStatusNotification(frontendStatus);
+
+        // Update estimated time
+        if (pickUpTime) {
+            updateEstimatedTimeDisplay(frontendStatus, pickUpTime);
+        }
+    }
+
+    // Update status badge
+    function updateStatusBadge(status) {
+        const badge = document.querySelector('.order-status');
+        if (!badge) {
+            console.log('⚠Status badge not found');
+            return;
+        }
+
+        // Remove all status classes
+        badge.classList.remove('pending', 'preparing', 'ready', 'completed', 'cancelled');
+        // Add new status class
+        badge.classList.add(status);
+        // Update text
+        badge.textContent = getStatusDisplayText(status);
+
+        console.log('Updated status badge to:', status);
+    }
+
+    // Update progress visuals
+    function updateProgressVisuals(status) {
+        // Update progress bar
+        const progressBar = document.getElementById('progressBar');
+        if (progressBar) {
+            const widths = {
+                'pending': '11%',
+                'preparing': '33.33%',
+                'ready': '55.55%',
+                'completed': '89%',
+                'cancelled': '0%'
+            };
+            progressBar.style.width = widths[status] || '0%';
+        }
+
+        // Update progress steps
+        const steps = document.querySelectorAll('.progress-step');
+        steps.forEach(step => {
+            step.classList.remove('active', 'completed');
+        });
+
+        const stepOrder = ['pending', 'preparing', 'ready', 'completed'];
+        const currentIndex = stepOrder.indexOf(status);
+
+        if (currentIndex >= 0) {
+            steps.forEach((step, index) => {
+                if (index < currentIndex) {
+                    step.classList.add('completed');
+                } else if (index === currentIndex) {
+                    step.classList.add('active');
+                }
+            });
+        }
+
+        // Handle cancelled status
+        if (status === 'cancelled') {
+            // Hide progress tracker
+            const tracker = document.querySelector('.progress-tracker');
+            if (tracker) {
+                tracker.innerHTML = `
+                    <div class="cancelled-notice">
+                        <div class="time-card">
+                            <i class="fas fa-times-circle"></i>
+                            <div class="time-info">
+                                <span class="time-label">Order Status</span>
+                                <span class="time-value">Cancelled</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    // Show notification
+    function showStatusNotification(status) {
+        const messages = {
+            'preparing': '👨‍🍳 Your order is now being prepared!',
+            'ready': '✅ Your order is ready for pickup!',
+            'completed': '🎉 Order completed! Thank you for your order!',
+            'cancelled': '❌ Order has been cancelled.'
+        };
+
+        const message = messages[status];
+        if (message) {
+            showSimpleToast('Order Update', message);
+        }
+    }
+
+    // Simple toast notification
+    function showSimpleToast(title, message) {
+        const toast = document.createElement('div');
+        toast.className = 'tracking-success-toast';
+        toast.innerHTML = `<i class="fas fa-check-circle"></i> <span>${message}</span>`;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.classList.add('show');
+        }, 100);
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, 4000);
+    }
+
+    // Update estimated time display (with pickUpTime parameter)
+    function updateEstimatedTimeDisplay(status, pickUpTime) {
+        const timeCard = document.querySelector('.estimated-time .time-card');
+        if (!timeCard) return;
+
+        const timeLabel = timeCard.querySelector('.time-label');
+        const timeValue = timeCard.querySelector('.time-value');
+        const timeIcon = timeCard.querySelector('i');
+
+        if (!timeLabel || !timeValue || !timeIcon) return;
+
+        if (status === 'preparing') {
+            timeIcon.className = 'fas fa-utensils';
+            timeLabel.textContent = 'Preparing Your Order';
+            timeValue.textContent = pickUpTime || calculateTime();
+        } else if (status === 'ready') {
+            timeIcon.className = 'fas fa-check-circle';
+            timeLabel.textContent = 'Ready for Pickup';
+            timeValue.textContent = 'Now!';
+        } else if (status === 'completed') {
+            timeIcon.className = 'fas fa-box';
+            timeLabel.textContent = 'Order Completed';
+            timeValue.textContent = pickUpTime || 'Completed';
+        } else if (status === 'pending') {
+            timeIcon.className = 'fas fa-clock';
+            timeLabel.textContent = 'Estimated Ready Time';
+            timeValue.textContent = pickUpTime || calculateTime();
+        }
+    }
+
+    // Calculate time (simple version)
+    function calculateTime() {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() + 15);
+        const hours = now.getHours().toString().padStart(2, '0');
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        return `${hours}:${minutes}`;
+    }
+
+    // Helper function
+    function getStatusDisplayText(status) {
+        const map = {
+            'pending': 'Pending',
+            'preparing': 'Preparing',
+            'ready': 'Ready for Pick-up',
+            'completed': 'Completed',
+            'cancelled': 'Cancelled'
+        };
+        return map[status] || status;
+    }
+
+    // ================ START SIGNALR ON PAGE LOAD ================
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Page loaded, initializing SignalR...');
+
+        // Get order number
+        let orderNumber = '';
+
+        // Try to get from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        orderNumber = urlParams.get('orderId') || urlParams.get('orderNumber');
+
+        // If not in URL, try to get from page content
+        if (!orderNumber) {
+            const header = document.querySelector('.tracking-header h2');
+            if (header) {
+                const match = header.textContent.match(/#(\w+)/);
+                if (match) {
+                    orderNumber = match[1];
+                }
+            }
+        }
+
+        // If still not found, check if Model has it
+        if (!orderNumber && typeof order !== 'undefined' && order.orderID) {
+            orderNumber = order.orderID;
+        }
+
+        console.log('Found order number:', orderNumber);
+
+        if (orderNumber) {
+            // Start SignalR after a short delay
+            setTimeout(() => {
+                startSignalR(orderNumber);
+            }, 1000);
+        } else {
+            console.error('Could not find order number');
+        }
+
+        // Add CSS for animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @@keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    });
+
+    //  Cleanup on page unload
+    window.addEventListener('beforeunload', async function() {
+        if (connection && connection.state === signalR.HubConnectionState.Connected) {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const orderNumber = urlParams.get('orderId') || urlParams.get('orderNumber');
+                if (orderNumber) {
+                    await connection.invoke("LeaveOrderGroup", orderNumber);
+                }
+                await connection.stop();
+                console.log('Left order group and closed connection');
+            } catch (error) {
+                console.error('Error during cleanup:', error);
+            }
+        }
+    });
+
+    // Debug function to test SignalR manually
+    window.testSignalR = function() {
+        const orderNumber = prompt('Enter order number to test:');
+        if (orderNumber) {
+            startSignalR(orderNumber);
+        }
+    };
+
+    //  Manual test function for status update
+    window.testStatusUpdate = function(status) {
+        const statusMap = {
+            'pending': 0,
+            'preparing': 1,
+            'ready': 2,
+            'completed': 3,
+            'cancelled': 4
+        };
+        const statusValue = statusMap[status] || 0;
+        updateOrderStatus(status, 'Test Time');
+        console.log('Manual test update:', status);
+    };
+</script>

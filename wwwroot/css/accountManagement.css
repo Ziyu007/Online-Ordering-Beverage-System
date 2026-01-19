@@ -1,0 +1,1819 @@
+﻿/* ========================================
+   ACCOUNT MANAGEMENT - TWO PANEL LAYOUT
+   ======================================== */
+
+/* ========== MAIN LAYOUT ========== */
+.account-management-container {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 2rem;
+    min-height: calc(100vh - 200px);
+    padding: 1rem 0;
+}
+
+/* ========== FILTER PANEL ========== */
+.filter-panel {
+    background: var(--cream);
+    border-radius: 16px;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    padding: 1.5rem;
+    height: fit-content;
+    position: sticky;
+    top: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+    .filter-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+.filter-panel-header {
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+    .filter-panel-header h3 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .filter-panel-header p {
+        color: var(--text-dark);
+        opacity: 0.8;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+.filter-section {
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+    .filter-section:last-child {
+        margin-bottom: 0;
+    }
+
+.filter-section-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+    .filter-section-title i {
+        color: var(--paper-accent);
+    }
+
+/* ========== RESULTS PANEL ========== */
+.results-panel {
+    background: transparent;
+    min-height: 600px;
+}
+
+.results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.results-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text-light);
+    margin: 0;
+}
+
+.results-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+/* ========== STAT CARDS ========== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.admin-stat-card {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 1.25rem;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+    .admin-stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+    .admin-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.stat-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 0.25rem;
+    line-height: 1;
+}
+
+.stat-info span {
+    color: var(--text-dark);
+    opacity: 0.8;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* ========== ACCOUNTS GRID ========== */
+.accounts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.account-card {
+    background: var(--cream);
+    border-radius: 16px;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    position: relative;
+    height: 100%;
+}
+
+    .account-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+    .account-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+    }
+
+.staff-card {
+    border-top: 4px solid var(--paper-accent);
+}
+
+.customer-card {
+    border: 4px solid var(--paper-brown);
+}
+
+.account-card-header {
+    padding: 1.25rem 1.25rem 0.75rem;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    background: rgba(139, 90, 43, 0.1);
+}
+
+.account-avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: var(--paper-accent);
+    margin: 0 auto 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--gold);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+
+    .account-avatar i {
+        font-size: 1.8rem;
+        color: var(--cream);
+    }
+
+.account-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.account-type-badge,
+.account-status-badge {
+    position: absolute;
+    top: 1rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.3rem 0.6rem;
+    border-radius: 15px;
+    font-family: 'Playfair Display', serif;
+    border: 2px solid;
+}
+
+.account-type-badge {
+    left: 1rem;
+}
+
+.account-status-badge {
+    right: 1rem;
+}
+
+.account-card-body {
+    padding: 0 1.25rem 1.25rem;
+    position: relative;
+    z-index: 1;
+}
+
+.account-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+.account-
+{
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.account-detail {
+    color: var(--text-dark);
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+    .account-detail i {
+        color: var(--paper-accent);
+        width: 14px;
+        font-size: 0.8rem;
+    }
+
+.account-id {
+    text-align: center;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--vintage-border);
+}
+
+    .account-id small {
+        color: var(--text-dark);
+        opacity: 0.7;
+        font-style: italic;
+        font-size: 0.75rem;
+    }
+
+.account-card-footer {
+    padding: 1rem 1.25rem;
+    background: rgba(139, 90, 43, 0.1);
+    border-top: 2px solid var(--vintage-border);
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+/* ========== FORM CONTROLS ========== */
+.form-label-admin {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.form-control-admin,
+.form-select-admin {
+    width: 100%;
+    padding: 0.75rem;
+    font-size: 0.9rem;
+    border: 2px solid var(--vintage-border);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--text-dark);
+    font-family: 'Source Serif Pro', serif;
+    transition: all 0.3s ease;
+}
+
+    .form-control-admin:focus,
+    .form-select-admin:focus {
+        outline: none;
+        border-color: var(--gold);
+        background: white;
+        box-shadow: 0 4px 12px rgba(255, 198, 0, 0.2);
+    }
+
+    .form-control-admin::placeholder {
+        color: rgba(42, 24, 0, 0.5);
+        font-style: italic;
+    }
+
+/* ========== BUTTONS ========== */
+.btn-admin {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    border: 2px solid;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-size: 0.9rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-admin-primary {
+    background: var(--gold);
+    color: var(--text-dark);
+    border-color: var(--dark-gold);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+    .btn-admin-primary:hover {
+        background: var(--dark-gold);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+.btn-admin-outline {
+    background: var(--text-dark);
+    color: white;
+    border-color: var(--vintage-border);
+}
+
+    .btn-admin-outline:hover {
+        background: var(--text-dark);
+        color: white;
+        border-color: var(--vintage-border);
+        transform: translateY(-2px);
+    }
+
+.btn-admin-sm {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.8rem;
+    min-width: 32px;
+    min-height: 32px;
+    justify-content: center;
+}
+
+/* ========== ACTION BUTTONS WITH ICONS & TEXT ========== */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    border: 2px solid;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-size: 0.85rem;
+    min-width: fit-content;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-action-sm {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.8rem;
+    gap: 0.4rem;
+}
+
+/* VINTAGE ACTION BUTTON COLORS */
+.btn-view {
+    border-color: #5A3E23;
+    background: #5A3E23;
+    color: white;
+}
+
+.btn-edit {
+    border-color: #D4A017;
+    background: #D4A017;
+    color: white;
+}
+
+.btn-delete {
+    border-color: #8C3F2B;
+    background: #8C3F2B;
+    color: white;
+}
+
+.btn-suspend {
+    border-color: #A27F6A;
+    background: #A27F6A;
+    color: white;
+}
+
+.btn-activate {
+    border-color: #7FA97D;
+    background: #7FA97D;
+    color: white;
+}
+
+.btn-details {
+    border-color: #8b5cf6;
+    background: #8b5cf6;
+    color: white;
+}
+
+.btn-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    filter: brightness(1.1);
+}
+
+.btn-action:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ========== BADGES ========== */
+.badge-admin {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    border-radius: 15px;
+    font-family: 'Playfair Display', serif;
+    border: 2px solid;
+    background: white;
+}
+
+/* VINTAGE BADGE COLORS */
+.bg-primary {
+    background: var(--paper-accent) !important;
+    color: white;
+    border-color: var(--paper-dark) !important;
+}
+
+.bg-success {
+    background: #7FA97D !important;
+    color: white;
+    border-color: #5A7D59 !important;
+}
+
+.bg-info {
+    background: #0ea5e9 !important;
+    color: white;
+    border-color: #0369a1 !important;
+}
+
+.bg-warning {
+    background: #f59e0b !important;
+    color: white;
+    border-color: #d97706 !important;
+}
+
+.bg-secondary {
+    background: #6b7280 !important;
+    color: white;
+    border-color: #4b5563 !important;
+}
+
+/* ========== EMPTY STATE ========== */
+.admin-empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text-dark);
+    background: var(--cream);
+    border-radius: 16px;
+    border: 3px solid var(--vintage-border);
+    position: relative;
+    overflow: hidden;
+}
+
+    .admin-empty-state::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+    .admin-empty-state i {
+        font-size: 3rem;
+        color: var(--paper-accent);
+        margin-bottom: 1rem;
+        opacity: 0.7;
+        position: relative;
+        z-index: 1;
+    }
+
+    .admin-empty-state h4 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-dark);
+        position: relative;
+        z-index: 1;
+    }
+
+    .admin-empty-state p {
+        color: var(--text-dark);
+        opacity: 0.8;
+        margin-bottom: 1.5rem;
+        font-size: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+/* ========== COLOR SYSTEM ========== */
+:root {
+    /* Status Colors */
+    --status-active: #7FA97D; /* Muted Olive Green */
+    --status-inactive: #9CA3AF; /* Grey color */
+    --status-suspended: #A27F6A; /* Brownish Taupe */
+    /* Role Colors */
+    --role-admin: #4B2E18; /* Espresso Brown */
+    --role-administrator: #8B5A2B; /* Chestnut Brown */
+    --role-staff: #BFA98A; /* Muted Beige */
+    --role-customer: #FFF8E7; /* Ivory Cream */
+    /* Action Button Colors */
+    --action-view: #5A3E23; /* Coffee Brown */
+    --action-edit: #D4A017; /* Gold */
+    --action-delete: #8C3F2B; /* Muted Brick Red */
+    --action-suspend: #A27F6A; /* Brownish Taupe */
+    --action-activate: #7FA97D; /* Muted Olive Green */
+    --action-details: #F7EFDF; /* Oat Milk */
+    /* Background Colors */
+    --row-even: rgba(255, 255, 255, 0.9);
+    --row-odd: rgba(249, 250, 251, 0.9);
+    --row-hover: rgba(212, 183, 140, 0.2);
+}
+
+
+/* ========== STATUS BADGES ========== */
+.status-badge {
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 2px solid;
+    font-family: 'Playfair Display', serif;
+    display: inline-block;
+    text-align: center;
+    min-width: 80px;
+}
+
+.status-active {
+    background: var(--status-active);
+    color: #2D2215;
+    border-color: #5A7D59;
+}
+
+.status-inactive {
+    background: var(--status-inactive);
+    color: #2D2215;
+    border-color: #6B7280; /* Darker grey border */
+}
+
+.status-suspended {
+    background: var(--status-suspended);
+    color: white;
+    border-color: #8C6B54;
+}
+
+/* ========== ROLE BADGES ========== */
+.role-badge {
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 2px solid;
+    font-family: 'Playfair Display', serif;
+    display: inline-block;
+    text-align: center;
+    min-width: 90px;
+}
+
+.role-admin {
+    background: var(--role-admin);
+    color: white;
+    border-color: #2D2215;
+}
+
+.role-administrator {
+    background: var(--role-administrator);
+    color: white;
+    border-color: #5A3E23;
+}
+
+.role-staff {
+    background: var(--role-staff);
+    color: #2D2215;
+    border-color: #A89F94;
+}
+
+.role-customer {
+    background: var(--role-customer);
+    color: #2D2215;
+    border-color: #E8D5B7;
+}
+
+/* ========== AVATAR SYSTEM ========== */
+.avatar {
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.avatar-small {
+    width: 40px;
+    height: 40px;
+}
+
+.avatar-medium {
+    width: 60px;
+    height: 60px;
+}
+
+.avatar-large {
+    width: 80px;
+    height: 80px;
+}
+
+.avatar-table {
+    width: 60px;
+    height: 60px;
+}
+
+.default-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper-accent);
+    color: white;
+    font-weight: bold;
+    font-family: 'Playfair Display', serif;
+}
+
+.default-avatar-small {
+    font-size: 1rem;
+}
+
+.default-avatar-table {
+    font-size: 1.2rem;
+}
+
+/* ========== MODERN TABLE DESIGN ========== */
+.accounts-table-container {
+    background: var(--cream);
+    border-radius: 16px;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    position: relative;
+}
+
+    .accounts-table-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+.table-container {
+    background: transparent;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+    .admin-table thead {
+        background: var(--paper-accent);
+    }
+
+    .admin-table th {
+        padding: 1.25rem 1rem;
+        text-align: left;
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        color: white;
+        font-size: 0.9rem;
+        border-bottom: 3px solid var(--vintage-border);
+    }
+
+        .admin-table th:first-child {
+            border-radius: 12px 0 0 0;
+        }
+
+        .admin-table th:last-child {
+            border-radius: 0 12px 0 0;
+        }
+
+    .admin-table td {
+        padding: 1.25rem 1rem;
+        border-bottom: 2px solid rgba(139, 90, 43, 0.1);
+        font-family: 'Source Serif Pro', serif;
+        color: var(--text-dark);
+        vertical-align: middle;
+    }
+
+    /* Zebra striping with rounded corners */
+    .admin-table tbody tr:nth-child(even) {
+        background: var(--row-even);
+    }
+
+    .admin-table tbody tr:nth-child(odd) {
+        background: var(--row-odd);
+    }
+
+    .admin-table tbody tr:last-child td:first-child {
+        border-radius: 0 0 0 12px;
+    }
+
+    .admin-table tbody tr:last-child td:last-child {
+        border-radius: 0 0 12px 0;
+    }
+
+    .admin-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .admin-table tbody tr:hover {
+        background: var(--row-hover);
+        transform: scale(1.01);
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+/* ========== VIEW CONTROL BUTTONS ========== */
+.view-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--vintage-border);
+    background: white;
+    color: var(--text-dark);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+    .view-btn.active {
+        background: var(--gold);
+        color: var(--text-dark);
+        border-color: var(--dark-gold);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .view-btn:hover:not(.active) {
+        background: rgba(139, 90, 43, 0.1);
+        transform: translateY(-2px);
+    }
+
+/* ========== PAGE BUTTONS ========== */
+.page-btn {
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--vintage-border);
+    background: white;
+    color: var(--text-dark);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Source Serif Pro', serif;
+    font-size: 0.9rem;
+}
+
+    .page-btn:hover:not(:disabled) {
+        background: rgba(139, 90, 43, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .page-btn.active {
+        background: var(--gold);
+        color: var(--text-dark);
+        border-color: var(--dark-gold);
+    }
+
+/* ========== RESPONSIVE DESIGN ========== */
+@media (max-width: 1200px) {
+    .account-management-container {
+        grid-template-columns: 280px 1fr;
+        gap: 1.5rem;
+    }
+
+    .accounts-grid {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .accounts-table-container {
+        overflow-x: auto;
+    }
+
+    .admin-table {
+        min-width: 1000px;
+    }
+}
+
+@media (max-width: 992px) {
+    .account-management-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .filter-panel {
+        position: static;
+        margin-bottom: 1rem;
+    }
+
+    .accounts-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .account-management-container {
+        padding: 0.5rem 0;
+    }
+
+    .filter-panel {
+        padding: 1.25rem;
+    }
+
+    .results-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .results-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .accounts-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+        gap: 1rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    .admin-stat-card {
+        padding: 1rem;
+    }
+
+    .stat-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 1.1rem;
+    }
+
+    .stat-info h3 {
+        font-size: 1.3rem;
+    }
+
+    .admin-table th,
+    .admin-table td {
+        padding: 1rem 0.75rem;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .btn-action {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .avatar-table {
+        width: 50px;
+        height: 50px;
+    }
+
+    .view-btn span {
+        display: none;
+    }
+
+    .view-btn {
+        padding: 0.75rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .filter-panel {
+        padding: 1rem;
+    }
+
+    .account-card-header {
+        padding: 1rem 1rem 0.5rem;
+    }
+
+    .account-card-body {
+        padding: 0 1rem 1rem;
+    }
+
+    .account-card-footer {
+        padding: 0.75rem 1rem;
+    }
+
+    .account-avatar {
+        width: 60px;
+        height: 60px;
+    }
+
+        .account-avatar i {
+            font-size: 1.5rem;
+        }
+
+    .account-name {
+        font-size: 1rem;
+    }
+
+    .account-detail {
+        font-size: 0.8rem;
+    }
+
+    .admin-table th,
+    .admin-table td {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .avatar-table {
+        width: 45px;
+        height: 45px;
+    }
+
+    .status-badge,
+    .role-badge {
+        font-size: 0.7rem;
+        padding: 0.3rem 0.6rem;
+        min-width: 70px;
+    }
+
+    .btn-action {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.8rem;
+    }
+
+    .view-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .view-btn {
+        justify-content: center;
+    }
+}
+
+/* ========== UTILITY CLASSES ========== */
+.d-flex {
+    display: flex !important;
+}
+
+.justify-content-between {
+    justify-content: space-between !important;
+}
+
+.align-items-center {
+    align-items: center !important;
+}
+
+.flex-wrap {
+    flex-wrap: wrap !important;
+}
+
+.gap-1 {
+    gap: 0.5rem !important;
+}
+
+.gap-2 {
+    gap: 1rem !important;
+}
+
+.mb-3 {
+    margin-bottom: 1rem !important;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem !important;
+}
+
+.me-2 {
+    margin-right: 0.5rem !important;
+}
+
+.w-100 {
+    width: 100% !important;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.account-card {
+    animation: fadeInUp 0.5s ease forwards;
+}
+
+/* Stagger animation for cards */
+.accounts-grid .account-card:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.accounts-grid .account-card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.accounts-grid .account-card:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.accounts-grid .account-card:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+.accounts-grid .account-card:nth-child(5) {
+    animation-delay: 0.5s;
+}
+
+.accounts-grid .account-card:nth-child(6) {
+    animation-delay: 0.6s;
+}
+
+/* ========== ACCOUNT TYPE TABS ========== */
+.account-type-tabs {
+    display: flex;
+    background: var(--cream);
+    border-radius: 12px;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    padding: 0.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+    .account-type-tabs::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+.account-tab {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    color: var(--text-dark);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+}
+
+    .account-tab.active {
+        background: var(--gold);
+        color: var(--text-dark);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .account-tab:hover:not(.active) {
+        background: rgba(139, 90, 43, 0.1);
+    }
+
+.account-tab-content {
+    display: none;
+}
+
+    .account-tab-content.active {
+        display: block;
+        animation: fadeInUp 0.5s ease;
+    }
+
+/* ========== TAB-SPECIFIC FILTER PANELS ========== */
+.tab-filter-panel {
+    background: var(--cream);
+    border-radius: 16px;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+    .tab-filter-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+.tab-filter-header {
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+    .tab-filter-header h4 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+.tab-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+/* ========== PAGINATION ========== */
+.pagination-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 2rem;
+    padding: 1rem 0;
+}
+
+.admin-pagination {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.page-info {
+    font-family: 'Playfair Display', serif;
+    color: var(--text-dark);
+    font-size: 0.9rem;
+    margin-right: 1rem;
+}
+
+/* ========== CHROME-LIKE TABS ========== */
+.chrome-tabs-container {
+    background: var(--cream);
+    border-radius: 12px 12px 0 0;
+    border: 3px solid var(--vintage-border);
+    border-bottom: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    padding: 0.5rem 0.5rem 0 0.5rem;
+    margin-bottom: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+    .chrome-tabs-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+.chrome-tabs {
+    display: flex;
+    gap: 0.25rem;
+    position: relative;
+    z-index: 1;
+}
+
+.chrome-tab {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    color: var(--text-dark);
+    border: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    margin-bottom: -2px;
+}
+
+    .chrome-tab.active {
+        background: white;
+        border-color: var(--vintage-border);
+        border-bottom-color: white;
+        color: var(--text-dark);
+        box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+        z-index: 2;
+    }
+
+    .chrome-tab:not(.active):hover {
+        background: rgba(255, 255, 255, 0.8);
+    }
+
+.chrome-tab-content {
+    display: none;
+    background: white;
+    border: 3px solid var(--vintage-border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 2rem;
+    margin-top: 0;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    min-height: 400px;
+}
+
+    .chrome-tab-content.active {
+        display: block;
+        animation: fadeInUp 0.5s ease;
+    }
+
+/* ========== CONTAINER MARGINS ========== */
+.main-content-container {
+    margin: 2rem auto;
+    padding: 0 1rem;
+    max-width: 1400px;
+}
+
+.realtime-account-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+/* ========== TAB CONTENT LAYOUT ========== */
+.tab-content-section {
+    margin-bottom: 2rem;
+}
+
+.tab-content-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.tab-content-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+/* ========== STATS IN TABS ========== */
+.tab-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.tab-stat-card {
+    background: var(--cream);
+    border-radius: 8px;
+    padding: 1rem;
+    border: 2px solid var(--vintage-border);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+    .tab-stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+.tab-stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    display: block;
+    line-height: 1;
+}
+
+.tab-stat-label {
+    font-size: 0.8rem;
+    color: var(--text-dark);
+    opacity: 0.8;
+    display: block;
+    margin-top: 0.25rem;
+}
+
+/* ========== STATS WITH ICONS AND TEXT ========== */
+.tab-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-align: left;
+    padding: 1.25rem;
+}
+
+.stat-icon-container {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.stat-content {
+    flex: 1;
+}
+
+/* ========== PAGINATION STYLES ========== */
+.pagination-container {
+    display: none;
+}
+
+    .pagination-container.visible {
+        display: flex;
+    }
+
+/* Hide pagination when less than 10 items */
+.no-pagination .pagination-container {
+    display: none !important;
+}
+
+/* ========== SIMPLIFIED FILTER PANEL ========== */
+.simple-filter-panel {
+    background: var(--cream);
+    border-radius: 16px;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+    .simple-filter-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+.filter-grid-simple {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+}
+
+/* Remove white background from search */
+.realtime-search input {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 2px solid var(--vintage-border) !important;
+}
+
+    .realtime-search input:focus {
+        background: white !important;
+        border-color: var(--gold) !important;
+    }
+
+/* ========== RESULTS CONTAINER ========== */
+.results-container {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+/* ========== CARD GRID LAYOUT ========== */
+.accounts-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+}
+
+@media (max-width: 1200px) {
+    .accounts-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .accounts-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .accounts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    line-height: 1.1;
+    text-align: center;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+/* ========== FINAL POLISH ========== */
+.chrome-tab-content {
+    background: white;
+    border: 3px solid var(--vintage-border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 2rem;
+    margin-top: 0;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    min-height: 500px;
+    position: relative;
+}
+
+.main-content-container {
+    margin: 2rem auto;
+    padding: 0 1rem;
+    max-width: 1400px;
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Smooth transitions for tab switching */
+.chrome-tab-content {
+    transition: all 0.3s ease;
+}
+
+/* Better responsive behavior */
+@media (max-width: 768px) {
+    .chrome-tab-content {
+        padding: 1rem;
+        min-height: 400px;
+    }
+
+    .main-content-container {
+        margin: 1rem auto;
+        padding: 0 0.5rem;
+    }
+}
+
+/* ========== LOADING STATES ========== */
+.loading-spinner {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+}
+
+    .loading-spinner.active {
+        display: block;
+    }
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(139, 90, 43, 0.2);
+    border-left: 4px solid var(--paper-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* ========== REAL-TIME UPDATES ========== */
+.last-updated {
+    text-align: center;
+    color: var(--text-dark);
+    opacity: 0.7;
+    font-size: 0.8rem;
+    margin-top: 1rem;
+    font-style: italic;
+}
+
+
+/* ========== ORDER STATUS BADGES ========== */
+.order-status-badge {
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 2px solid;
+    font-family: 'Playfair Display', serif;
+    display: inline-block;
+    text-align: center;
+    min-width: 100px;
+}
+
+.status-pending {
+    background: #f59e0b;
+    color: white;
+    border-color: #d97706;
+}
+
+.status-preparing {
+    background: #3b82f6;
+    color: white;
+    border-color: #1d4ed8;
+}
+
+.status-ready {
+    background: #10b981;
+    color: white;
+    border-color: #047857;
+}
+
+.status-completed {
+    background: #8B4513;
+    color: white;
+    border-color: #654321;
+}
+
+.status-cancelled {
+    background: #ef4444;
+    color: white;
+    border-color: #dc2626;
+}
+
+/* ========== PAYMENT STATUS BADGES ========== */
+.payment-status-badge {
+    padding: 0.3rem 0.6rem;
+    border-radius: 15px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border: 2px solid;
+    font-family: 'Playfair Display', serif;
+    display: inline-block;
+    text-align: center;
+    min-width: 80px;
+}
+
+.payment-pending {
+    background: #f59e0b;
+    color: white;
+    border-color: #d97706;
+}
+
+.payment-completed {
+    background: #10b981;
+    color: white;
+    border-color: #047857;
+}
+
+.payment-failed {
+    background: #ef4444;
+    color: white;
+    border-color: #dc2626;
+}
+
+/* Order time styling */
+.order-time {
+    text-align: center;
+}
+
+    .order-time small {
+        display: block;
+        margin-top: 0.25rem;
+        color: #6b7280;
+    }
+
+/* Pickup time styling */
+.pickup-time {
+    font-family: 'Source Serif Pro', serif;
+    font-weight: 600;
+    color: var(--text-dark);
+    padding: 0.3rem 0.6rem;
+    background: rgba(139, 90, 43, 0.1);
+    border-radius: 8px;
+    border: 1px solid var(--vintage-border);
+    font-size: 0.8rem;
+    text-align: center;
+    display: inline-block;
+    min-width: 80px;
+}
+
+/* Cancel button styling */
+.btn-order-cancel {
+    border-color: #ef4444;
+    background: #ef4444;
+    color: white;
+}
+
+/* Status Radio Buttons */
+.staff-status-radio-group {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.staff-status-radio {
+    flex: 1;
+}
+
+    .staff-status-radio input[type="radio"] {
+        display: none;
+    }
+
+.status-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 2px solid var(--vintage-border);
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    text-align: center;
+}
+
+    .status-label:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+.staff-status-radio input[type="radio"]:checked + .status-label {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, var(--cream) 0%, #f8e9d0 100%);
+    box-shadow: 0 4px 15px rgba(255, 198, 0, 0.2);
+}
+
+.status-label i {
+    font-size: 1.2rem;
+}
+

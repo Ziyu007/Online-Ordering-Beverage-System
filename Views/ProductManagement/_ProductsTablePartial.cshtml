@@ -1,0 +1,138 @@
+﻿@model IEnumerable<Mini_Project.Models.Product>
+@using Mini_Project.Models
+
+@{
+    var highlightId = ViewBag.HighlightId as string;
+}
+
+@if (Model == null || !Model.Any())
+{
+    <tr>
+        <td colspan="8">
+            <div class="text-center py-4">
+                <i class="fas fa-box-open fa-2x text-muted mb-3"></i>
+                <p class="text-muted">No products found</p>
+            </div>
+        </td>
+    </tr>
+}
+else
+{
+    foreach (var product in Model)
+    {
+        <tr class="@(product.ProductID == highlightId ? "product-row-highlighted" : "")"
+            data-product-id="@product.ProductID">
+            <td class="text-center">
+                <!-- ALL PRODUCTS HAVE IMAGES (REQUIRED) -->
+                @if (!string.IsNullOrEmpty(product.Image))
+                {
+                    <img src="@product.Image"
+                         alt="@product.ProductName"
+                         class="product-thumbnail" />
+                }
+                else
+                {
+                    <!-- This should never happen since images are required -->
+                    <div class="product-thumbnail error-placeholder">
+                        <i class="fas fa-exclamation-triangle text-danger"></i>
+                        <span class="small text-danger">No Image</span>
+                    </div>
+                }
+            </td>
+
+            <td>
+                <strong>@product.ProductName</strong>
+                @if (!string.IsNullOrEmpty(product.Description))
+                {
+                    <div class="text-muted small mt-1">
+                        @(product.Description.Length > 50 ?
+                                    product.Description.Substring(0, 50) + "..." :
+                                    product.Description)
+        </div>
+                }
+                <div class="text-muted small">ID: @product.ProductID</div>
+            </td>
+
+            <td>
+                @if (product.Category != null)
+                {
+                    <span class="badge badge-category">@product.Category.CategoryName</span>
+                }
+                else
+                {
+                    <span class="text-muted">Uncategorized</span>
+                }
+            </td>
+
+            <td>
+                <strong>RM @product.Price.ToString("N2")</strong>
+            </td>
+
+            <td>
+                <div class="stock-indicator">
+                    @if (product.StockQuantity == 0)
+                    {
+                        <span class="badge badge-danger">Out of Stock</span>
+                    }
+                    else if (product.StockQuantity < 10)
+                    {
+                        <span class="badge badge-warning">Low: @product.StockQuantity</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-success">@product.StockQuantity</span>
+                    }
+                </div>
+            </td>
+
+            <td>
+                @if (product.ProductStatus == ProductStatus.Available)
+                {
+                    <span class="badge badge-success">Available</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger">Out of Stock</span>
+                }
+            </td>
+
+            <td>
+                @switch (product.Badge)
+                {
+                    case ProductBadge.BestSeller:
+                        <span class="badge badge-gold">Best Seller</span>
+                        break;
+                    case ProductBadge.New:
+                        <span class="badge badge-primary">New</span>
+                        break;
+                    case ProductBadge.Limited:
+                        <span class="badge badge-warning">Limited</span>
+                        break;
+                    default:
+                        <span class="text-muted">-</span>
+                        break;
+                }
+            </td>
+
+            <td class="text-end">
+                <div class="btn-group" role="group">
+                    <a href="@Url.Action("EditProduct", new { id = product.ProductID })"
+                       class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-info view-product"
+                            data-id="@product.ProductID">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger delete-product"
+                            data-id="@product.ProductID"
+                            data-name="@product.ProductName">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    }
+}

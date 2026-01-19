@@ -1,0 +1,665 @@
+﻿@model Mini_Project.Models.Order
+
+@{
+    ViewData["Title"] = "Receipt";
+}
+
+<link rel="stylesheet" href="~/css/site.css" />
+
+<style>
+    :root {
+        --paper-brown: #573000;
+        --paper-dark: #3d2200;
+        --paper-accent: #8b5a2b;
+        --cream: #e8d5b5;
+        --light-cream: #f5ebd8;
+        --gold: #ffc600;
+        --dark-gold: #b8941f;
+        --text-dark: #2a1800;
+    }
+
+    body {
+        background-color: var(--paper-brown);
+        background-image: url("https://www.transparenttextures.com/patterns/bedge-grunge.png");
+    }
+
+    .receipt-page {
+        padding: 140px 0 60px;
+        min-height: 100vh;
+    }
+
+    .receipt-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    .receipt-container {
+        background: linear-gradient(135deg, var(--cream) 0%, var(--light-cream) 100%);
+        border: 3px solid var(--paper-accent);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        position: relative;
+    }
+
+        .receipt-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+    .receipt-header {
+        background: linear-gradient(135deg, var(--paper-accent) 0%, var(--paper-dark) 100%);
+        padding: 2.5rem;
+        text-align: center;
+        border-bottom: 3px solid var(--gold);
+        position: relative;
+    }
+
+    .receipt-logo {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--gold);
+        margin-bottom: 0.5rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .receipt-subtitle {
+        color: var(--light-cream);
+        font-size: 1rem;
+        font-style: italic;
+    }
+
+    .receipt-body {
+        padding: 2.5rem 3rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .receipt-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px dashed var(--paper-accent);
+    }
+
+    .info-item {
+        text-align: left;
+    }
+
+        .info-item.right {
+            text-align: right;
+        }
+
+    .info-label {
+        font-size: 0.9rem;
+        color: var(--paper-accent);
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .info-value {
+        font-size: 1.1rem;
+        color: var(--text-dark);
+        font-weight: 700;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+        word-break: break-word !important;
+        white-space: normal !important;
+        line-height: 1.6;
+        max-width: 100%;
+        display: block;
+        overflow: hidden;
+    }
+
+    .receipt-items {
+        margin: 2rem 0;
+    }
+
+    .receipt-items-header {
+        display: grid;
+        grid-template-columns: 3fr 1fr 1fr 1.2fr;
+        padding: 1rem 0;
+        border-bottom: 3px solid var(--paper-accent);
+        font-weight: 700;
+        color: var(--text-dark);
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .receipt-item {
+        display: grid;
+        grid-template-columns: 3fr 1fr 1fr 1.2fr;
+        padding: 1rem 0;
+        border-bottom: 1px dashed rgba(139, 90, 43, 0.3);
+        align-items: start;
+        transition: background 0.3s ease;
+    }
+
+        .receipt-item:hover {
+            background: rgba(255, 198, 0, 0.05);
+        }
+
+    .item-name-section {
+        color: var(--text-dark);
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    .item-name {
+        font-weight: 600;
+        font-size: 1.05rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .item-customizations {
+        font-size: 0.85rem;
+        color: var(--paper-accent);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+        .item-customizations span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+            .item-customizations span i {
+                font-size: 0.8rem;
+            }
+
+    .item-toppings {
+        font-size: 0.85rem;
+        color: var(--paper-accent);
+        font-weight: 600;
+        margin-top: 0.5rem;
+        padding-left: 0.8rem;
+    }
+
+        .item-toppings i {
+            margin-right: 0.3rem;
+            color: var(--paper-accent);
+        }
+
+    .item-qty {
+        text-align: center;
+        color: var(--paper-accent);
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .item-unit-price {
+        text-align: center;
+        color: var(--text-dark);
+        font-size: 0.95rem;
+    }
+
+    .item-price {
+        text-align: right;
+        color: var(--text-dark);
+        font-weight: 700;
+        font-size: 1.05rem;
+    }
+
+    .receipt-totals {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 3px solid var(--paper-accent);
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.7rem 0;
+        font-size: 1.1rem;
+        color: var(--text-dark);
+    }
+
+        .total-row.subtotal {
+            color: var(--text-dark);
+            font-size: 1.15rem;
+        }
+
+        .total-row.grand-total {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            padding: 1.2rem 0;
+            border-top: 3px double var(--paper-accent);
+            margin-top: 0.8rem;
+        }
+
+            .total-row.grand-total .total-amount {
+                color: var(--paper-dark);
+            }
+
+    .payment-section {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: rgba(255, 198, 0, 0.08);
+        border-radius: 10px;
+        border: 2px solid rgba(139, 90, 43, 0.2);
+    }
+
+    .payment-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .receipt-footer {
+        background: rgba(255, 198, 0, 0.1);
+        padding: 2rem 3rem;
+        text-align: center;
+        border-top: 2px dashed var(--paper-accent);
+    }
+
+    .thank-you {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 1rem;
+    }
+
+    .footer-message {
+        font-size: 1rem;
+        color: var(--paper-accent);
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .store-info {
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+        color: var(--paper-accent);
+        line-height: 1.8;
+    }
+
+        .store-info i {
+            margin-right: 0.5rem;
+            color: var(--gold);
+        }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-receipt {
+        padding: 1rem 1.5rem;
+        border: none;
+        border-radius: 10px;
+        font-family: 'Source Serif Pro', serif;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+        .btn-receipt i {
+            font-size: 1.1rem;
+        }
+
+    .btn-print {
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        color: var(--text-dark);
+    }
+
+        .btn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 198, 0, 0.4);
+        }
+
+    .btn-back {
+        background: transparent;
+        border: 2px solid var(--paper-accent);
+        color: var(--text-dark);
+    }
+
+        .btn-back:hover {
+            background: var(--paper-accent);
+            color: white;
+            text-decoration: none;
+        }
+
+    .btn-home {
+        background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+        color: white;
+    }
+
+        .btn-home:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+    @@media (max-width: 768px) {
+        .receipt-page {
+            padding-top: 120px;
+        }
+
+        .receipt-body {
+            padding: 2rem 1.5rem;
+        }
+
+        .receipt-items-header,
+        .receipt-item {
+            grid-template-columns: 2fr 0.8fr 1fr;
+        }
+
+        .item-unit-price {
+            display: none;
+        }
+
+        .receipt-items-header div:nth-child(3) {
+            display: none;
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-grid,
+        .receipt-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .info-item.right {
+            text-align: left;
+        }
+    }
+</style>
+
+<div class="receipt-page">
+    <div class="receipt-wrapper">
+        <div class="receipt-container">
+            <!-- Header -->
+            <div class="receipt-header">
+                <div class="receipt-logo">
+                    <i class="fas fa-leaf"></i> The Mystery Leaf
+                </div>
+                <div class="receipt-subtitle">Victorian Coffee & Tea House</div>
+            </div>
+
+            <!-- Body -->
+            <div class="receipt-body">
+                <!-- Receipt Info -->
+                <div class="receipt-info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Order Number</div>
+                        <div class="info-value">@Model.OrderID</div>
+                    </div>
+                    <div class="info-item right">
+                        <div class="info-label">Date & Time</div>
+                        <div class="info-value">@Model.OrderDate.ToString("MMM dd, yyyy") @Model.OrderTime.ToString(@"hh\:mm\:ss")</div>
+                    </div>
+                </div>
+
+                <div class="receipt-info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Customer</div>
+                        <div class="info-value">@Model.Customer.Name</div>
+                    </div>
+                    <div class="info-item right">
+                        <div class="info-label">Pickup Time</div>
+                        <div class="info-value">@Model.PickUpTime</div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Remarks) && Model.Remarks != "No remarks")
+                {
+                    <div class="receipt-info-grid" style="grid-template-columns: 1fr;">
+                        <div class="info-item">
+                            <div class="info-label">Special Instructions</div>
+                            <div class="info-value">@WrapText(Model.Remarks, 80)</div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Items -->
+                <div class="receipt-items">
+                    <div class="receipt-items-header">
+                        <div>Item</div>
+                        <div style="text-align: center;">Qty</div>
+                        <div style="text-align: center;">Unit Price</div>
+                        <div style="text-align: right;">Total</div>
+                    </div>
+
+                    @{
+                        // ✅ IMPROVED: Better topping detection
+                        var allItems = Model.OrderedItems.ToList();
+                        var drinks = new List<Mini_Project.Models.OrderedItem>();
+                        var toppings = new List<Mini_Project.Models.OrderedItem>();
+
+                        foreach (var item in allItems)
+                        {
+                            var categoryName = item.Product?.Category?.CategoryName ?? "";
+                            var productName = item.Product?.ProductName ?? "";
+
+                            // Check multiple conditions for toppings
+                            bool isTopping = categoryName.Equals("Toppings", StringComparison.OrdinalIgnoreCase) ||
+                            categoryName.Contains("Toppings", StringComparison.OrdinalIgnoreCase);
+
+                            if (isTopping)
+                            {
+                                toppings.Add(item);
+                            }
+                            else
+                            {
+                                drinks.Add(item);
+                            }
+                        }
+
+                        // Group toppings by GroupID
+                        var toppingsByGroup = toppings
+                        .Where(t => !string.IsNullOrEmpty(t.GroupID))
+                        .GroupBy(t => t.GroupID)
+                        .ToDictionary(g => g.Key, g => g.ToList());
+
+                        // Orphan toppings (no GroupID)
+                        var orphanToppings = toppings.Where(t => string.IsNullOrEmpty(t.GroupID)).ToList();
+                    }
+
+                    @foreach (var drink in drinks)
+                    {
+                        // Get toppings for this drink
+                        var drinkToppings = new List<Mini_Project.Models.OrderedItem>();
+                        if (!string.IsNullOrEmpty(drink.GroupID) && toppingsByGroup.ContainsKey(drink.GroupID))
+                        {
+                            drinkToppings = toppingsByGroup[drink.GroupID];
+                        }
+
+                        // Calculate total price (drink + toppings)
+                        var toppingsTotal = drinkToppings.Sum(t => t.UnitPrice * t.Quantity);
+                        var totalPrice = (drink.UnitPrice * drink.Quantity) + toppingsTotal;
+
+                        <div class="receipt-item">
+                            <div class="item-name-section">
+                                <div class="item-name">@drink.Product.ProductName</div>
+                                <div class="item-customizations">
+                                    <span><i class="fas fa-ruler"></i> @drink.Size</span>
+                                    <span><i class="fas fa-temperature-low"></i> @drink.Temperature</span>
+                                    <span><i class="fas fa-candy-cane"></i> Sugar: @(GetSugarPercentage(drink.SugarLevel))</span>
+                                    <span><i class="fas fa-snowflake"></i> @drink.IceLevel</span>
+                                </div>
+
+                                @* Display toppings with prices *@
+                                @if (drinkToppings.Any())
+                                {
+                                    <div class="item-toppings">
+                                        <i class="fas fa-plus-circle"></i> Add-ons:
+                                        @string.Join(", ", drinkToppings.Select(t => $"{t.Product.ProductName} (RM{t.UnitPrice:F2})"))
+                                    </div>
+                                }
+                            </div>
+                            <div class="item-qty">@drink.Quantity</div>
+                            <div class="item-unit-price">RM @drink.UnitPrice.ToString("F2")</div>
+                            <div class="item-price">RM @totalPrice.ToString("F2")</div>
+                        </div>
+                    }
+
+                    @*  Show toppings if any *@
+                    @if (orphanToppings.Any())
+                    {
+                        foreach (var topping in orphanToppings)
+                        {
+                            <div class="receipt-item">
+                                <div class="item-name-section">
+                                    <div class="item-name">
+                                        <i class="fas fa-plus-circle" style="color: var(--gold);"></i>
+                                        @topping.Product.ProductName
+                                    </div>
+                                </div>
+                                <div class="item-qty">@topping.Quantity</div>
+                                <div class="item-unit-price">RM @topping.UnitPrice.ToString("F2")</div>
+                                <div class="item-price">RM @topping.FinalPrice.ToString("F2")</div>
+                            </div>
+                        }
+                    }
+                </div>
+                <!-- Totals -->
+                <div class="receipt-totals">
+                    @{
+                        var subtotal = Model.TotalAmount / 1.06m;
+                        var tax = Model.TotalAmount - subtotal;
+                        var total = Model.TotalAmount;
+                    }
+
+                    <div class="total-row subtotal">
+                        <span>Subtotal:</span>
+                        <span>RM @subtotal.ToString("F2")</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Tax (6% SST):</span>
+                        <span>RM @tax.ToString("F2")</span>
+                    </div>
+                    <div class="total-row grand-total">
+                        <span>TOTAL:</span>
+                        <span class="total-amount">RM @total.ToString("F2")</span>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="payment-section">
+                    <div class="payment-grid">
+                        <div class="info-item">
+                            <div class="info-label">Payment Method</div>
+                            <div class="info-value">
+                                <i class="fas fa-credit-card"></i>
+                                Card Payment
+                            </div>
+                        </div>
+                        <div class="info-item right">
+                            <div class="info-label">Payment Status</div>
+                            <div class="info-value" style="color: #28a745;">
+                                <i class="fas fa-check-circle"></i> @(Model.Payments.FirstOrDefault()?.PaymentStatus.ToString() ?? "Completed")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="receipt-footer">
+                <div class="thank-you">Thank You for Your Visit!</div>
+                <div class="footer-message">
+                    We hope you enjoyed your experience at The Mystery Leaf.<br>
+                    Please visit us again soon! ☕
+                </div>
+
+                <div class="store-info">
+                    <i class="fas fa-map-marker-alt"></i> 123 Victorian Street, Kuala Lumpur<br>
+                    <i class="fas fa-phone"></i> +60 12-345 6789<br>
+                    <i class="fas fa-globe"></i> www.themysteryleaf.com
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <a href="/Orders/PrintReceipt?orderId=@Model.OrderID" target="_blank" class="btn-receipt btn-print">
+                        <i class="fas fa-print"></i> Print Receipt
+                    </a>
+                    <a href="/Home/Menu" class="btn-receipt btn-home">
+                        <i class="fas fa-utensils"></i> Browse Menu
+                    </a>
+                    <a href="/Orders/OrderHistory" class="btn-receipt btn-back">
+                        <i class="fas fa-arrow-left"></i> Back to Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    // Helper function to display sugar level as percentage only
+    string GetSugarPercentage(Mini_Project.Models.SugarLevel sugarLevel)
+    {
+        return sugarLevel switch
+        {
+            Mini_Project.Models.SugarLevel.L0 => "0%",
+            Mini_Project.Models.SugarLevel.L30 => "30%",
+            Mini_Project.Models.SugarLevel.L50 => "50%",
+            Mini_Project.Models.SugarLevel.L70 => "70%",
+            Mini_Project.Models.SugarLevel.L100 => "100%",
+            _ => "50%" // Default
+        };
+    }
+
+    // Helper function to wrap text at specified character length
+    string WrapText(string text, int maxLength)
+    {
+        if (string.IsNullOrEmpty(text))
+            return text;
+
+        var words = text.Split(' ');
+        var lines = new System.Collections.Generic.List<string>();
+        var currentLine = "";
+
+        foreach (var word in words)
+        {
+            // If adding this word exceeds max length, start new line
+            if (currentLine.Length + word.Length + 1 > maxLength && currentLine.Length > 0)
+            {
+                lines.Add(currentLine.Trim());
+                currentLine = word + " ";
+            }
+            else
+            {
+                currentLine += word + " ";
+            }
+        }
+
+        // Add the last line
+        if (currentLine.Length > 0)
+        {
+            lines.Add(currentLine.Trim());
+        }
+
+        return string.Join("\n", lines);
+    }
+}

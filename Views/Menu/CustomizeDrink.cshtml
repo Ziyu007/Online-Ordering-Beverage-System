@@ -1,0 +1,1598 @@
+﻿@{
+    ViewData["Title"] = "Customize Your Drink";
+}
+@section Scripts {
+    <!-- SignalR Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+}
+<div class="customization-page-container">
+    <div class="customization-content">
+        <div class="customization-header">
+            <a href="/Menu" class="back-button">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+        </div>
+        <div class="customization-layout">
+            <!-- Left Side: Drink Preview -->
+            <div class="drink-preview-section">
+                <div class="drink-image">
+                    <img id="drinkImage" src="@Model.Image" alt="@Model.ProductName">
+                </div>
+                <div class="drink-info">
+                    <h2 id="drinkName">@Model.ProductName</h2>
+                    <div class="base-price" id="basePrice">RM@(Model.Price.ToString("F2"))</div>
+                    <div class="drink-badges" id="drinkBadges">
+                        @if (!string.IsNullOrEmpty(Model.Badge.ToString()))
+                        {
+                            <span class="drink-badge @GetBadgeClass(Model.Badge)">@GetBadgeText(Model.Badge)</span>
+                        }
+                    </div>
+                    <div class="drink-description" id="drinkDescription">
+                        @Model.Description
+                    </div>
+                </div>
+                <div class="preview-elegant">
+                    <div class="elegant-divider">
+                        <span class="divider-icon">❖</span>
+                    </div>
+                    <div class="preview-message">
+                        <p>Customize to your perfect taste</p>
+                        <div class="flavor-hints">
+                            <span>Sweet</span>
+                            <span>•</span>
+                            <span>Creamy</span>
+                            <span>•</span>
+                            <span>Refreshing</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Customization Options -->
+            <div class="customization-options">
+                <!-- Quantity -->
+                <div class="option-section">
+                    <h3>Quantity</h3>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" id="decreaseQuantity">-</button>
+                        <span class="quantity-display" id="quantityDisplay">1</span>
+                        <button class="quantity-btn" id="increaseQuantity">+</button>
+                    </div>
+                    <!-- SIMPLE TEXT STOCK DISPLAY BELOW BUTTONS -->
+                    <div class="stock-text-display">
+                        @if (Model.StockQuantity < 5)
+                        {
+                            <small class="stock-low">Only <strong>@Model.StockQuantity</strong> left in stock!</small>
+                        }
+                        else
+                        {
+                            <small class="stock-available"><strong>@Model.StockQuantity</strong> units available</small>
+                        }
+                    </div>
+                </div>
+
+                <!-- Size -->
+                <div class="option-section">
+                    <h3>Cup Size</h3>
+                    <div class="option-buttons" id="sizeOptions">
+                        <button class="option-btn" data-value="regular" data-price-modifier="0">
+                            Regular
+                        </button>
+                        <button class="option-btn active" data-value="large" data-price-modifier="2">
+                            Large
+                            <span class="size-price-label">+RM2.00</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Temperature -->
+                <div class="option-section">
+                    <h3>Temperature</h3>
+                    <div class="option-buttons" id="temperatureOptions">
+                        <button class="option-btn" data-value="hot">Hot</button>
+                        <button class="option-btn active" data-value="cold">Cold</button>
+                    </div>
+                </div>
+
+                <!-- Sweetness Level -->
+                <div class="option-section">
+                    <h3>Sugar Level</h3>
+                    <div class="option-buttons" id="sweetnessOptions">
+                        <button class="option-btn" data-value="no-sugar">0%</button>
+                        <button class="option-btn" data-value="less-sugar">30%</button>
+                        <button class="option-btn" data-value="normal">50%</button>
+                        <button class="option-btn active" data-value="regular">70%</button>
+                        <button class="option-btn" data-value="extra-sugar">100%</button>
+                    </div>
+                </div>
+
+                <!-- Ice Level -->
+                <div class="option-section">
+                    <h3>Ice Level</h3>
+                    <div class="option-buttons" id="iceOptions">
+                        <button class="option-btn" data-value="no-ice">No Ice</button>
+                        <button class="option-btn" data-value="less-ice">Less Ice</button>
+                        <button class="option-btn" data-value="half-ice">Half Ice</button>
+                        <button class="option-btn active" data-value="normal">Normal</button>
+                    </div>
+                </div>
+
+                <!-- Additional Options -->
+                <div class="option-section">
+                    <h3>Additional Toppings</h3>
+                    <div class="checkbox-options">
+                        @if (ViewBag.Toppings != null)
+                        {
+                            var toppingsList = ViewBag.Toppings as List<Product>;
+                            int visibleToppings = 2; // Show first 2 toppings by default
+
+                            @for (int i = 0; i < toppingsList.Count; i++)
+                            {
+                                var topping = toppingsList[i];
+
+                                // Convert enum to string for comparison
+                                bool isAvailable = topping.ProductStatus.ToString() == "Available" && topping.StockQuantity > 0;
+
+                                <label class="checkbox-option @(!isAvailable ? "disabled" : "") @(i >= visibleToppings ? "additional-topping" : "")">
+                                    <input type="checkbox"
+                                           id="topping_@topping.ProductID"
+                                           data-id="@topping.ProductID"
+                                           data-price="@topping.Price.ToString("F2")"
+                                           data-name="@topping.ProductName"
+                                           data-image="@topping.Image"
+                                           @(!isAvailable ? "disabled" : "")>
+                                    <span class="checkmark"></span>
+
+                                    <!-- Simplified topping display -->
+                                    <div class="topping-simple">
+                                        <div class="topping-image-small">
+                                            <img src="@(string.IsNullOrEmpty(topping.Image) ? "/images/logo.png" : topping.Image)"
+                                                 alt="@topping.ProductName"
+                                                 onerror="this.src='/images/logo.png'">
+                                        </div>
+
+                                        <div class="topping-details-simple">
+                                            <span class="topping-name">@topping.ProductName</span>
+                                            <span class="topping-price">+RM@(topping.Price.ToString("F2"))</span>
+                                        </div>
+                                    </div>
+                                </label>
+                            }
+
+                            // Show More/Less button if there are more than visibleToppings
+                            if (toppingsList.Count > visibleToppings)
+                            {
+                                <button class="show-more-toppings-btn" id="showMoreToppingsBtn">
+                                    <span class="btn-text">Show More Toppings</span>
+                                    <i class="fas fa-chevron-down" id="showMoreToppingsIcon"></i>
+                                </button>
+                            }
+
+                            // If there are no toppings
+                            if (toppingsList.Count == 0)
+                            {
+                                <div class="no-toppings-message">
+                                    <i class="fas fa-cone"></i>
+                                    <p>No toppings available at the moment.</p>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="no-toppings-message">
+                                <i class="fas fa-cone"></i>
+                                <p>Loading toppings...</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="customization-summary">
+            <div class="summary-details">
+                <div class="detail-item">
+                    <span>Base Price:</span>
+                    <span id="summaryBasePrice">RM0.00</span>
+                </div>
+                <div class="detail-item">
+                    <span>Size Upcharge:</span>
+                    <span id="summarySizePrice">RM0.00</span>
+                </div>
+                <div class="detail-item">
+                    <span>Additional Topping:</span>
+                    <span id="summaryAdditionalPrice">RM0.00</span>
+                </div>
+                <div class="detail-item total">
+                    <span>Total:</span>
+                    <span id="summaryTotalPrice">RM0.00</span>
+                </div>
+            </div>
+
+            <button class="btn-add-to-cart-final" id="addToCartFinal">
+                <i class="fas fa-shopping-bag"></i>
+                Add to Cart - <span id="finalPrice">RM0.00</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="~/css/site.css" />
+
+@functions {
+    string GetBadgeClass(ProductBadge badge)
+    {
+        return badge switch
+        {
+            ProductBadge.New => "new",
+            ProductBadge.BestSeller => "popular",
+            ProductBadge.Seasonal => "seasonal",
+            ProductBadge.Limited => "new",
+            ProductBadge.LowCaffeine or ProductBadge.MediumCaffeine or ProductBadge.HighCaffeine => "popular",
+            _ => ""
+        };
+    }
+
+    string GetBadgeText(ProductBadge badge)
+    {
+        return badge switch
+        {
+            ProductBadge.New => "NEW",
+            ProductBadge.BestSeller => "BESTSELLER",
+            ProductBadge.Seasonal => "SEASONAL",
+            ProductBadge.Limited => "LIMITED",
+            ProductBadge.LowCaffeine => "LOW CAFFEINE",
+            ProductBadge.MediumCaffeine => "MEDIUM CAFFEINE",
+            ProductBadge.HighCaffeine => "HIGH CAFFEINE",
+            _ => badge.ToString().ToUpper()
+        };
+    }
+}
+
+<style>
+    :root {
+        --cream: #f8f4e9;
+        --light-cream: #f5ebd8;
+        --paper-dark: #5d4037;
+        --paper-accent: #8b5a2b;
+        --gold: #ffc600;
+        --dark-gold: #e6b400;
+        --vintage-border: #d6c6a5;
+        --text-dark: #3e2723;
+        --text-light: #e8d5b5;
+    }
+
+    .customization-page-container {
+        min-height: 100vh;
+        padding: 120px 50px 50px;
+        background-color: var(--paper-brown);
+        background-image: url("https://www.transparenttextures.com/patterns/bedge-grunge.png");
+        background-attachment: fixed;
+        position: relative;
+    }
+
+    .customization-header {
+        position: absolute;
+        top: 5px;
+        left: 50%;
+        transform: translateX(calc(-650px - 2rem));
+        z-index: 10;
+    }
+
+    .back-button {
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        border: none;
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-dark);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+        .back-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 198, 0, 0.6);
+            text-decoration: none;
+        }
+
+    .customization-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: var(--cream);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        border: 3px solid var(--gold);
+        position: relative;
+        z-index: 1;
+        margin-bottom: 10px;
+        margin-top: 35px;
+    }
+
+    .customization-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .drink-preview-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 2rem;
+        background: var(--cream);
+        border-radius: 15px;
+        border: 2px solid var(--paper-accent);
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+        margin-top: 15px;
+        margin-bottom: 0px;
+    }
+
+    .drink-image img {
+        width: 240px;
+        height: 240px;
+        object-fit: contain;
+        margin-bottom: 0.7rem;
+    }
+
+    .drink-info h2 {
+        font-family: 'Playfair Display', serif;
+        color: var(--paper-dark);
+        margin-bottom: 0.7rem;
+        font-size: 1.8rem;
+    }
+
+    .base-price {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--paper-accent);
+        margin-bottom: 1rem;
+        font-family: 'Playfair Display', serif;
+    }
+
+    /* Drink Badges Styles */
+    .drink-badges {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .drink-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+        .drink-badge.new {
+            background: linear-gradient(135deg, #DC143C 0%, #B22222 100%);
+            color: white;
+        }
+
+        .drink-badge.popular {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            color: var(--text-dark);
+        }
+
+        .drink-badge.seasonal {
+            background: linear-gradient(135deg, #8A2BE2 0%, #6A0DAD 100%);
+            color: white;
+        }
+
+    .drink-description {
+        font-family: 'Source Serif Pro', serif;
+        color: var(--paper-dark);
+        line-height: 1.6;
+        font-size: 1rem;
+        opacity: 0.8;
+    }
+
+    .preview-elegant {
+        margin-top: auto;
+        padding-top: 0.6rem;
+    }
+
+    .elegant-divider {
+        text-align: center;
+        margin-bottom: 0.6rem;
+    }
+
+    .divider-icon {
+        color: var(--gold);
+        font-size: 1.5rem;
+        opacity: 0.7;
+    }
+
+    .preview-message {
+        text-align: center;
+    }
+
+        .preview-message p {
+            font-family: 'Playfair Display', serif;
+            color: var(--paper-dark);
+            font-size: 1rem;
+            margin-bottom: 0.6rem;
+        }
+
+    .flavor-hints {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--paper-accent);
+        font-style: italic;
+    }
+
+    .option-section {
+        margin-bottom: 0.7rem;
+        padding-bottom: 0.7rem;
+        border-bottom: 1px solid var(--vintage-border);
+    }
+
+        .option-section h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--paper-dark);
+            margin-bottom: 0.7rem;
+            font-size: 1.1rem;
+        }
+
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .quantity-btn {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        color: var(--text-dark);
+        border: none;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1.1rem;
+        box-shadow: 0 4px 15px rgba(255, 198, 0, 0.4);
+    }
+
+        .quantity-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 198, 0, 0.6);
+        }
+
+        /* Disabled state for quantity button */
+        .quantity-btn:disabled {
+            background: linear-gradient(135deg, #ccc 0%, #999 100%);
+            cursor: not-allowed;
+            opacity: 0.5;
+            box-shadow: none;
+        }
+
+    .quantity-display {
+        font-size: 1.5rem;
+        font-weight: 700;
+        min-width: 50px;
+        text-align: center;
+        font-family: 'Source Serif Pro', serif;
+        color: var(--paper-accent);
+    }
+
+    /* ✅ NEW: Simple stock text display below quantity buttons */
+    .stock-text-display {
+        text-align: center;
+        margin-top: 0.7rem;
+        font-family: 'Source Serif Pro', serif;
+    }
+
+        .stock-text-display small {
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .stock-text-display .stock-available {
+            color: var(--paper-accent);
+        }
+
+            .stock-text-display .stock-available strong {
+                color: var(--paper-dark);
+                font-weight: 700;
+            }
+
+        .stock-text-display .stock-low {
+            color: #ff9800;
+            animation: gentle-pulse 2s ease-in-out infinite;
+        }
+
+            .stock-text-display .stock-low strong {
+                color: #d84315;
+                font-weight: 700;
+            }
+
+    @@keyframes gentle-pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.7;
+        }
+    }
+
+    .option-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 0.5rem;
+    }
+
+    .option-btn {
+        padding: 0.5rem;
+        background: var(--light-cream);
+        border: 2px solid transparent;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        font-weight: 600;
+        font-family: 'Source Serif Pro', serif;
+        font-size: 1rem;
+        color: var(--paper-accent);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+    }
+
+        .option-btn:hover {
+            border-color: var(--gold);
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .option-btn.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--text-dark);
+            font-weight: 800;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+    /* ✅ NEW: Size price label styling */
+    .size-price-label {
+        font-size: 0.75rem;
+        font-weight: 500;
+        opacity: 0.8;
+        margin-top: 0.2rem;
+    }
+
+    .option-btn.active .size-price-label {
+        font-weight: 700;
+        opacity: 1;
+    }
+
+    .topping-simple {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+    }
+
+    .topping-image-small {
+        width: 50px;
+        height: 50px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--light-cream);
+        border: 1px solid var(--vintage-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .topping-image-small img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 0.3rem;
+        }
+
+    .topping-details-simple {
+        flex: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-width: 0;
+    }
+
+    .topping-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--paper-dark);
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-right: 1rem;
+    }
+
+    .topping-price {
+        font-weight: 700;
+        color: var(--paper-accent);
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    .checkbox-option {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        padding: 0.8rem;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        color: var(--paper-accent);
+        border: 1px solid transparent;
+        margin-bottom: 0.3rem;
+        height: 70px;
+    }
+
+        .checkbox-option:hover {
+            background: rgba(255, 198, 0, 0.05);
+            border-color: rgba(255, 198, 0, 0.3);
+        }
+
+        .checkbox-option.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+            .checkbox-option.disabled:hover {
+                background: transparent;
+                border-color: transparent;
+            }
+
+        .checkbox-option input {
+            display: none;
+        }
+
+    .checkmark {
+        width: 22px;
+        height: 22px;
+        border: 2px solid var(--paper-accent);
+        border-radius: 6px;
+        margin-right: 1rem;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .checkbox-option input:checked + .checkmark {
+        background: var(--gold);
+        border-color: var(--gold);
+    }
+
+        .checkbox-option input:checked + .checkmark::after {
+            content: "✓";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-dark);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+    .checkbox-option.disabled .checkmark {
+        border-color: #ccc;
+        background: #f8f9fa;
+    }
+
+    .checkbox-option input:checked ~ .topping-simple .topping-name {
+        color: var(--gold);
+        font-weight: 700;
+    }
+
+    .checkbox-option input:checked ~ .topping-simple .topping-image-small {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 2px rgba(255, 198, 0, 0.2);
+    }
+
+    .additional-topping {
+        display: none;
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease, opacity 0.4s ease;
+    }
+
+        .additional-topping.show {
+            display: flex;
+            max-height: 500px;
+            opacity: 1;
+        }
+
+    .show-more-toppings-btn {
+        width: 100%;
+        background: transparent;
+        border: 2px solid var(--paper-accent);
+        color: var(--paper-accent);
+        padding: 0.8rem 1rem;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: 'Source Serif Pro', serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+        .show-more-toppings-btn:hover {
+            background: var(--paper-accent);
+            color: var(--cream);
+            border-color: var(--paper-accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 90, 43, 0.3);
+        }
+
+        .show-more-toppings-btn .btn-text {
+            transition: all 0.3s ease;
+        }
+
+        .show-more-toppings-btn .fa-chevron-down {
+            transition: transform 0.3s ease;
+        }
+
+        .show-more-toppings-btn.expanded .fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+    .no-toppings-message {
+        text-align: center;
+        padding: 2rem;
+        color: var(--paper-accent);
+    }
+
+        .no-toppings-message i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.3;
+        }
+
+        .no-toppings-message p {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+    .customization-summary {
+        background: var(--light-cream);
+        padding: 1.5rem;
+        border-radius: 15px;
+    }
+
+    .summary-details {
+        margin-bottom: 1.5rem;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-family: 'Source Serif Pro', serif;
+        color: var(--paper-dark);
+    }
+
+        .detail-item.total {
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-top: 1px solid var(--vintage-border);
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+    .btn-add-to-cart-final {
+        width: 100%;
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        color: var(--text-dark);
+        border: none;
+        padding: 1.2rem;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: 'Playfair Display', serif;
+    }
+
+        .btn-add-to-cart-final:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 198, 0, 0.4);
+        }
+
+    @@keyframes toppingSelected {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.02);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .checkbox-option input:checked ~ .topping-with-image .topping-image-small img {
+        animation: toppingSelected 0.3s ease;
+    }
+
+    @@media (max-width: 480px) {
+        .toppings-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 1300px) {
+        .customization-header {
+            position: relative;
+            top: 0;
+            left: 0;
+            transform: none;
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        .customization-content {
+            margin-top: 0;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .customization-page-container {
+            padding: 180px 20px 20px;
+        }
+
+        .customization-layout {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .drink-preview-section {
+            position: static;
+            flex-direction: column;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .drink-image img {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 1rem;
+            margin-right: 0;
+        }
+
+        .drink-info h2 {
+            font-size: 1.6rem;
+            margin-bottom: 0px;
+        }
+
+        .base-price {
+            font-size: 1.6rem;
+            margin-bottom: 0px;
+        }
+
+        .drink-description {
+            display: block;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-top: 0px;
+        }
+
+        .checkbox-option {
+            padding: 0.7rem;
+            height: 60px;
+        }
+
+        .topping-simple {
+            gap: 0.8rem;
+        }
+
+        .topping-image-small {
+            width: 45px;
+            height: 45px;
+        }
+
+        .topping-name {
+            font-size: 0.95rem;
+            margin-right: 0.5rem;
+        }
+
+        .topping-price {
+            font-size: 0.9rem;
+        }
+
+        .checkmark {
+            width: 20px;
+            height: 20px;
+            margin-right: 0.8rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .customization-page-container {
+            padding: 150px 15px 15px;
+        }
+
+        .back-button {
+            width: 35px;
+            height: 35px;
+            font-size: 0.8rem;
+        }
+
+        .customization-content {
+            padding: 1.5rem;
+        }
+
+        .drink-preview-section {
+            padding: 1rem;
+        }
+
+        .drink-image img {
+            width: 120px;
+            height: 120px;
+        }
+
+        .drink-info h2 {
+            font-size: 1.4rem;
+        }
+
+        .base-price {
+            font-size: 1.4rem;
+        }
+
+        .drink-description {
+            font-size: 0.85rem;
+        }
+
+        .checkbox-option {
+            padding: 0.6rem;
+            height: 55px;
+        }
+
+        .topping-image-small {
+            width: 40px;
+            height: 40px;
+        }
+
+        .topping-name {
+            font-size: 0.9rem;
+        }
+
+        .topping-price {
+            font-size: 0.85rem;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get drink data and stock from Model
+        const drinkName = '@Html.Raw(Model.ProductName)';
+        const originalDrinkPrice = parseFloat(@Model.Price) || 0; // ✅ Store original price
+        const drinkImage = '@Html.Raw(Model.Image)';
+        const drinkBadge = '@Model.Badge.ToString()';
+        const drinkDescription = '@Html.Raw(Model.Description ?? "No description available.")';
+        const productId = '@Model.ProductID';
+        let maxStock = @Model.StockQuantity;
+
+        console.log('Initial Stock:', maxStock);
+        console.log('Original Drink Price:', originalDrinkPrice);
+
+        // ✅ Initialize state with size pricing
+        let quantity = 1;
+        let sizeModifier = 2; // Default to Large (+RM2.00)
+        let basePrice = originalDrinkPrice + sizeModifier; // Calculate current base price with size
+        let additionalCost = 0;
+
+        // Set initial values
+        document.getElementById('drinkName').textContent = drinkName;
+        document.getElementById('basePrice').textContent = `RM${basePrice.toFixed(2)}`;
+        document.getElementById('drinkImage').src = drinkImage;
+        document.getElementById('drinkDescription').textContent = drinkDescription;
+
+        // Update summary immediately
+        updateSummary();
+        updateQuantityButtons();
+
+        // ========== SIGNALR REAL-TIME STOCK UPDATES ==========
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/orderHub")
+            .build();
+
+        connection.on("ReceiveOrderUpdate", function(orderId, status, statusName, pickUpTime) {
+            console.log(`Order update received: ${orderId} -> ${statusName}`);
+            console.log('Refreshing stock data...');
+            refreshStock();
+        });
+
+        connection.start()
+            .then(() => {
+                console.log("SignalR Connected - Real-time stock updates enabled");
+            })
+            .catch(err => {
+                console.error("SignalR Connection Error:", err);
+                console.log("Falling back to polling only");
+            });
+
+        // ========== SMART POLLING (EVERY 30 SECONDS) ==========
+        setInterval(() => {
+            console.log('Periodic stock check (every 30s)...');
+            refreshStock();
+        }, 30000);
+
+        // ========== REFRESH STOCK WHEN TAB BECOMES VISIBLE ==========
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                console.log('Tab became visible, refreshing stock...');
+                refreshStock();
+            }
+        });
+
+        // ========== REFRESH STOCK WHEN WINDOW GETS FOCUS ==========
+        window.addEventListener('focus', function() {
+            console.log('Window focused, refreshing stock...');
+            refreshStock();
+        });
+
+        // FUNCTION TO REFRESH STOCK FROM SERVER
+        async function refreshStock() {
+            try {
+                const response = await fetch(`/Menu/CheckStock?productId=${productId}`);
+                const data = await response.json();
+
+                const oldStock = maxStock;
+                maxStock = data.stockQuantity || 0;
+
+                console.log(`Stock Update: ${oldStock} → ${maxStock}`);
+
+                updateStockDisplay();
+
+                if (quantity > maxStock) {
+                    console.log(`Quantity (${quantity}) exceeds stock (${maxStock}), adjusting...`);
+                    quantity = maxStock > 0 ? maxStock : 1;
+                    document.getElementById('quantityDisplay').textContent = quantity;
+                    updateSummary();
+                }
+
+                updateQuantityButtons();
+
+                if (maxStock === 0 && oldStock > 0) {
+                    showToast('This item just sold out!', 'error');
+                } else if (maxStock < 5 && oldStock >= 5) {
+                    showToast(`Only ${maxStock} left in stock!`, 'warning');
+                }
+
+            } catch (error) {
+                console.error('Error refreshing stock:', error);
+            }
+        }
+
+        // FUNCTION TO UPDATE STOCK DISPLAY TEXT
+        function updateStockDisplay() {
+            const stockDisplay = document.querySelector('.stock-text-display');
+            if (!stockDisplay) return;
+
+            if (maxStock === 0) {
+                stockDisplay.innerHTML = '<small class="stock-low">❌ <strong>Out of Stock</strong></small>';
+            } else if (maxStock < 5) {
+                stockDisplay.innerHTML = `<small class="stock-low">⚠️ Only <strong>${maxStock}</strong> left in stock!</small>`;
+            } else {
+                stockDisplay.innerHTML = `<small class="stock-available">📦 <strong>${maxStock}</strong> units available</small>`;
+            }
+        }
+
+        // Quantity controls with stock limit validation
+        document.getElementById('decreaseQuantity').addEventListener('click', function() {
+            if (quantity > 1) {
+                quantity--;
+                document.getElementById('quantityDisplay').textContent = quantity;
+                updateSummary();
+                updateQuantityButtons();
+            }
+        });
+
+        document.getElementById('increaseQuantity').addEventListener('click', function() {
+            if (maxStock === 0) {
+                showToast('This item is out of stock!', 'error');
+                return;
+            }
+
+            if (quantity < maxStock) {
+                quantity++;
+                document.getElementById('quantityDisplay').textContent = quantity;
+                updateSummary();
+                updateQuantityButtons();
+            } else {
+                showToast(`Maximum stock reached! Only ${maxStock} available.`, 'error');
+            }
+        });
+
+        // Function to update quantity button states
+        function updateQuantityButtons() {
+            const increaseBtn = document.getElementById('increaseQuantity');
+            const decreaseBtn = document.getElementById('decreaseQuantity');
+
+            if (quantity >= maxStock || maxStock === 0) {
+                increaseBtn.disabled = true;
+                increaseBtn.style.cursor = 'not-allowed';
+                increaseBtn.style.opacity = '0.5';
+            } else {
+                increaseBtn.disabled = false;
+                increaseBtn.style.cursor = 'pointer';
+                increaseBtn.style.opacity = '1';
+            }
+
+            if (quantity <= 1) {
+                decreaseBtn.disabled = true;
+                decreaseBtn.style.cursor = 'not-allowed';
+                decreaseBtn.style.opacity = '0.5';
+            } else {
+                decreaseBtn.disabled = false;
+                decreaseBtn.style.cursor = 'pointer';
+                decreaseBtn.style.opacity = '1';
+            }
+        }
+
+        // ✅ SIZE OPTIONS WITH PRICING LOGIC
+        document.querySelectorAll('#sizeOptions .option-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('#sizeOptions .option-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // Get the price modifier for this size
+                sizeModifier = parseFloat(this.dataset.priceModifier) || 0;
+
+                // Recalculate base price with size modifier
+                basePrice = originalDrinkPrice + sizeModifier;
+
+                console.log(`Size changed: ${this.dataset.value}, Modifier: RM${sizeModifier.toFixed(2)}, New Base: RM${basePrice.toFixed(2)}`);
+
+                // Update displayed base price
+                document.getElementById('basePrice').textContent = `RM${basePrice.toFixed(2)}`;
+
+                // Update summary
+                updateSummary();
+            });
+        });
+
+        // Temperature options
+        document.querySelectorAll('#temperatureOptions .option-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#temperatureOptions .option-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // If hot is selected, set ice to "No Ice" and disable ice options
+                if (this.dataset.value === 'hot') {
+                    document.querySelectorAll('#iceOptions .option-btn').forEach(iceBtn => {
+                        iceBtn.classList.remove('active');
+                        iceBtn.style.opacity = '0.5';
+                        iceBtn.style.pointerEvents = 'none';
+                        iceBtn.style.cursor = 'not-allowed';
+
+                        if (iceBtn.dataset.value === 'no-ice') {
+                            iceBtn.classList.add('active');
+                        }
+                    });
+                } else {
+                    // If cold is selected, enable ice options
+                    document.querySelectorAll('#iceOptions .option-btn').forEach(iceBtn => {
+                        iceBtn.style.opacity = '1';
+                        iceBtn.style.pointerEvents = 'auto';
+                        iceBtn.style.cursor = 'pointer';
+                    });
+                }
+            });
+        });
+
+        // Sweetness options
+        document.querySelectorAll('#sweetnessOptions .option-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#sweetnessOptions .option-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Ice options
+        document.querySelectorAll('#iceOptions .option-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#iceOptions .option-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Additional options
+        document.querySelectorAll('.checkbox-option input').forEach(checkbox => {
+            checkbox.addEventListener('change', updateSummary);
+        });
+
+        // Show More/Less functionality for additional toppings
+        const showMoreToppingsBtn = document.getElementById('showMoreToppingsBtn');
+        if (showMoreToppingsBtn) {
+            const btnText = showMoreToppingsBtn.querySelector('.btn-text');
+            let isExpanded = false;
+
+            showMoreToppingsBtn.addEventListener('click', function() {
+                isExpanded = !isExpanded;
+                const additionalToppings = document.querySelectorAll('.additional-topping');
+
+                if (isExpanded) {
+                    additionalToppings.forEach(topping => {
+                        topping.classList.add('show');
+                    });
+                    showMoreToppingsBtn.classList.add('expanded');
+                    btnText.textContent = 'Show Less Toppings';
+                } else {
+                    additionalToppings.forEach(topping => {
+                        topping.classList.remove('show');
+                    });
+                    showMoreToppingsBtn.classList.remove('expanded');
+                    btnText.textContent = 'Show More Toppings';
+                }
+            });
+        }
+
+        // Add to cart with loading state
+        document.getElementById('addToCartFinal').addEventListener('click', function() {
+            const originalContent = this.innerHTML;
+
+            // Validate stock before adding
+            if (maxStock === 0) {
+                showToast('This item is out of stock!', 'error');
+                return;
+            }
+
+            if (quantity > maxStock) {
+                showToast(`Sorry, only ${maxStock} units available in stock!`, 'error');
+                return;
+            }
+
+            // Show loading state
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding to Cart...';
+            this.disabled = true;
+            this.style.opacity = '0.8';
+
+            setTimeout(() => {
+                addToCart();
+
+                setTimeout(() => {
+                    this.innerHTML = originalContent;
+                    this.disabled = false;
+                    this.style.opacity = '1';
+                }, 500);
+            }, 300);
+        });
+
+        // ✅ UPDATED: updateSummary function with size price breakdown
+        function updateSummary() {
+            // Calculate additional costs from checked toppings
+            additionalCost = 0;
+
+            const checkedToppings = document.querySelectorAll('.checkbox-option input[type="checkbox"]:checked');
+
+            checkedToppings.forEach(checkbox => {
+                additionalCost += parseFloat(checkbox.dataset.price);
+            });
+
+            const totalBasePriceWithQuantity = (originalDrinkPrice * quantity);
+            const totalSizeUpcharge = (sizeModifier * quantity);
+            const totalAdditional = additionalCost * quantity;
+            const totalPrice = (basePrice + additionalCost) * quantity;
+
+            // Update display with breakdown
+            document.getElementById('summaryBasePrice').textContent = `RM${totalBasePriceWithQuantity.toFixed(2)}`;
+            document.getElementById('summarySizePrice').textContent = `RM${totalSizeUpcharge.toFixed(2)}`;
+            document.getElementById('summaryAdditionalPrice').textContent = `RM${totalAdditional.toFixed(2)}`;
+            document.getElementById('summaryTotalPrice').textContent = `RM${totalPrice.toFixed(2)}`;
+            document.getElementById('finalPrice').textContent = `RM${totalPrice.toFixed(2)}`;
+
+            const toppingsCount = checkedToppings.length;
+            const previewMessage = document.querySelector('.preview-message p');
+
+            if (previewMessage && toppingsCount > 0) {
+                previewMessage.textContent = `Customized with ${toppingsCount} topping(s)`;
+            } else if (previewMessage) {
+                previewMessage.textContent = 'Customize to your perfect taste';
+            }
+
+            console.log('Price Breakdown:', {
+                originalPrice: originalDrinkPrice,
+                sizeModifier: sizeModifier,
+                basePrice: basePrice,
+                quantity: quantity,
+                toppingsCost: additionalCost,
+                total: totalPrice
+            });
+        }
+
+        async function addToCart() {
+            // Final stock validation
+            if (maxStock === 0) {
+                showToast('This item is out of stock!', 'error');
+                return;
+            }
+
+            if (quantity > maxStock) {
+                showToast(`Cannot add ${quantity} items. Only ${maxStock} available in stock!`, 'error');
+                return;
+            }
+
+            // CHECK IF USER IS LOGGED IN
+            const isLoggedIn = await checkIfLoggedIn();
+
+            if (!isLoggedIn) {
+                saveCartForLogin();
+                return;
+            }
+
+            proceedWithCartAdd();
+        }
+
+        // Check if user is logged in
+        async function checkIfLoggedIn() {
+            try {
+                const response = await fetch('/Account/CheckLoginStatus');
+                const data = await response.json();
+                return data.isLoggedIn;
+            } catch (error) {
+                console.error('Error checking login status:', error);
+                return false;
+            }
+        }
+
+        // Save cart item to session and redirect to login
+        function saveCartForLogin() {
+            const selectedToppings = [];
+            document.querySelectorAll('.checkbox-option input:checked').forEach(checkbox => {
+                selectedToppings.push({
+                    id: checkbox.dataset.id,
+                    name: checkbox.dataset.name,
+                    price: parseFloat(checkbox.dataset.price),
+                    image: checkbox.dataset.image || '/images/logo.png',
+                    quantity: 1
+                });
+            });
+
+            const toppingsTotal = selectedToppings.reduce((sum, topping) => sum + topping.price, 0);
+            const finalPrice = (basePrice + toppingsTotal) * quantity;
+
+            const cartItem = {
+                productId: productId,
+                name: drinkName,
+                basePrice: basePrice,
+                unitPrice: basePrice + toppingsTotal,
+                finalPrice: finalPrice,
+                price: basePrice + toppingsTotal,
+                customizations: JSON.parse(JSON.stringify({
+                    size: document.querySelector('#sizeOptions .option-btn.active')?.dataset.value || 'large',
+                    sugarLevel: getSugarLevelValue(document.querySelector('#sweetnessOptions .option-btn.active')?.dataset.value || 'regular'),
+                    temperature: document.querySelector('#temperatureOptions .option-btn.active')?.dataset.value || 'cold',
+                    iceLevel: document.querySelector('#iceOptions .option-btn.active')?.dataset.value || 'normal',
+                    toppings: selectedToppings,
+                    toppingsCost: toppingsTotal
+                })),
+                quantity: quantity,
+                image: drinkImage
+            };
+
+            sessionStorage.setItem('pendingCartItem', JSON.stringify(cartItem));
+            showToast('Please login to add items to cart', 'info');
+
+            setTimeout(() => {
+                window.location.href = '/Account/Login';
+            }, 1500);
+        }
+
+        // ✅ Proceed with normal cart add
+        function proceedWithCartAdd() {
+            const selectedToppings = [];
+            document.querySelectorAll('.checkbox-option input:checked').forEach(checkbox => {
+                selectedToppings.push({
+                    id: checkbox.dataset.id,
+                    name: checkbox.dataset.name,
+                    price: parseFloat(checkbox.dataset.price),
+                    image: checkbox.dataset.image || '/images/logo.png',
+                    quantity: 1
+                });
+            });
+
+            const toppingsTotal = selectedToppings.reduce((sum, topping) => sum + topping.price, 0);
+            const finalPrice = (basePrice + toppingsTotal) * quantity;
+
+            const cartItem = {
+                productId: productId,
+                name: drinkName,
+                basePrice: basePrice,
+                unitPrice: basePrice + toppingsTotal,
+                finalPrice: finalPrice,
+                price: basePrice + toppingsTotal,
+                customizations: JSON.parse(JSON.stringify({
+                    size: document.querySelector('#sizeOptions .option-btn.active')?.dataset.value || 'large',
+                    sugarLevel: getSugarLevelValue(document.querySelector('#sweetnessOptions .option-btn.active')?.dataset.value || 'regular'),
+                    temperature: document.querySelector('#temperatureOptions .option-btn.active')?.dataset.value || 'cold',
+                    iceLevel: document.querySelector('#iceOptions .option-btn.active')?.dataset.value || 'normal',
+                    toppings: selectedToppings,
+                    toppingsCost: toppingsTotal
+                })),
+                quantity: quantity,
+                image: drinkImage
+            };
+
+            console.log('Cart item to save:', cartItem);
+
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            cart.push(cartItem);
+            localStorage.setItem('cart', JSON.stringify(cart));
+
+            const toppingCount = selectedToppings.length;
+            const sizeText = document.querySelector('#sizeOptions .option-btn.active')?.dataset.value || 'large';
+            const toastMessage = toppingCount > 0
+                ? `${drinkName} (${sizeText}, ${quantity}x) with ${toppingCount} topping(s) added to cart!`
+                : `${drinkName} (${sizeText}, ${quantity}x) added to cart!`;
+
+            showToast(toastMessage, 'success');
+
+            setTimeout(() => {
+                window.location.href = '/Menu';
+            }, 1500);
+        }
+
+        // Click functionality for entire checkbox option
+        document.querySelectorAll('.checkbox-option:not(.disabled)').forEach(option => {
+            const checkbox = option.querySelector('input[type="checkbox"]');
+
+            option.addEventListener('click', function(e) {
+                if (e.target.type === 'checkbox' || e.target.classList.contains('checkmark')) return;
+
+                if (!checkbox.disabled) {
+                    checkbox.checked = !checkbox.checked;
+                    checkbox.dispatchEvent(new Event('change'));
+
+                    if (checkbox.checked) {
+                        option.style.backgroundColor = 'rgba(255, 198, 0, 0.1)';
+                        option.style.borderColor = 'var(--gold)';
+                    } else {
+                        option.style.backgroundColor = '';
+                        option.style.borderColor = 'transparent';
+                    }
+                }
+            });
+
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    option.style.backgroundColor = 'rgba(255, 198, 0, 0.1)';
+                    option.style.borderColor = 'var(--gold)';
+                } else {
+                    option.style.backgroundColor = '';
+                    option.style.borderColor = 'transparent';
+                }
+            });
+        });
+
+        // Disable out of stock checkboxes
+        document.querySelectorAll('.checkbox-option.disabled').forEach(option => {
+            const checkbox = option.querySelector('input[type="checkbox"]');
+            if (checkbox) {
+                checkbox.disabled = true;
+            }
+        });
+
+        // Toast Notification Function
+        function showToast(message, type = 'success') {
+            document.querySelectorAll('.custom-toast').forEach(toast => toast.remove());
+
+            const toast = document.createElement('div');
+            toast.className = `custom-toast toast-${type}`;
+            toast.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${type === 'success' ? 'linear-gradient(135deg, #28a745 0%, #20c997 100%)' :
+                               type === 'error' ? 'linear-gradient(135deg, #dc3545 0%, #c82333 100%)' :
+                               type === 'warning' ? 'linear-gradient(135deg, #ff9800 0%, #f57c00 100%)' :
+                               'linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%)'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                z-index: 9999;
+                font-weight: 600;
+                animation: slideIn 0.3s ease;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-family: 'Source Serif Pro', serif;
+                border: 2px solid rgba(255,255,255,0.3);
+                max-width: 350px;
+            `;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+
+            document.body.appendChild(toast);
+
+            if (!document.getElementById('toast-animations')) {
+                const style = document.createElement('style');
+                style.id = 'toast-animations';
+                style.textContent = `
+                    @@keyframes slideIn {
+                        from {
+                            transform: translateX(400px);
+                            opacity: 0;
+                        }
+                        to {
+                            transform: translateX(0);
+                            opacity: 1;
+                        }
+                    }
+                    @@keyframes slideOut {
+                        from {
+                            transform: translateX(0);
+                            opacity: 1;
+                        }
+                        to {
+                            transform: translateX(400px);
+                            opacity: 0;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Helper function
+        function getSugarLevelValue(sweetness) {
+            const sugarMap = {
+                'no-sugar': '0',
+                'less-sugar': '30',
+                'normal': '50',
+                'regular': '70',
+                'extra-sugar': '100'
+            };
+            return sugarMap[sweetness] || '100';
+        }
+    });
+</script>

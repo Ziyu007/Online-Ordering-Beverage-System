@@ -1,0 +1,1006 @@
+﻿@model Mini_Project.Models.Staff
+@{
+    ViewData["Title"] = "Edit Staff Account";
+    Layout = "_AdminLayout";
+
+    // Function to get initials
+    string GetInitials(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+            return "U";
+
+        var names = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (names.Length >= 2)
+            return $"{names[0][0]}{names[1][0]}".ToUpper();
+        else if (names.Length == 1)
+            return names[0].Length >= 2 ? names[0].Substring(0, 2).ToUpper() : names[0].ToUpper();
+        else
+            return "U";
+    }
+
+    var initials = GetInitials(Model.Name);
+}
+
+<link rel="stylesheet" href="~/css/accountManagement.css">
+
+<div class="main-content-container">
+    <!-- ========== HEADER ========== -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom:20px">
+        <div>
+            <h1 class="admin-page-title"><i class="fas fa-user-edit me-2"></i>Edit Staff Account</h1>
+            <p>Update staff member information and settings</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="@Url.Action("AccountManagement")" class="btn-admin btn-admin-primary">
+                <i class="fas fa-arrow-left"></i> Back to Account Management
+            </a>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row staff-layout-row">
+            <!-- Left Side - Profile Information -->
+            <div class="col-lg-6 staff-info-column">
+                <div class="create-staff-info-card h-100">
+                    <div class="create-staff-info-header">
+                        <h4><i class="fas fa-user-circle me-2"></i>Staff Profile</h4>
+                        <p class="mb-0">Current staff profile information</p>
+                    </div>
+                    <div class="create-staff-info-body">
+                        <!-- Profile Picture Display Only -->
+                        <div class="profile-display-section">
+                            <div class="profile-image-container">
+                                @if (!string.IsNullOrEmpty(Model.Profile))
+                                {
+                                    <img src="@Model.Profile"
+                                         alt="Profile Picture"
+                                         class="profile-image">
+                                }
+                                else
+                                {
+                                    <!-- Show initials when no profile picture -->
+                                    <div class="default-avatar profile-initials-large">
+                                        @initials
+                                    </div>
+                                }
+                            </div>
+                            <div class="profile-info-text">
+                                <h5>@Model.Name</h5>
+                                <p class="text-muted">@Model.Role</p>
+                            </div>
+                        </div>
+
+                        <!-- Staff Information Grid -->
+                        <div class="staff-info-grid">
+                            <div class="staff-info-item">
+                                <div class="staff-info-icon">
+                                    <i class="fas fa-id-card"></i>
+                                </div>
+                                <div class="staff-info-content">
+                                    <h6>Staff ID</h6>
+                                    <p>@Model.UserID</p>
+                                </div>
+                            </div>
+                            <div class="staff-info-item">
+                                <div class="staff-info-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div class="staff-info-content">
+                                    <h6>Registration Date</h6>
+                                    <p>@Model.RegistrationDate.ToString("dd/MM/yyyy")</p>
+                                </div>
+                            </div>
+                            <div class="staff-info-item">
+                                <div class="staff-info-icon">
+                                    <i class="fas fa-user-check"></i>
+                                </div>
+                                <div class="staff-info-content">
+                                    <h6>Account Status</h6>
+                                    <p>
+                                        <span class="status-badge status-@Model.StaffStatus">
+                                            @Model.StaffStatus
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="staff-info-item">
+                                <div class="staff-info-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="staff-info-content">
+                                    <h6>Email</h6>
+                                    <p>@Model.Email</p>
+                                </div>
+                            </div>
+                            <div class="staff-info-item">
+                                <div class="staff-info-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div class="staff-info-content">
+                                    <h6>Phone</h6>
+                                    <p>@Model.Phone</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side - Edit Form -->
+            <div class="col-lg-6 staff-form-column">
+                <div class="create-staff-form-card h-100">
+                    <div class="create-staff-form-header">
+                        <h4><i class="fas fa-user-edit me-2"></i>Edit Staff Information</h4>
+                    </div>
+                    <div class="create-staff-form-body">
+                        <form asp-action="EditStaff" method="post" id="editStaffForm">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" asp-for="UserID" />
+                            <input type="hidden" asp-for="Profile" />
+
+                            <div class="staff-form-content">
+                                <!-- Full Name with Icon -->
+                                <div class="staff-form-group">
+                                    <label asp-for="Name" class="staff-form-label">
+                                        <i class="fas fa-id-card"></i> Full Name *
+                                    </label>
+                                    <div class="staff-input-wrapper">
+                                        <i class="staff-input-icon fas fa-user"></i>
+                                        <input asp-for="Name" class="form-control staff-icon-input" placeholder="Enter full name">
+                                    </div>
+                                    <div class="staff-validation-error" id="nameError"></div>
+                                </div>
+
+                                <!-- Email with Icon -->
+                                <div class="staff-form-group">
+                                    <label asp-for="Email" class="staff-form-label">
+                                        <i class="fas fa-envelope"></i> Email Address *
+                                    </label>
+                                    <div class="staff-input-wrapper">
+                                        <i class="staff-input-icon fas fa-envelope"></i>
+                                        <input asp-for="Email" class="form-control staff-icon-input" type="email" placeholder="staff@mysteryleaf.com">
+                                    </div>
+                                    <div class="staff-validation-error" id="emailError"></div>
+                                </div>
+
+                                <!-- Phone with Icon -->
+                                <div class="staff-form-group">
+                                    <label asp-for="Phone" class="staff-form-label">
+                                        <i class="fas fa-phone"></i> Phone Number *
+                                    </label>
+                                    <div class="staff-input-wrapper">
+                                        <i class="staff-input-icon fas fa-phone"></i>
+                                        <input asp-for="Phone" class="form-control staff-icon-input"
+                                               placeholder="0126128307"
+                                               id="Phone">
+                                    </div>
+                                    <input type="hidden" id="tempPhone" name="tempPhone" value="@Model.Phone" />
+                                    <div class="staff-validation-error" id="phoneError"></div>
+                                </div>
+
+                                <!-- Permissions with Icon - Optional -->
+                                <div class="staff-form-group">
+                                    <label asp-for="Permissions" class="staff-form-label">
+                                        <i class="fas fa-user-tag"></i> Additional Permissions (Optional)
+                                    </label>
+                                    <div class="staff-input-wrapper">
+                                        <i class="staff-input-icon fas fa-user-tag"></i>
+                                        <select asp-for="Permissions" class="form-control staff-icon-input" id="Permissions">
+                                            <option value="">None (Default: Order Status Update, Product View)</option>
+                                            <option value="ProductManagement">Product Management</option>
+                                            <option value="InventoryManagement">Inventory Management</option>
+                                            <option value="ProductManagement,InventoryManagement">Product & Inventory Management</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Status with Icon -->
+                                <div class="staff-form-group">
+                                    <label class="staff-form-label">
+                                        <i class="fas fa-user-check"></i> Status *
+                                    </label>
+                                    <div class="staff-status-radio-group">
+                                        <div class="staff-status-radio">
+                                            <input type="radio" asp-for="StaffStatus" value="Active" id="statusActive"
+                                                   checked="@(Model.StaffStatus == StaffStatus.Active)" />
+                                            <label for="statusActive" class="status-label status-active">
+                                                <i class="fas fa-user-check"></i> Active
+                                            </label>
+                                        </div>
+                                        <div class="staff-status-radio">
+                                            <input type="radio" asp-for="StaffStatus" value="Inactive" id="statusInactive"
+                                                   checked="@(Model.StaffStatus == StaffStatus.Inactive)" />
+                                            <label for="statusInactive" class="status-label status-inactive">
+                                                <i class="fas fa-user-slash"></i> Inactive
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Profile Picture Display Section -->
+                                <div class="staff-form-group">
+                                    <div class="staff-password-section">
+                                        <div class="staff-password-header">
+                                            <i class="fas fa-camera"></i>
+                                            <h5>Profile Picture</h5>
+                                        </div>
+                                        <div class="staff-password-content">
+                                            <div class="upload-info">
+                                                <p class="mb-2">Current profile picture</p>
+                                                <small class="text-muted">Profile pictures can be updated in the staff member's profile settings</small>
+                                                <div class="mt-3 text-center">
+                                                    @if (!string.IsNullOrEmpty(Model.Profile))
+                                                    {
+                                                        <img src="@Model.Profile"
+                                                             alt="Current Profile"
+                                                             class="current-profile-image">
+                                                    }
+                                                    else
+                                                    {
+                                                        <!-- Show initials when no profile picture -->
+                                                        <div class="default-avatar profile-initials-small">
+                                                            @initials
+                                                        </div>
+                                                    }
+                                                </div>
+                                                <div class="mt-2 text-center">
+                                                    <small class="text-muted">@Model.Name</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="staff-form-actions">
+                                <a href="@Url.Action("AccountManagement")" class="staff-btn-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="staff-btn-primary" id="submitBtn">
+                                    <i class="fas fa-save me-2"></i>Update Staff Account
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        /* Victorian Brown Theme for Edit Staff Page */
+        .create-staff-header {
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .create-staff-header::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                opacity: 0.2;
+                pointer-events: none;
+            }
+
+            .create-staff-header h1 {
+                color: var(--text-dark);
+                font-family: 'Playfair Display', serif;
+                font-weight: 700;
+                margin-bottom: 0.5rem;
+            }
+
+            .create-staff-header .text-muted {
+                color: var(--text-dark) !important;
+                opacity: 0.8;
+            }
+
+        /* FIXED LAYOUT POSITIONING */
+        .staff-layout-row {
+            display: flex;
+            flex-wrap: nowrap;
+            margin: 0 -15px;
+            min-height: 600px;
+        }
+
+        .staff-info-column {
+            padding: 0 15px;
+            display: flex;
+        }
+
+        .staff-form-column {
+            padding: 0 15px;
+            display: flex;
+            width: 100%;
+        }
+
+        .create-staff-info-card,
+        .create-staff-form-card {
+            background: linear-gradient(135deg, var(--cream) 0%, #d4b78c 100%);
+            border-radius: 15px;
+            border: 3px solid var(--vintage-border);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 0;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .create-staff-info-card::before,
+            .create-staff-form-card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+                opacity: 0.2;
+                pointer-events: none;
+            }
+
+        .create-staff-info-header,
+        .create-staff-form-header {
+            background: linear-gradient(135deg, var(--paper-dark) 0%, var(--paper-darker) 100%);
+            color: var(--text-light);
+            padding: 1.5rem 2rem;
+            border-bottom: 3px solid var(--vintage-border);
+            position: relative;
+            z-index: 1;
+            flex-shrink: 0;
+        }
+
+            .create-staff-info-header h4,
+            .create-staff-form-header h4 {
+                margin: 0;
+                font-family: 'Playfair Display', serif;
+                font-weight: 600;
+                color: var(--gold);
+            }
+
+                .create-staff-info-header h4 i,
+                .create-staff-form-header h4 i {
+                    color: var(--gold);
+                }
+
+            .create-staff-info-header p {
+                margin: 0.5rem 0 0 0;
+                opacity: 0.9;
+                font-size: 0.9rem;
+                color: var(--text-light);
+            }
+
+        .create-staff-info-body,
+        .create-staff-form-body {
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Form Content Area */
+        .staff-form-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Form Group with Icons - Improved for Profile-like styling */
+        .staff-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .staff-form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+        }
+
+            .staff-form-label i {
+                width: 20px;
+                margin-right: 0.75rem;
+                color: var(--paper-accent);
+                font-size: 1.1rem;
+            }
+
+        .staff-input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .staff-input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--paper-accent);
+            font-size: 1.1rem;
+            z-index: 5;
+        }
+
+        .form-control.staff-icon-input,
+        .form-select.staff-icon-input {
+            border: 2px solid var(--vintage-border);
+            border-radius: 10px;
+            padding: 1rem 1rem 1rem 3rem;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--text-dark);
+            font-family: 'Source Serif Pro', serif;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 1rem;
+            height: auto;
+            min-height: 54px;
+        }
+
+            .form-control.staff-icon-input:focus,
+            .form-select.staff-icon-input:focus {
+                outline: none;
+                border-color: var(--gold);
+                box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.15);
+                background: white;
+                transform: translateY(-1px);
+            }
+
+            .form-control.staff-icon-input::placeholder {
+                color: rgba(42, 24, 0, 0.5);
+                font-style: italic;
+            }
+
+            /* Error States - Only show when there are actual errors */
+            .form-control.staff-icon-input.input-validation-error,
+            .form-select.staff-icon-input.input-validation-error {
+                border-color: #dc3545;
+                background: rgba(220, 53, 69, 0.05);
+            }
+
+                .form-control.staff-icon-input.input-validation-error:focus,
+                .form-select.staff-icon-input.input-validation-error:focus {
+                    border-color: #dc3545;
+                    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15);
+                }
+
+        .staff-validation-error {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: rgba(220, 53, 69, 0.1);
+            border-radius: 6px;
+            border-left: 3px solid #dc3545;
+            min-height: 20px;
+        }
+
+            .staff-validation-error::before {
+                content: "⚠";
+                font-size: 0.875rem;
+            }
+
+            /* Hide validation errors when empty */
+            .staff-validation-error:empty {
+                display: none;
+            }
+
+        /* Password Info Section - Improved */
+        .staff-password-section {
+            background: linear-gradient(135deg, var(--cream) 0%, #d4b78c 100%);
+            border: 2px solid var(--vintage-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 0.5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .staff-password-section::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+                opacity: 0.2;
+                pointer-events: none;
+            }
+
+        .staff-password-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+            .staff-password-header i {
+                font-size: 1.5rem;
+                color: var(--paper-accent);
+                margin-right: 0.75rem;
+            }
+
+            .staff-password-header h5 {
+                margin: 0;
+                color: var(--text-dark);
+                font-family: 'Playfair Display', serif;
+                font-weight: 600;
+                font-size: 1.1rem;
+            }
+
+        .staff-password-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Info Grid */
+        .staff-info-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .staff-info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 8px;
+            border-left: 4px solid var(--paper-accent);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .staff-info-item::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+                opacity: 0.1;
+                pointer-events: none;
+            }
+
+            .staff-info-item:hover {
+                transform: translateX(5px);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            }
+
+        .staff-info-icon {
+            background: linear-gradient(135deg, var(--paper-accent) 0%, var(--paper-dark) 100%);
+            color: var(--cream);
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .staff-info-content {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+            .staff-info-content h6 {
+                margin: 0 0 0.4rem 0;
+                color: var(--text-dark);
+                font-weight: 600;
+                font-family: 'Playfair Display', serif;
+                font-size: 1rem;
+            }
+
+            .staff-info-content p {
+                margin: 0;
+                color: var(--text-dark);
+                opacity: 0.9;
+                line-height: 1.4;
+                font-size: 0.85rem;
+            }
+
+        /* Button Styling - Improved for Profile-like consistency */
+        .staff-form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            padding-top: 2rem;
+            border-top: 2px dashed var(--vintage-border);
+            position: relative;
+            z-index: 1;
+            margin-top: auto;
+        }
+
+        .staff-btn-primary {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            color: var(--text-dark);
+            border: 2px solid var(--dark-gold);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            font-size: 1rem;
+            min-height: 54px;
+        }
+
+            .staff-btn-primary::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .staff-btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            }
+
+                .staff-btn-primary:hover::before {
+                    left: 100%;
+                }
+
+        .staff-btn-secondary {
+            background: transparent;
+            color: var(--text-dark);
+            border: 2px solid var(--vintage-border);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            min-height: 54px;
+        }
+
+            .staff-btn-secondary:hover {
+                background: rgba(139, 90, 43, 0.1);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            }
+
+        /* Profile Display Section */
+        .profile-display-section {
+            text-align: center;
+            padding: 2rem 0;
+            border-bottom: 2px dashed var(--vintage-border);
+            margin-bottom: 2rem;
+        }
+
+        .profile-image-container {
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--gold);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .profile-info-text h5 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-dark);
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+
+        .profile-info-text .text-muted {
+            color: rgba(42, 24, 0, 0.7) !important;
+            margin: 0;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .status-active {
+            background: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+
+        .status-inactive {
+            background: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+            border: 1px solid #c0392b;
+        }
+
+        .status-suspended {
+            background: rgba(243, 156, 18, 0.2);
+            color: #d35400;
+            border: 1px solid #d35400;
+        }
+
+        /* Current Profile Image */
+        .current-profile-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--vintage-border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            margin: 0 auto;
+        }
+
+        /* Upload Info */
+        .upload-info {
+            text-align: center;
+        }
+
+            .upload-info p {
+                margin: 0;
+                color: var(--text-dark);
+                font-weight: 500;
+            }
+
+        /* Text Colors */
+        .text-muted {
+            color: rgba(42, 24, 0, 0.7) !important;
+        }
+
+        /* Form inputs with values */
+        .form-control.staff-icon-input:not(:placeholder-shown),
+        .form-select.staff-icon-input:not(:placeholder-shown) {
+            background: white;
+            border-color: var(--paper-accent);
+        }
+
+        /* Default Avatar Styling */
+        .default-avatar {
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--paper-accent) 0%, var(--paper-dark) 100%);
+            color: white;
+            font-weight: bold;
+            font-family: 'Playfair Display', serif;
+            text-transform: uppercase;
+            margin: 0 auto;
+        }
+
+        .profile-initials-large {
+            width: 150px;
+            height: 150px;
+            font-size: 2.5rem;
+            border: 4px solid var(--gold);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .profile-initials-small {
+            width: 80px;
+            height: 80px;
+            font-size: 1.5rem;
+            border: 2px solid var(--vintage-border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Responsive Design - FIXED */
+        @@media (max-width: 991px) {
+            .staff-layout-row {
+                flex-wrap: wrap;
+                margin: 0;
+            }
+
+            .staff-info-column,
+            .staff-form-column {
+                margin-bottom: 1.5rem;
+                padding: 0;
+            }
+
+            .create-staff-header {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .create-staff-info-header,
+            .create-staff-form-header {
+                padding: 1.25rem 1.5rem;
+            }
+
+            .create-staff-info-body,
+            .create-staff-form-body {
+                padding: 1.5rem;
+            }
+
+            .staff-form-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .staff-info-item {
+                padding: 1rem;
+            }
+
+            .staff-info-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .staff-btn-primary,
+            .staff-btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .profile-initials-large {
+                width: 120px;
+                height: 120px;
+                font-size: 2rem;
+            }
+
+            .profile-initials-small {
+                width: 70px;
+                height: 70px;
+                font-size: 1.3rem;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .create-staff-header {
+                padding: 1.25rem;
+            }
+
+            .create-staff-info-header,
+            .create-staff-form-header {
+                padding: 1rem 1.25rem;
+            }
+
+            .create-staff-info-body,
+            .create-staff-form-body {
+                padding: 1.25rem;
+            }
+
+            .staff-info-grid {
+                gap: 0.8rem;
+            }
+
+            .staff-info-item {
+                padding: 0.9rem;
+            }
+
+            .form-control.staff-icon-input,
+            .form-select.staff-icon-input {
+                padding: 0.875rem 1rem 0.875rem 2.75rem;
+                min-height: 50px;
+            }
+
+            .profile-initials-large {
+                width: 100px;
+                height: 100px;
+                font-size: 1.8rem;
+            }
+
+            .profile-initials-small {
+                width: 60px;
+                height: 60px;
+                font-size: 1.2rem;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .create-staff-header {
+                padding: 1rem;
+            }
+
+            .create-staff-info-header,
+            .create-staff-form-header {
+                padding: 0.9rem 1rem;
+            }
+
+                .create-staff-info-header h4,
+                .create-staff-form-header h4 {
+                    font-size: 1.1rem;
+                }
+
+            .create-staff-info-body,
+            .create-staff-form-body {
+                padding: 1rem;
+            }
+
+            .staff-info-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.75rem;
+            }
+
+            .staff-info-icon {
+                align-self: center;
+            }
+
+            .form-control.staff-icon-input,
+            .form-select.staff-icon-input {
+                padding: 0.75rem 1rem 0.75rem 2.5rem;
+                min-height: 46px;
+            }
+
+            .profile-initials-large {
+                width: 80px;
+                height: 80px;
+                font-size: 1.5rem;
+            }
+
+            .profile-initials-small {
+                width: 50px;
+                height: 50px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Loading State */
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/js/editStaff.js"></script>
+    <partial name="_ValidationScripts" />
+    <script>
+        // Set initial permissions value
+        document.addEventListener('DOMContentLoaded', function() {
+            const permissionsValue = '@Html.Raw(Model.Permissions)';
+            const permissionsSelect = document.getElementById('Permissions');
+            if (permissionsSelect && permissionsValue) {
+                permissionsSelect.value = permissionsValue;
+            }
+        });
+    </script>
+}

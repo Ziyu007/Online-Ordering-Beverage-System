@@ -1,0 +1,1112 @@
+﻿/* Checkout Page - Victorian Theme */
+:root {
+    --paper-brown: #573000;
+    --paper-dark: #3d2200;
+    --paper-darker: #2a1800;
+    --paper-accent: #8b5a2b;
+    --cream: #e8d5b5;
+    --light-cream: #f5ebd8;
+    --gold: #ffc600;
+    --dark-gold: #b8941f;
+    --text-light: #e8d5b5;
+    --text-dark: #2a1800;
+    --vintage-border: #8b5a2b;
+}
+
+.checkout-page-container {
+    min-height: 100vh;
+    padding-top: 140px;
+    padding-bottom: 60px;
+    background: var(--paper-brown);
+    background-image: url("https://www.transparenttextures.com/patterns/bedge-grunge.png");
+    background-attachment: fixed;
+}
+
+.checkout-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.checkout-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+    .checkout-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        color: var(--gold);
+        margin-bottom: 0.5rem;
+    }
+
+    .checkout-header p {
+        color: var(--text-light);
+        font-size: 1.1rem;
+    }
+
+/* Progress Steps */
+.checkout-progress {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+}
+
+.progress-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-light);
+    font-family: 'Source Serif Pro', serif;
+    font-weight: 600;
+}
+
+    .progress-step.active {
+        color: var(--gold);
+    }
+
+    .progress-step .step-number {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: var(--paper-accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-light);
+        font-weight: 700;
+    }
+
+    .progress-step.active .step-number {
+        background: var(--gold);
+        color: var(--text-dark);
+    }
+
+.progress-arrow {
+    color: var(--text-light);
+    font-size: 1.2rem;
+}
+
+.checkout-grid {
+    display: grid;
+    grid-template-columns: 1fr 450px;
+    gap: 2.5rem;
+    align-items: start;
+}
+
+/* Checkout Form Section */
+.checkout-form-section {
+    background: linear-gradient(135deg, var(--cream) 0%, var(--light-cream) 100%);
+    border-radius: 20px;
+    padding: 2.5rem;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+
+    .checkout-form-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+        border-radius: 20px;
+    }
+
+.form-content {
+    position: relative;
+    z-index: 1;
+}
+
+.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--text-dark);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+    .section-title i {
+        color: var(--gold);
+    }
+
+/* Pickup Info Alert */
+.pickup-alert {
+    background: linear-gradient(135deg, rgba(255, 198, 0, 0.2) 0%, rgba(255, 198, 0, 0.1) 100%);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 1.2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: start;
+    gap: 1rem;
+    box-shadow: 0 4px 15px rgba(255, 198, 0, 0.3);
+}
+
+    .pickup-alert i {
+        color: var(--gold);
+        font-size: 1.5rem;
+        margin-top: 0.2rem;
+    }
+
+.pickup-alert-content h4 {
+    font-family: 'Playfair Display', serif;
+    color: var(--text-dark);
+    margin: 0 0 0.5rem 0;
+    font-size: 1.2rem;
+}
+
+.pickup-alert-content p {
+    margin: 0;
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        font-family: 'Source Serif Pro', serif;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 0.9rem 1.2rem;
+        border: 2px solid var(--vintage-border);
+        border-radius: 12px;
+        background: white;
+        font-size: 1rem;
+        color: var(--text-dark);
+        font-family: 'Source Serif Pro', serif;
+        transition: all 0.3s ease;
+    }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.2);
+        }
+
+        .form-group input:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+    .form-group textarea {
+        resize: none;
+        min-height: 150px;
+    }
+
+    .form-group select {
+        cursor: pointer;
+    }
+
+/* Payment Section */
+.payment-section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid var(--vintage-border);
+}
+
+.payment-method-card {
+    padding: 1.2rem;
+    border: 2px solid var(--vintage-border);
+    border-radius: 12px;
+    background: white;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+    .payment-method-card p {
+        margin: 0;
+        color: var(--text-dark);
+        font-weight: 600;
+    }
+
+.payment-icons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    justify-content: center;
+}
+
+    .payment-icons i {
+        font-size: 2rem;
+        color: var(--paper-accent);
+    }
+
+/* Order Summary - Enhanced Light Design */
+.order-summary-section {
+    background: linear-gradient(135deg, #fdfbf7 0%, #f8f4ed 100%);
+    border-radius: 20px;
+    padding: 2.5rem;
+    border: 3px solid var(--gold);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    position: sticky;
+    top: 1px;
+    height: fit-content;
+    position: relative;
+}
+
+    .order-summary-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.15;
+        pointer-events: none;
+        border-radius: 20px;
+    }
+
+.summary-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--text-dark);
+    margin-bottom: 2rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+    padding-bottom: 1.5rem;
+    border-bottom: 3px solid var(--gold);
+}
+
+/* Order Items - WITH IMAGES */
+.order-items {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 1.5rem;
+    padding-right: 0.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+    .order-items::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .order-items::-webkit-scrollbar-track {
+        background: rgba(139, 90, 43, 0.1);
+        border-radius: 10px;
+    }
+
+    .order-items::-webkit-scrollbar-thumb {
+        background: var(--gold);
+        border-radius: 10px;
+    }
+
+        .order-items::-webkit-scrollbar-thumb:hover {
+            background: var(--dark-gold);
+        }
+
+.order-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(139, 90, 43, 0.08);
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+    border: 1px solid rgba(139, 90, 43, 0.15);
+    transition: all 0.3s ease;
+}
+
+    .order-item:hover {
+        background: rgba(139, 90, 43, 0.12);
+        transform: translateX(3px);
+    }
+
+    .order-item:last-child {
+        margin-bottom: 0;
+    }
+
+/* Product Image */
+.item-image {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--cream) 0%, var(--light-cream) 100%);
+    padding: 0.3rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.order-item:hover .item-image {
+    transform: scale(1.05);
+}
+
+.item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-info-name {
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--text-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.item-info-details {
+    font-size: 0.85rem;
+    color: #5d4037;
+    opacity: 0.85;
+}
+
+.item-price {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--gold);
+    text-shadow: 0 1px 2px rgba(255, 198, 0, 0.2);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 0;
+    border-bottom: 1px dashed rgba(139, 90, 43, 0.3);
+    color: var(--text-dark);
+    font-size: 1.15rem;
+    position: relative;
+    z-index: 1;
+}
+
+    .summary-row .label {
+        font-weight: 500;
+        color: #5d4037;
+        font-family: 'Source Serif Pro', serif;
+    }
+
+    .summary-row .value {
+        font-weight: 700;
+        font-family: 'Playfair Display', serif;
+        color: var(--paper-accent);
+    }
+
+    .summary-row.total {
+        border-bottom: none;
+        font-size: 2rem;
+        font-weight: 700;
+        padding: 1.8rem 1.2rem;
+        margin: 1.5rem -1.2rem 0;
+        border-top: 3px solid var(--gold);
+        background: linear-gradient(135deg, rgba(255, 198, 0, 0.12) 0%, rgba(255, 198, 0, 0.06) 100%);
+        border-radius: 12px;
+        box-shadow: inset 0 2px 8px rgba(255, 198, 0, 0.1);
+    }
+
+        .summary-row.total .label {
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .summary-row.total .value {
+            color: var(--gold);
+            font-size: 2.2rem;
+            text-shadow: 0 2px 4px rgba(255, 198, 0, 0.3);
+        }
+
+.btn-place-order {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+    color: var(--text-dark);
+    border: none;
+    padding: 1.4rem;
+    border-radius: 12px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Playfair Display', serif;
+    margin-top: 2rem;
+    box-shadow: 0 6px 20px rgba(255, 198, 0, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+}
+
+    .btn-place-order::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-place-order:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255, 198, 0, 0.6);
+    }
+
+        .btn-place-order:hover:not(:disabled)::before {
+            left: 100%;
+        }
+
+    .btn-place-order:active:not(:disabled) {
+        transform: translateY(-1px);
+    }
+
+    .btn-place-order:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .btn-place-order i {
+        margin-right: 0.5rem;
+    }
+
+.secure-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    color: #5d4037;
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 1;
+}
+
+    .secure-badge i {
+        color: #28a745;
+    }
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+    .loading-overlay.active {
+        display: flex;
+    }
+
+.loading-content {
+    text-align: center;
+    color: white;
+}
+
+    .loading-content .spinner {
+        width: 60px;
+        height: 60px;
+        border: 4px solid rgba(255, 198, 0, 0.3);
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .checkout-grid {
+        grid-template-columns: 1fr 420px;
+    }
+}
+
+@media (max-width: 992px) {
+    .checkout-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .order-summary-section {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .checkout-page-container {
+        padding-top: 120px;
+    }
+
+    .checkout-header h1 {
+        padding-top: 20px;
+        font-size: 2rem;
+    }
+
+    .checkout-progress {
+        gap: 0.5rem;
+        padding: 0 1rem;
+    }
+
+    .progress-step {
+        flex-direction: column;
+        gap: 0.3rem;
+        text-align: center;
+    }
+
+        .progress-step .step-number {
+            width: 30px;
+            height: 30px;
+            font-size: 0.85rem;
+        }
+
+        .progress-step .step-text {
+            font-size: 0.75rem;
+            display: block;
+        }
+
+    .progress-arrow {
+        font-size: 0.9rem;
+        margin: 0 0.2rem;
+    }
+
+    .checkout-form-section {
+        padding: 2rem 1.5rem;
+    }
+
+    .order-summary-section {
+        padding: 1.5rem;
+    }
+
+    .summary-title {
+        font-size: 1.5rem;
+    }
+
+    /* Image adjustments for mobile */
+    .item-image {
+        width: 50px;
+        height: 50px;
+    }
+
+    .item-info-name {
+        font-size: 0.95rem;
+    }
+
+    .item-info-details {
+        font-size: 0.8rem;
+    }
+
+    .item-price {
+        font-size: 0.95rem;
+    }
+
+    .order-item {
+        gap: 0.8rem;
+        padding: 0.85rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .checkout-page-container {
+        padding-top: 100px;
+        padding-bottom: 40px;
+    }
+
+    .checkout-header h1 {
+        padding-top: 25px;
+        font-size: 2rem;
+    }
+
+    .checkout-header p {
+        font-size: 1rem;
+    }
+
+    .checkout-form-section {
+        padding: 1.5rem 1rem;
+        border-radius: 16px;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+    }
+
+    .pickup-alert {
+        flex-direction: column;
+        padding: 1rem;
+    }
+
+        .pickup-alert i {
+            font-size: 1.3rem;
+        }
+
+    .pickup-alert-content h4 {
+        font-size: 1.1rem;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        padding: 0.8rem 1rem;
+        font-size: 0.95rem;
+    }
+
+    .order-summary-section {
+        padding: 1.25rem;
+        border-radius: 16px;
+    }
+
+    .summary-title {
+        font-size: 1.4rem;
+    }
+
+    /* Smaller images for small screens */
+    .item-image {
+        width: 45px;
+        height: 45px;
+        padding: 0.2rem;
+    }
+
+    .order-item {
+        padding: 0.75rem;
+        gap: 0.7rem;
+    }
+
+    .item-info-name {
+        font-size: 0.9rem;
+    }
+
+    .item-info-details {
+        font-size: 0.75rem;
+    }
+
+    .item-price {
+        font-size: 0.9rem;
+    }
+
+    .summary-row {
+        font-size: 1rem;
+    }
+
+        .summary-row.total {
+            font-size: 1.5rem;
+        }
+
+            .summary-row.total .value {
+                font-size: 1.8rem;
+            }
+
+    .btn-place-order {
+        padding: 1.1rem;
+        font-size: 1.1rem;
+    }
+
+    .payment-icons i {
+        font-size: 1.7rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .checkout-header h1 {
+        padding-top: 30px;
+        font-size: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        font-size: 0.9rem;
+    }
+
+    .item-image {
+        width: 40px;
+        height: 40px;
+    }
+
+    .item-info-name {
+        font-size: 0.85rem;
+    }
+
+    .item-info-details {
+        font-size: 0.7rem;
+    }
+}
+/* INPUT ICON WRAPPER FOR CHECKOUT */
+
+.input-icon-wrapper {
+    position: relative;
+    display: block;
+}
+
+    .input-icon-wrapper .input-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--paper-accent);
+        font-size: 1rem;
+        pointer-events: none;
+        z-index: 5;
+    }
+
+    /* Textarea Icon Position */
+    .input-icon-wrapper.textarea-wrapper .input-icon-textarea {
+        position: absolute;
+        left: 15px;
+        top: 15px;
+        color: var(--paper-accent);
+        font-size: 1rem;
+        pointer-events: none;
+        z-index: 5;
+    }
+
+/* Add left padding to inputs with icons */
+.form-group input.input-with-icon,
+.form-group select.input-with-icon {
+    padding-left: 45px;
+}
+
+/* Textarea with icon */
+.form-group textarea.input-with-icon-textarea {
+    padding-left: 45px;
+}
+
+/* Update label icons */
+.form-group label i {
+    margin-right: 0.5rem;
+    color: var(--paper-accent);
+}
+
+/* Select dropdown arrow adjustment */
+.form-group select.input-with-icon {
+    padding-right: 2.5rem;
+    background-position: right 1rem center;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .input-icon-wrapper .input-icon {
+        font-size: 0.95rem;
+        left: 12px;
+    }
+
+    .input-icon-wrapper.textarea-wrapper .input-icon-textarea {
+        left: 12px;
+        top: 12px;
+    }
+
+    .form-group input.input-with-icon,
+    .form-group select.input-with-icon {
+        padding-left: 40px;
+    }
+
+    .form-group textarea.input-with-icon-textarea {
+        padding-left: 40px;
+    }
+}
+
+@media (max-width: 576px) {
+    .input-icon-wrapper .input-icon {
+        font-size: 0.9rem;
+        left: 10px;
+    }
+
+    .input-icon-wrapper.textarea-wrapper .input-icon-textarea {
+        left: 10px;
+        top: 10px;
+    }
+
+    .form-group input.input-with-icon,
+    .form-group select.input-with-icon {
+        padding-left: 38px;
+    }
+
+    .form-group textarea.input-with-icon-textarea {
+        padding-left: 38px;
+    }
+}
+/* Character Counter for Textarea */
+.textarea-counter-wrapper {
+    position: relative;
+}
+
+.char-counter {
+    position: absolute;
+    bottom: 10px;
+    right: 15px;
+    font-size: 0.85rem;
+    color: var(--paper-accent);
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+    pointer-events: none;
+    z-index: 10;
+    transition: color 0.3s ease;
+}
+
+    .char-counter.warning {
+        color: #ff9800;
+    }
+
+    .char-counter.danger {
+        color: #f44336;
+    }
+
+@media (max-width: 768px) {
+    .char-counter {
+        font-size: 0.8rem;
+        bottom: 8px;
+        right: 12px;
+    }
+}
+
+@media (max-width: 576px) {
+    .char-counter {
+        font-size: 0.75rem;
+        bottom: 6px;
+        right: 10px;
+    }
+}
+/* Phone Number Input Group */
+.phone-input-group {
+    display: grid;
+    grid-template-columns: 160px 1fr; /* CHANGED: Made country code wider from 140px to 160px */
+    gap: 0.75rem;
+}
+
+.country-code-wrapper {
+    width: 100%;
+}
+
+.phone-number-wrapper {
+    width: 100%;
+}
+
+.country-code-select {
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding-left: 45px !important; /* Space for icon */
+    padding-right: 2.5rem !important; /* Space for dropdown arrow */
+}
+
+.phone-number-input {
+    width: 100%;
+    padding-left: 45px !important; /* Match other inputs with icons */
+}
+
+.phone-helper-text {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--paper-accent);
+    font-style: italic;
+    opacity: 0.9;
+}
+
+/* Phone input validation states */
+.phone-number-input-full.valid {
+    border-color: #ffc600 !important;
+}
+
+.phone-number-input-full.invalid {
+    border-color: #dc3545 !important;
+}
+
+/* Fix country code wrapper icon positioning */
+.country-code-wrapper .input-icon {
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* Fix phone number wrapper icon positioning */
+.phone-number-wrapper .input-icon {
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* Responsive Phone Input */
+@media (max-width: 768px) {
+    .phone-input-group {
+        grid-template-columns: 140px 1fr; /* CHANGED: Adjusted for tablet */
+        gap: 0.6rem;
+    }
+
+    .country-code-select {
+        font-size: 0.85rem;
+        padding-left: 40px !important;
+    }
+
+    .phone-number-input {
+        padding-left: 40px !important;
+    }
+
+    .phone-helper-text {
+        font-size: 0.75rem;
+    }
+
+    .country-code-wrapper .input-icon,
+    .phone-number-wrapper .input-icon {
+        left: 12px;
+    }
+}
+
+@media (max-width: 576px) {
+    .phone-input-group {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    .country-code-select {
+        padding-left: 38px !important;
+    }
+
+    .phone-number-input {
+        padding-left: 38px !important;
+    }
+
+    .country-code-wrapper .input-icon,
+    .phone-number-wrapper .input-icon {
+        left: 10px;
+    }
+}
+/* ========== FIXED MALAYSIA PHONE INPUT ========== */
+
+.phone-input-group-single {
+    display: flex;
+    gap: 0.5rem;
+    align-items: stretch;
+}
+
+.earth-icon {
+    color: var(--paper-accent);
+    font-size: 1.1rem;
+    margin-right: 0.3rem;
+}
+
+.country-code-fixed {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 1rem;
+    background: linear-gradient(135deg, var(--light-cream) 0%, #f5e6d3 100%);
+    border: 2px solid var(--vintage-border);
+    border-radius: 12px;
+    font-weight: 700;
+    color: var(--text-dark);
+    font-family: 'Source Serif Pro', serif;
+    min-width: 120px; /* Increased from 90px to fit icon */
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.flag-emoji {
+    font-size: 1.3rem;
+}
+
+.code-text {
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+}
+
+.phone-number-wrapper-full {
+    flex: 1;
+}
+
+.phone-number-input-full {
+    width: 100%;
+}
+
+.phone-helper-text {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.5rem;
+    color: var(--paper-accent);
+    font-size: 0.85rem;
+}
+
+    .phone-helper-text i {
+        font-size: 0.8rem;
+    }
+
+.phone-error-text {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.3rem;
+    color: #dc3545;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+    .phone-error-text i {
+        font-size: 0.8rem;
+    }
+
+/* Phone input validation states */
+.phone-number-input-full.valid {
+    border-color: #ffc600 !important;
+}
+
+.phone-number-input-full.invalid {
+    border-color: #dc3545 !important;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .phone-input-group-single {
+        flex-direction: row;
+    }
+
+    .country-code-fixed {
+        min-width: 80px;
+    }
+
+    .flag-emoji {
+        font-size: 1.2rem;
+    }
+
+    .code-text {
+        font-size: 0.95rem;
+    }
+}

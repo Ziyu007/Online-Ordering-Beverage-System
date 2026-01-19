@@ -1,0 +1,1684 @@
+﻿@model Mini_Project.ViewModels.CreateStockAdjustmentVM
+@using Mini_Project.Models
+
+@{
+    var userRole = Context.Session.GetString("UserRole") ?? "";
+    var userPermissions = Context.Session.GetString("UserPermissions") ?? "";
+
+    // Default layout based on controller path
+    if (Context.Request.Path.Value?.StartsWith("/InventoryManagement") == true)
+    {
+        // For InventoryManagement, check if user is staff with permissions
+        if (userRole == "Staff" && userPermissions.Contains("InventoryManagement"))
+        {
+            Layout = "~/Views/Shared/_StaffLayout.cshtml";
+        }
+        else if (userRole == "Administrator")
+        {
+            Layout = "~/Views/Shared/_AdminLayout.cshtml";
+        }
+        else
+        {
+            // Fallback to admin layout or redirect
+            Layout = "~/Views/Shared/_AdminLayout.cshtml";
+        }
+    }
+    else
+    {
+        // For other controllers, use their default layouts
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+
+    ViewData["Title"] = "Inventory Management";
+}
+<link rel="stylesheet" href="~/css/InventoryManagement.css" asp-append-version="true" />
+
+<style>
+    /* ========== CUSTOM NOTIFICATION ========== */
+    .custom-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        border: 2px solid;
+        font-family: 'Playfair Display', serif;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        transform: translateX(400px);
+        transition: transform 0.3s ease, top 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    /* Notification types - remove fixed positioning */
+    .notification-success,
+    .notification-error,
+    .notification-warning,
+    .notification-info {
+        /* Styles inherited from .custom-notification */
+    }
+
+    .custom-notification.show {
+        transform: translateX(0);
+    }
+
+    .notification-success {
+        background: #D1FAE5;
+        border-color: #10B981;
+        color: #047857;
+    }
+
+    .notification-error {
+        background: #FEE2E2;
+        border-color: #EF4444;
+        color: #DC2626;
+    }
+
+    .notification-warning {
+        background: #FEF3C7;
+        border-color: #F59E0B;
+        color: #D97706;
+    }
+
+    .notification-info {
+        background: #DBEAFE;
+        border-color: #3B82F6;
+        color: #1D4ED8;
+    }
+
+    /* Close button for notifications */
+    .notification-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        opacity: 0.7;
+        padding: 0;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    }
+
+    .notification-close:hover {
+        opacity: 1;
+        background: rgba(0, 0, 0, 0.1);
+    }
+
+    .notification-close i {
+        font-size: 0.8rem;
+    }
+
+    /* ========== ENHANCED DELETE BUTTON ========== */
+    .btn-remove-row {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 8px;
+        border: 2px solid #fee2e2;
+        background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        color: #dc2626;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(220, 38, 38, 0.1);
+    }
+
+    .btn-remove-row i {
+        font-size: 0.9rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    /*
+    .btn-remove-row::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: linear-gradient(135deg, #dc2626, #ef4444);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.3s ease, height 0.3s ease;
+        z-index: 0;
+    }
+        */
+
+    .btn-remove-row:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 4px rgba(220, 38, 38, 0.2);
+    }
+
+    .btn-remove-row:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        border-color: #d1d5db;
+        background: #f3f4f6;
+        color: #9ca3af;
+        box-shadow: none;
+    }
+
+    .btn-remove-row:disabled:hover {
+        transform: none;
+        box-shadow: none;
+        border-color: #d1d5db;
+    }
+
+    .btn-remove-row:disabled:hover::before {
+        width: 0;
+        height: 0;
+    }
+
+    .btn-remove-row:disabled:hover i {
+        color: #9ca3af;
+        transform: none;
+    }
+
+    /* Animation for delete button */
+    @@keyframes deleteShake {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-15deg); }
+        75% { transform: rotate(15deg); }
+    }
+
+    .btn-remove-row:hover {
+        animation: deleteShake 0.5s ease;
+    }
+
+    /* Tooltip for delete button */
+    .btn-remove-row {
+        position: relative;
+    }
+
+    .btn-remove-row::after {
+        content: 'Remove item';
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #111827;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.2s ease;
+        z-index: 1000;
+        margin-bottom: 8px;
+        pointer-events: none;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-remove-row::before {
+        content: '';
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 4px solid transparent;
+        border-top-color: #111827;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.2s ease;
+        z-index: 1000;
+        margin-bottom: 1px;
+        pointer-events: none;
+    }
+
+    .btn-remove-row:hover::after {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* For mobile, hide tooltip */
+    @@media (max-width: 768px) {
+        .btn-remove-row::after,
+        .btn-remove-row::before {
+            display: none;
+        }
+    }
+
+    /* Fix for type selector colors */
+    .compact-type-selector {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .compact-type-selector label {
+        padding: 4px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        border: 2px solid #ddd;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        min-width: 60px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+    }
+
+    .compact-type-selector input[type="radio"] {
+        display: none;
+    }
+
+    /* Incoming selected state */
+    .compact-type-selector label.incoming-selected {
+        background-color: #d1fae5;
+        border-color: #10b981;
+        color: #047857;
+        font-weight: 600;
+    }
+
+    /* Outgoing selected state */
+    .compact-type-selector label.outgoing-selected {
+        background-color: #fee2e2;
+        border-color: #ef4444;
+        color: #dc2626;
+        font-weight: 600;
+    }
+
+    /* Disabled state */
+    .compact-type-selector label.input-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Current stock styling */
+    .current-stock-display {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+    }
+
+    .stock-number {
+        font-weight: 600;
+        color: #1e40af;
+        font-size: 1.1rem;
+        padding: 4px 12px;
+        background: #f0f9ff;
+        border-radius: 4px;
+        min-width: 70px;
+        text-align: center;
+        border: 1px solid #dbeafe;
+    }
+
+    /* Validation styling */
+    .sa-validation-message {
+        color: #dc2626;
+        font-size: 0.8rem;
+        margin-top: 2px;
+        display: block;
+    }
+
+    /* Remove button visibility */
+    .btn-remove-row {
+        transition: all 0.3s ease;
+    }
+
+    /* Column widths */
+    .no-column {
+        width: 50px;
+    }
+
+    .product-name-column {
+        width: 200px;
+    }
+
+    .category-column {
+        width: 120px;
+    }
+
+    .current-column {
+        width: 100px;
+    }
+
+    .type-column {
+        width: 100px;
+    }
+
+    .quantity-column {
+        width: 120px;
+    }
+
+    .after-column {
+        width: 120px;
+    }
+
+    .transaction-column {
+        width: 150px;
+    }
+
+    .description-column {
+        width: 200px;
+    }
+
+    .actions-column {
+        width: 80px;
+    }
+
+    /* Input styling */
+    .compact-input {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        height: 32px;
+    }
+
+    .compact-textarea {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        resize: vertical;
+        min-height: 32px;
+        max-height: 100px;
+    }
+
+    .input-disabled {
+        background-color: #f3f4f6;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+
+    /* Quantity controls */
+    .quantity-input-wrapper, .after-input-wrapper {
+        display: flex;
+        gap: 2px;
+        align-items: center;
+    }
+
+    .quantity-btn, .after-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #ddd;
+        background: white;
+    }
+
+    .quantity-btn:hover, .after-btn:hover {
+        background: #f8f9fa;
+    }
+
+    /* Modal styles */
+    .reset-filters-btn {
+        padding: 8px 16px;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        color: #495057;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .reset-filters-btn:hover {
+        background: #e9ecef;
+        border-color: #ced4da;
+    }
+
+    /* Stock badges */
+    .stock-badge {
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .stock-healthy {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    .stock-low {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .stock-out {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* Error states */
+    .is-invalid {
+        border-color: #dc2626 !important;
+        background-color: #fef2f2 !important;
+    }
+
+    .compact-type-selector.is-invalid {
+        border: 2px solid #dc2626;
+        border-radius: 4px;
+        padding: 2px;
+    }
+</style>
+
+<div class="admin-main-content">
+    <div class="admin-container">
+
+        <!-- HEADER -->
+        <div class="admin-page-header admin-page-header-between">
+            <div class="admin-page-header-left">
+                <h1 class="admin-page-title">
+                    <i class="fas fa-plus-circle"></i>
+                    Stock Adjustment
+                </h1>
+                <p class="admin-page-subtitle">
+                    Add or remove stock for one or more products. Specify either quantity change OR target stock.
+                </p>
+            </div>
+
+            <div class="admin-page-actions">
+                <a href="@Url.Action("Inventory", "InventoryManagement")" class="btn-gold btn-admin-with-icon">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back to Inventory</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- NOTIFICATION CONTAINER (Will be populated by JavaScript) -->
+        <div id="notification-container"></div>
+
+        <!-- MAIN FORM -->
+        <form asp-action="CreateStockAdjustment" method="post" id="stockAdjustmentForm" novalidate>
+            @Html.AntiForgeryToken()
+
+            <!-- ADJUSTMENT ITEMS -->
+            <section class="admin-section-spacing">
+                <div class="product-filter-card">
+
+                    <!-- ADJUSTMENT TABLE -->
+                    <div class="products-table-container">
+                        <table class="products-table" id="adjustmentTable">
+                            <thead>
+                                <tr>
+                                    <th class="no-column">No</th>
+                                    <th class="product-name-column">Product *</th>
+                                    <th class="category-column">Category</th>
+                                    <th class="current-column">Current</th>
+                                    <th class="type-column">Type *</th>
+                                    <th class="quantity-column">Change Qty</th>
+                                    <th class="after-column">After Stock</th>
+                                    <th class="transaction-column">Transaction Name *</th>
+                                    <th class="description-column">Description</th>
+                                    <th class="actions-column">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="currentPageRows">
+                                <!-- Rows will be added dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- USER-FRIENDLY MESSAGE -->
+                    <div style="margin-top: 1.5rem; text-align: center;">
+                        <small class="admin-form-text">
+                            <i class="fas fa-info-circle"></i> Specify EITHER quantity change OR after stock.
+                        </small>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div style="margin-top: 1.5rem; text-align: center; display: flex; gap: 1rem; justify-content: center;">
+                        <button type="button"
+                                id="btnAddMultiple"
+                                class="btn-gold btn-admin-with-icon">
+                            <i class="fas fa-layer-group"></i> <span>Add Multiple Products</span>
+                        </button>
+
+                        <button type="button"
+                                id="btnAddRow"
+                                class="btn-gold btn-admin-with-icon">
+                            <i class="fas fa-plus"></i> <span>Add Single Item</span>
+                        </button>
+                    </div>
+
+                    <!-- FORM ACTIONS -->
+                    <div class="create-product-actions" style="margin-top: 2rem; padding-top: 0; border-top: none;">
+                        <a href="@Url.Action("Inventory", "InventoryManagement")" class="btn-gold btn-admin-with-icon">
+                            <i class="fas fa-times"></i> <span>Cancel</span>
+                        </a>
+                        <button type="submit" class="btn-gold btn-admin-with-icon" id="submitBtn">
+                            <i class="fas fa-check"></i> <span>Create Adjustment</span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- Custom Modal WITHOUT Bootstrap - UPDATED WITH FIXES -->
+<div id="productSelectionModal" class="custom-modal" style="display: none;">
+    <div class="custom-modal-content">
+        <!-- Modal Header -->
+        <div class="custom-modal-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; font-size: 1.3rem; font-weight: 600;">
+                    <i class="fas fa-boxes" style="margin-right: 8px;"></i>Select Products
+                </h3>
+                <button type="button" id="closeCustomModal" class="modal-close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="custom-modal-body">
+            <!-- Search and Filter with Reset Button - UPDATED -->
+            <div class="modal-filter-section">
+                <div class="filter-row">
+                    <div class="filter-item">
+                        <!-- Optional label (commented out) -->
+                        <!-- <label class="filter-label">Search Product</label> -->
+                        <div class="search-container">
+                            <span class="search-icon">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" id="productSearch"
+                                   class="modal-search-input"
+                                   placeholder="Search products..." autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="filter-item">
+                        <!-- Optional label (commented out) -->
+                        <!-- <label class="filter-label">Category</label> -->
+                        <select id="categoryFilter" class="modal-select">
+                            <option value="">All Categories</option>
+                            <!-- Categories will be populated dynamically -->
+                        </select>
+                    </div>
+                    <!-- Reset Filters Button - NEW -->
+                    <button type="button" id="resetFiltersBtn" class="reset-filters-btn">
+                        <i class="fas fa-redo-alt"></i>
+                        Reset Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Product Selection Table -->
+            <div class="modal-table-container">
+                <table class="modal-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px; text-align: center;">
+                                <input type="checkbox" id="selectAllProducts" class="select-all-checkbox">
+                            </th>
+                            <th style="text-align: left;">Product</th>
+                            <th style="text-align: left;">Category</th>
+                            <th style="text-align: center;">Stock</th>
+                            <th style="text-align: center;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productSelectionBody">
+                        <!-- Products will be populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Selected Count -->
+            <div class="selected-count">
+                <i class="fas fa-info-circle"></i>
+                <span id="selectedCount">0</span> products selected
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="custom-modal-footer">
+            <button type="button" id="cancelCustomModal" class="modal-cancel-btn">
+                Cancel
+            </button>
+            <button type="button" id="btnAddSelectedProducts" class="modal-confirm-btn">
+                <i class="fas fa-plus"></i> Add Selected
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Product Details Window -->
+<div class="details-overlay" id="detailsOverlay"></div>
+<div class="product-details-window" id="productDetailsWindow">
+    <div class="product-details-header">
+        <h3>Product Details</h3>
+        <button type="button" class="product-details-close" id="closeDetailsBtn">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <div class="product-details-content" id="productDetailsContent">
+        <!-- Content will be populated dynamically -->
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+    <!-- jQuery only (no Bootstrap) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            console.log("Stock Adjustment page loaded - COMPLETE VERSION");
+
+            // ============================================
+            // NOTIFICATION SYSTEM
+            // ============================================
+
+            function showNotification(message, type = 'success', duration = 5000) {
+                // Remove existing notifications
+                const existingNotifications = document.querySelectorAll('.custom-notification');
+                existingNotifications.forEach(notification => {
+                    notification.style.transform = 'translateX(400px)';
+                    setTimeout(() => notification.remove(), 300);
+                });
+
+                // Create new notification
+                const notification = document.createElement('div');
+                notification.className = `custom-notification notification-${type}`;
+                
+                // Icon based on type
+                let icon = 'check-circle';
+                switch(type) {
+                    case 'error':
+                        icon = 'exclamation-circle';
+                        break;
+                    case 'warning':
+                        icon = 'exclamation-triangle';
+                        break;
+                    case 'info':
+                        icon = 'info-circle';
+                        break;
+                    default:
+                        icon = 'check-circle';
+                }
+                
+                notification.innerHTML = `
+                    <i class="fas fa-${icon}"></i>
+                    <span>${message}</span>
+                    <button class="notification-close" type="button">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                // Add to document
+                document.body.appendChild(notification);
+                
+                // Position the notification (stacking)
+                setTimeout(() => {
+                    const notifications = document.querySelectorAll('.custom-notification');
+                    let topPosition = 20;
+                    
+                    notifications.forEach((notif, index) => {
+                        if (index === 0) {
+                            notif.style.top = `${topPosition}px`;
+                        } else {
+                            const prevNotif = notifications[index - 1];
+                            const prevNotifHeight = prevNotif.offsetHeight;
+                            const prevNotifTop = parseInt(prevNotif.style.top);
+                            notif.style.top = `${prevNotifTop + prevNotifHeight + 10}px`;
+                        }
+                    });
+                    
+                    // Show notification
+                    setTimeout(() => {
+                        notification.classList.add('show');
+                    }, 10);
+                }, 10);
+                
+                // Close button functionality
+                notification.querySelector('.notification-close').addEventListener('click', () => {
+                    notification.style.transform = 'translateX(400px)';
+                    setTimeout(() => notification.remove(), 300);
+                });
+                
+                // Auto remove after duration
+                if (duration > 0) {
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.style.transform = 'translateX(400px)';
+                            setTimeout(() => notification.remove(), 300);
+                        }
+                    }, duration);
+                }
+                
+                return notification;
+            }
+
+            // Check for TempData success message
+            var tempDataSuccess = '@TempData["SuccessMessage"]';
+            if (tempDataSuccess && tempDataSuccess !== '') {
+                showNotification(tempDataSuccess, 'success', 4000);
+            }
+            
+            // Check for TempData error message
+            var tempDataError = '@TempData["Error"]';
+            if (tempDataError && tempDataError !== '') {
+                showNotification(tempDataError, 'error', 5000);
+            }
+
+            // Variables
+            var productsCache = [];
+            var categoriesCache = [];
+            var selectedProducts = new Set();
+            var rowCounter = 0;
+            var modalSelectedProducts = new Set();
+
+            // Initialize
+            loadProductsAndCategories();
+
+            // ============================================
+            // EVENT LISTENERS
+            // ============================================
+
+            $('#btnAddRow').on('click', function() {
+                addNewRow(false);
+            });
+
+            $('#btnAddMultiple').on('click', function(e) {
+                e.preventDefault();
+                console.log("Add Multiple Products clicked - CUSTOM MODAL");
+
+                // Clear and prepare modal
+                modalSelectedProducts.clear();
+                $('#selectedCount').text('0');
+                $('#selectAllProducts').prop('checked', false);
+                $('#productSearch').val('');
+                $('#categoryFilter').val('');
+
+                // Populate data
+                populateCategoriesFilter();
+                populateProductSelectionTable();
+
+                // Show custom modal
+                $('#productSelectionModal').show();
+
+                // Focus on search in modal (for modal only)
+                setTimeout(function() {
+                    $('#productSearch').focus();
+                }, 100);
+            });
+
+            // Close custom modal buttons
+            $('#closeCustomModal, #cancelCustomModal').on('click', function() {
+                $('#productSelectionModal').hide();
+            });
+
+            // NEW: Close when clicking outside the modal content
+            $('#productSelectionModal').on('click', function(e) {
+                if (e.target === this) {
+                    $(this).hide();
+                }
+            });
+
+            // Remove row
+            $(document).on('click', '.btn-remove-row', function(e) {
+                e.preventDefault();
+                var row = $(this).closest('tr');
+                var productId = row.find('.product-select').val();
+
+                if (productId) {
+                    selectedProducts.delete(productId);
+                }
+
+                row.remove();
+                updateRowNumbers();
+
+                // If no rows left after removal, add a new empty one
+                if ($('#currentPageRows tr').length === 0) {
+                    addNewRow(true);
+                }
+                
+                // Show info notification
+                showNotification('Item removed from adjustment list.', 'info', 2000);
+            });
+
+            // Product selection change - SIMPLE DROPDOWN
+            $(document).on('change', '.product-select', function() {
+                var row = $(this).closest('tr');
+                var productId = $(this).val();
+                var previousProductId = row.data('previous-product');
+
+                if (previousProductId) {
+                    selectedProducts.delete(previousProductId);
+                }
+
+                if (productId && productId !== '') {
+                    selectedProducts.add(productId);
+                    row.data('previous-product', productId);
+                    enableRowControls(row);
+
+                    var product = productsCache.find(p => p.productID === productId);
+                    if (product) {
+                        updateRowWithProduct(row, product);
+                    }
+                } else {
+                    disableRowControls(row);
+                    row.find('.category-value').text('-');
+                    row.find('.stock-number').text('-');
+                    row.find('.sa-after-input').val('');
+                    row.find('.sa-qty-input').val('');
+                }
+            });
+
+            // Quantity input change
+            $(document).on('input', '.sa-qty-input', function() {
+                var row = $(this).closest('tr');
+                calculateAfterFromQuantity(row);
+            });
+
+            // After input change
+            $(document).on('input', '.sa-after-input', function() {
+                var row = $(this).closest('tr');
+                calculateQuantityFromAfter(row);
+            });
+
+            // Type radio button change - FIXED VERSION
+            $(document).on('change', '.type-radio', function() {
+                var row = $(this).closest('tr');
+                var selectedValue = $(this).val();
+                
+                // Remove all selection classes first
+                row.find('.compact-type-selector label').removeClass('incoming-selected outgoing-selected');
+                
+                // Add class to the selected label
+                if (selectedValue === 'Incoming') {
+                    row.find('input[value="Incoming"]').closest('label').addClass('incoming-selected');
+                } else if (selectedValue === 'Outgoing') {
+                    row.find('input[value="Outgoing"]').closest('label').addClass('outgoing-selected');
+                }
+                
+                // Recalculate
+                calculateAfterFromQuantity(row);
+            });
+
+            // QUANTITY + Button click
+            $(document).on('click', '.increment-btn:not(:disabled)', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                var row = $(this).closest('tr');
+                var input = row.find('.sa-qty-input');
+                var currentValue = parseInt(input.val()) || 0;
+                var max = 9999;
+
+                if (currentValue < max) {
+                    input.val(currentValue + 1).trigger('input').focus().select();
+                }
+            });
+
+            // QUANTITY - Button click
+            $(document).on('click', '.decrement-btn:not(:disabled)', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                var row = $(this).closest('tr');
+                var input = row.find('.sa-qty-input');
+                var currentValue = parseInt(input.val()) || 0;
+                var min = 1;
+
+                if (currentValue > min) {
+                    input.val(currentValue - 1).trigger('input').focus().select();
+                }
+            });
+
+            // AFTER STOCK + Button click
+            $(document).on('click', '.increment-after-btn:not(:disabled)', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                var row = $(this).closest('tr');
+                var input = row.find('.sa-after-input');
+                var currentValue = parseInt(input.val()) || 0;
+                var max = 9999;
+
+                if (currentValue < max) {
+                    input.val(currentValue + 1).trigger('input').focus().select();
+                }
+            });
+
+            // AFTER STOCK - Button click
+            $(document).on('click', '.decrement-after-btn:not(:disabled)', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                var row = $(this).closest('tr');
+                var input = row.find('.sa-after-input');
+                var currentValue = parseInt(input.val()) || 0;
+                var min = 0;
+
+                if (currentValue > min) {
+                    input.val(currentValue - 1).trigger('input').focus().select();
+                }
+            });
+
+            // Form submission - enhanced
+            $('#stockAdjustmentForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                // Clear any previous validation
+                $('.is-invalid').removeClass('is-invalid');
+                $('.sa-validation-message').text('');
+                
+                // Validate form
+                if (!validateForm()) {
+                    // Scroll to first error
+                    var firstError = $('.is-invalid').first();
+                    if (firstError.length) {
+                        $('html, body').animate({
+                            scrollTop: firstError.offset().top - 100
+                        }, 500);
+                    }
+                    
+                    // Show warning notification
+                    showNotification('Please fix the form errors before submitting.', 'warning', 3000);
+                    return false;
+                }
+                
+                // Disable submit button to prevent double submission
+                var submitBtn = $('#submitBtn');
+                var originalText = submitBtn.find('span').text();
+                var originalIcon = submitBtn.find('i').attr('class');
+                
+                submitBtn.prop('disabled', true);
+                submitBtn.find('span').text('Creating...');
+                submitBtn.find('i').attr('class', 'fas fa-spinner fa-spin');
+                
+                // Show info notification
+                showNotification('Creating stock adjustment...', 'info', 2000);
+                
+                // Submit the form
+                setTimeout(() => {
+                    $(this).off('submit').submit();
+                }, 100);
+            });
+
+            // ============================================
+            // MODAL SPECIFIC EVENT LISTENERS
+            // ============================================
+
+            // Select all checkbox in modal
+            $('#selectAllProducts').on('change', function() {
+                var isChecked = $(this).is(':checked');
+                $('.product-checkbox').prop('checked', isChecked);
+
+                if (isChecked) {
+                    $('#productSelectionBody tr').each(function() {
+                        var productId = $(this).data('product-id');
+                        if (productId) {
+                            modalSelectedProducts.add(productId);
+                            $(this).addClass('selected');
+                        }
+                    });
+                } else {
+                    modalSelectedProducts.clear();
+                    $('#productSelectionBody tr').removeClass('selected');
+                }
+
+                $('#selectedCount').text(modalSelectedProducts.size);
+            });
+
+            // Product checkbox change in modal
+            $(document).on('change', '.product-checkbox', function() {
+                var productId = $(this).val();
+                var row = $(this).closest('tr');
+
+                if ($(this).is(':checked')) {
+                    modalSelectedProducts.add(productId);
+                    row.addClass('selected');
+                } else {
+                    modalSelectedProducts.delete(productId);
+                    row.removeClass('selected');
+                    $('#selectAllProducts').prop('checked', false);
+                }
+
+                $('#selectedCount').text(modalSelectedProducts.size);
+            });
+
+            // Search in modal
+            $('#productSearch').on('keyup', function() {
+                populateProductSelectionTable();
+            });
+
+            // Category filter in modal
+            $('#categoryFilter').on('change', function() {
+                populateProductSelectionTable();
+            });
+
+            // ============================================
+            // RESET FILTERS BUTTON
+            // ============================================
+
+            $('#resetFiltersBtn').on('click', function() {
+                console.log("Reset filters clicked");
+
+                // Clear search input
+                $('#productSearch').val('');
+
+                // Reset category filter to "All Categories"
+                $('#categoryFilter').val('');
+
+                // Clear all checkboxes
+                $('.product-checkbox').prop('checked', false);
+                $('#selectAllProducts').prop('checked', false);
+
+                // Clear modal selections
+                modalSelectedProducts.clear();
+                $('#selectedCount').text('0');
+
+                // Remove selected class from rows
+                $('#productSelectionBody tr').removeClass('selected');
+
+                // Repopulate table with all products
+                populateProductSelectionTable();
+
+                // Focus on search input for convenience
+                $('#productSearch').focus();
+            });
+
+            // Add selected products button
+            $('#btnAddSelectedProducts').on('click', function() {
+                if (modalSelectedProducts.size === 0) {
+                    showNotification('Please select at least one product.', 'warning', 3000);
+                    return;
+                }
+
+                var addedCount = 0;
+                modalSelectedProducts.forEach(function(productId) {
+                    if (!selectedProducts.has(productId)) {
+                        var product = productsCache.find(p => p.productID === productId);
+                        if (product) {
+                            addNewRowForProduct(product);
+                            addedCount++;
+                        }
+                    }
+                });
+
+                // Hide modal
+                $('#productSelectionModal').hide();
+
+                // Clear selections
+                modalSelectedProducts.clear();
+                
+                // Show success notification
+                if (addedCount > 0) {
+                    showNotification(`Added ${addedCount} product(s) to adjustment list.`, 'success', 3000);
+                }
+            });
+
+            // ============================================
+            // MAIN FUNCTIONS
+            // ============================================
+
+            function loadProductsAndCategories() {
+                console.log("Loading products...");
+
+                $.ajax({
+                    url: '@Url.Action("GetProductsForAdjustment", "InventoryManagement")',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(data) {
+                        productsCache = data || [];
+                        console.log(`Loaded ${productsCache.length} products`);
+
+                        categoriesCache = [...new Set(productsCache
+                            .map(p => p.categoryName)
+                            .filter(c => c))];
+
+                        addNewRow(true);
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("Failed to load products:", error);
+                        showNotification('Failed to load products. Please refresh the page.', 'error', 5000);
+                        addNewRow(true);
+                    }
+                });
+            }
+
+            function addNewRow(isInitial) {
+                var index = rowCounter++;
+                var rowCount = $('#currentPageRows tr').length;
+                var isFirstRow = rowCount === 0;
+
+                var newRow = `
+                    <tr data-index="${index}">
+                        <td class="no-column text-center">${rowCount + 1}</td>
+                        <td class="text-center">
+                            <select name="Items[${index}].ProductID"
+                                    class="product-select simple-dropdown form-control ${isFirstRow ? 'is-initial' : ''}"
+                                    data-index="${index}"
+                                    ${isFirstRow ? 'autofocus' : ''}
+                                    required>
+                                <option value="">Select Product</option>
+                                ${productsCache.filter(p => !selectedProducts.has(p.productID))
+                                    .map(p => `<option value="${p.productID}">${p.productName}</option>`)
+                                    .join('')}
+                            </select>
+                            <span class="sa-validation-message" id="productError-${index}"></span>
+                        </td>
+                        <td class="text-center">
+                            <span class="category-value">-</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="current-stock-display">
+                                <span class="stock-number">-</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="compact-type-selector">
+                                <label class="input-disabled">
+                                    <input type="radio" name="Items[${index}].Type" value="Incoming"
+                                           class="type-radio" disabled />
+                                    <span>In</span>
+                                </label>
+                                <label class="input-disabled">
+                                    <input type="radio" name="Items[${index}].Type" value="Outgoing"
+                                           class="type-radio" disabled />
+                                    <span>Out</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="quantity-input-wrapper">
+                                <input type="text" name="Items[${index}].QuantityChange"
+                                       class="form-control compact-input sa-qty-input input-disabled"
+                                       value="" required disabled />
+                                <button type="button" class="quantity-btn decrement-btn input-disabled" disabled>
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <button type="button" class="quantity-btn increment-btn input-disabled" disabled>
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <span class="sa-validation-message" id="quantityError-${index}"></span>
+                        </td>
+                        <td class="text-center">
+                            <div class="after-input-wrapper">
+                                <input type="text"
+                                       class="form-control compact-input sa-after-input input-disabled"
+                                       disabled />
+                                <button type="button" class="after-btn decrement-after-btn input-disabled" disabled>
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <button type="button" class="after-btn increment-after-btn input-disabled" disabled>
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <input type="text" name="Items[${index}].TransactionName"
+                                   class="form-control compact-input name-input input-disabled"
+                                   placeholder="Transaction Name" required disabled />
+                            <span class="sa-validation-message" id="nameError-${index}"></span>
+                        </td>
+                        <td class="text-center">
+                            <textarea name="Items[${index}].Description"
+                                      class="form-control compact-textarea description-input input-disabled"
+                                      placeholder="Description" rows="1" disabled></textarea>
+                        </td>
+                        <td class="text-center">
+                            <!-- Remove button will be shown/hidden by updateRowNumbers() -->
+                            <div class="action-buttons">
+                                <button type="button" class="btn-remove-row" title="Remove">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+
+                $('#currentPageRows').append(newRow);
+                updateRowNumbers(); // This will correctly hide/show remove buttons
+            }
+
+            function addNewRowForProduct(product) {
+                var index = rowCounter++;
+                var rowCount = $('#currentPageRows tr').length;
+
+                selectedProducts.add(product.productID);
+
+                var newRow = `
+                    <tr data-index="${index}" data-product-id="${product.productID}">
+                        <td class="no-column text-center">${rowCount + 1}</td>
+                        <td class="text-center">
+                            <select name="Items[${index}].ProductID"
+                                    class="product-select simple-dropdown form-control"
+                                    data-index="${index}"
+                                    required>
+                                <option value="">Select Product</option>
+                                ${productsCache.filter(p => !selectedProducts.has(p.productID) || p.productID === product.productID)
+                                    .map(p => `<option value="${p.productID}" ${p.productID === product.productID ? 'selected' : ''}>
+                                              ${p.productName}</option>`)
+                                    .join('')}
+                            </select>
+                            <span class="sa-validation-message" id="productError-${index}"></span>
+                        </td>
+                        <td class="text-center">
+                            <span class="category-value">${product.categoryName || '-'}</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="current-stock-display">
+                                <span class="stock-number">${product.stockQuantity || 0}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="compact-type-selector">
+                                <label class="incoming-selected">
+                                    <input type="radio" name="Items[${index}].Type" value="Incoming"
+                                           checked class="type-radio" />
+                                    <span>In</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="Items[${index}].Type" value="Outgoing" class="type-radio" />
+                                    <span>Out</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="quantity-input-wrapper">
+                                <input type="text" name="Items[${index}].QuantityChange"
+                                       class="form-control compact-input sa-qty-input"
+                                       value="1" required />
+                                <button type="button" class="quantity-btn decrement-btn">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <button type="button" class="quantity-btn increment-btn">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <span class="sa-validation-message" id="quantityError-${index}"></span>
+                        </td>
+                        <td class="text-center">
+                            <div class="after-input-wrapper">
+                                <input type="text"
+                                       class="form-control compact-input sa-after-input"
+                                       value="${(product.stockQuantity || 0) + 1}" />
+                                <button type="button" class="after-btn decrement-after-btn">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <button type="button" class="after-btn increment-after-btn">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <input type="text" name="Items[${index}].TransactionName"
+                                   class="form-control compact-input name-input"
+                                   value="${product.productName} Adjustment" required />
+                            <span class="sa-validation-message" id="nameError-${index}"></span>
+                        </td>
+                        <td class="text-center">
+                            <textarea name="Items[${index}].Description"
+                                      class="form-control compact-textarea description-input"
+                                      placeholder="Description" rows="1"></textarea>
+                        </td>
+                        <td class="text-center">
+                            <!-- Remove button will be shown/hidden by updateRowNumbers() -->
+                            <div class="action-buttons">
+                                <button type="button" class="btn-remove-row" title="Remove">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+
+                $('#currentPageRows').append(newRow);
+                updateRowNumbers(); // This will show/hide remove buttons based on total row count
+            }
+
+            function updateRowWithProduct(row, product) {
+                row.find('.category-value').text(product.categoryName || '-');
+                row.find('.stock-number').text(product.stockQuantity || 0);
+                row.find('.sa-after-input').val(product.stockQuantity || 0);
+
+                if (!row.find('.name-input').val()) {
+                    row.find('.name-input').val(product.productName + ' Adjustment');
+                }
+
+                var type = row.find('.type-radio:checked').val();
+                if (!type) {
+                    row.find('input[value="Incoming"]').prop('checked', true).trigger('change');
+                }
+                if (!row.find('.sa-qty-input').val() || row.find('.sa-qty-input').val() === '') {
+                    row.find('.sa-qty-input').val(1);
+                }
+                calculateAfterFromQuantity(row);
+            }
+
+            function enableRowControls(row) {
+                row.find('.type-radio').prop('disabled', false);
+                row.find('.sa-qty-input, .sa-after-input, .name-input, .description-input')
+                    .prop('disabled', false)
+                    .removeClass('input-disabled');
+
+                row.find('.increment-btn, .decrement-btn, .increment-after-btn, .decrement-after-btn')
+                    .prop('disabled', false)
+                    .removeClass('input-disabled');
+                
+                // Remove disabled class from type selector labels
+                row.find('.compact-type-selector label').removeClass('input-disabled');
+                
+                // Set default to Incoming if nothing selected
+                if (!row.find('.type-radio:checked').val()) {
+                    row.find('input[value="Incoming"]').prop('checked', true);
+                }
+                
+                // Trigger change to update colors
+                row.find('.type-radio:checked').trigger('change');
+            }
+
+            function disableRowControls(row) {
+                row.find('.type-radio').prop('disabled', true);
+                row.find('.sa-qty-input, .sa-after-input, .name-input, .description-input')
+                    .prop('disabled', true)
+                    .addClass('input-disabled');
+
+                row.find('.increment-btn, .decrement-btn, .increment-after-btn, .decrement-after-btn')
+                    .prop('disabled', true)
+                    .addClass('input-disabled');
+                    
+                // Add disabled class to type selector labels
+                row.find('.compact-type-selector label').addClass('input-disabled');
+                
+                // Remove selection classes
+                row.find('.compact-type-selector label').removeClass('incoming-selected outgoing-selected');
+            }
+
+            function calculateAfterFromQuantity(row) {
+                var currentStock = parseInt(row.find('.stock-number').text()) || 0;
+                var quantity = parseInt(row.find('.sa-qty-input').val()) || 0;
+                var type = row.find('.type-radio:checked').val();
+
+                if (quantity > 0) {
+                    var after = type === 'Incoming' ?
+                        currentStock + quantity :
+                        Math.max(0, currentStock - quantity);
+                    row.find('.sa-after-input').val(after);
+                } else {
+                    row.find('.sa-after-input').val(currentStock);
+                }
+            }
+
+            function calculateQuantityFromAfter(row) {
+                var currentStock = parseInt(row.find('.stock-number').text()) || 0;
+                var after = parseInt(row.find('.sa-after-input').val()) || currentStock;
+
+                if (after !== currentStock) {
+                    var quantity = Math.abs(after - currentStock);
+                    row.find('.sa-qty-input').val(quantity);
+
+                    if (after > currentStock) {
+                        row.find('input[value="Incoming"]').prop('checked', true).trigger('change');
+                    } else if (after < currentStock) {
+                        row.find('input[value="Outgoing"]').prop('checked', true).trigger('change');
+                    }
+                } else {
+                    row.find('.sa-qty-input').val('');
+                }
+            }
+
+            function updateRowNumbers() {
+                var rowCount = $('#currentPageRows tr').length;
+                
+                $('#currentPageRows tr').each(function(index) {
+                    $(this).find('.no-column').text(index + 1);
+                    
+                    // Update all name attributes with new index
+                    $(this).find('[name]').each(function() {
+                        var name = $(this).attr('name');
+                        if (name && name.includes('Items[')) {
+                            var newName = name.replace(/Items\[\d+\]/, 'Items[' + index + ']');
+                            $(this).attr('name', newName);
+                        }
+                    });
+                    
+                    // Update all ID attributes
+                    $(this).find('[id]').each(function() {
+                        var id = $(this).attr('id');
+                        if (id && (id.includes('productError-') || id.includes('quantityError-') || id.includes('nameError-'))) {
+                            var parts = id.split('-');
+                            var newId = parts[0] + '-' + index;
+                            $(this).attr('id', newId);
+                        }
+                    });
+                    
+                    // Update data-index attribute
+                    $(this).attr('data-index', index);
+                });
+                
+                // Show/hide remove buttons - always show EXCEPT when only 1 row exists
+                if (rowCount <= 1) {
+                    $('.btn-remove-row').hide();
+                } else {
+                    $('.btn-remove-row').show();
+                }
+            }
+
+            // ============================================
+            // MODAL FUNCTIONS
+            // ============================================
+
+            function populateCategoriesFilter() {
+                console.log("Populating categories filter");
+                if (!productsCache || productsCache.length === 0) {
+                    console.warn("No products loaded yet");
+                    return;
+                }
+
+                var categories = [...new Set(productsCache.map(p => p.categoryName).filter(c => c))];
+                var html = '<option value="">All Categories</option>';
+
+                categories.forEach(function(category) {
+                    html += `<option value="${category}">${category}</option>`;
+                });
+
+                $('#categoryFilter').html(html);
+            }
+
+            function populateProductSelectionTable() {
+                console.log("Populating product selection table");
+                if (!productsCache || productsCache.length === 0) {
+                    console.warn("No products loaded");
+                    $('#productSelectionBody').html('<tr><td colspan="5" style="text-align: center; padding: 20px; color: #666;">No products available</td></tr>');
+                    return;
+                }
+
+                var searchTerm = $('#productSearch').val().toLowerCase();
+                var categoryFilter = $('#categoryFilter').val();
+
+                var filteredProducts = productsCache.filter(function(product) {
+                    // Skip already selected products
+                    if (selectedProducts.has(product.productID)) {
+                        return false;
+                    }
+
+                    // Search filter (only for modal)
+                    if (searchTerm) {
+                        var searchIn = (product.productName + ' ' + product.productID).toLowerCase();
+                        if (!searchIn.includes(searchTerm)) {
+                            return false;
+                        }
+                    }
+
+                    // Category filter (only for modal)
+                    if (categoryFilter && product.categoryName !== categoryFilter) {
+                        return false;
+                    }
+
+                    return true;
+                });
+
+                var html = '';
+                filteredProducts.forEach(function(product) {
+                    var stockClass = getStockClass(product.stockQuantity);
+                    var isSelected = modalSelectedProducts.has(product.productID);
+
+                    html += `
+                        <tr data-product-id="${product.productID}" class="${isSelected ? 'selected' : ''}" style="border-bottom: 1px solid #E0D6CC;">
+                            <td style="padding: 10px; text-align: center; vertical-align: middle;">
+                                <input type="checkbox" class="product-checkbox"
+                                       value="${product.productID}"
+                                       ${isSelected ? 'checked' : ''}
+                                       style="transform: scale(1.1); cursor: pointer;">
+                            </td>
+                            <td style="padding: 10px; vertical-align: middle;">
+                                <strong style="display: block; margin-bottom: 2px; color: #333; font-size: 0.9rem;">${product.productName}</strong>
+                                <small style="color: #666; font-size: 0.8rem;">ID: ${product.productID}</small>
+                            </td>
+                            <td style="padding: 10px; vertical-align: middle; color: #555; font-size: 0.9rem;">${product.categoryName || '-'}</td>
+                            <td style="padding: 10px; text-align: center; vertical-align: middle; font-weight: 600; color: #333; font-size: 0.9rem;">${product.stockQuantity}</td>
+                            <td style="padding: 10px; text-align: center; vertical-align: middle;">
+                                <span class="stock-badge ${stockClass}">
+                                    ${getStockStatus(product.stockQuantity)}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                if (html === '') {
+                    html = '<tr><td colspan="5" style="text-align: center; padding: 20px; color: #666; font-size: 0.9rem;">No products found</td></tr>';
+                }
+
+                $('#productSelectionBody').html(html);
+            }
+
+            function getStockStatus(stock) {
+                if (stock <= 0) return 'Out';
+                if (stock < 10) return 'Low';
+                return 'Good';
+            }
+
+            function getStockClass(stock) {
+                if (stock <= 0) return 'stock-out';
+                if (stock < 10) return 'stock-low';
+                return 'stock-healthy';
+            }
+
+            function validateForm() {
+                var isValid = true;
+                var validItemsCount = 0;
+                
+                $('.sa-validation-message').text('');
+                $('.form-control').removeClass('is-invalid');
+                $('.product-select').removeClass('is-invalid');
+                $('.compact-type-selector').removeClass('is-invalid');
+                
+                // First pass: Check for empty rows (no product selected)
+                var rowsWithProducts = 0;
+                $('#currentPageRows tr').each(function(index) {
+                    var productId = $(this).find('.product-select').val();
+                    if (productId && productId.trim() !== '') {
+                        rowsWithProducts++;
+                    }
+                });
+                
+                if (rowsWithProducts === 0) {
+                    showNotification('❌ Please add at least one product for adjustment.', 'error', 4000);
+                    isValid = false;
+                    return false;
+                }
+                
+                // Second pass: Validate each row with product
+                $('#currentPageRows tr').each(function(index) {
+                    var productId = $(this).find('.product-select').val();
+                    
+                    if (productId && productId.trim() !== '') {
+                        validItemsCount++;
+                        
+                        // Validate product selection
+                        if (!productId || productId === '') {
+                            $(this).find('.product-select').addClass('is-invalid');
+                            $(`#productError-${index}`).text('Product selection is required');
+                            isValid = false;
+                        }
+                        
+                        // Validate quantity/after stock
+                        var quantity = $(this).find('.sa-qty-input').val();
+                        var after = $(this).find('.sa-after-input').val();
+                        var name = $(this).find('.name-input').val();
+                        var currentStock = parseInt($(this).find('.stock-number').text()) || 0;
+                        var type = $(this).find('.type-radio:checked').val();
+                        
+                        // Check if either quantity or after is provided
+                        if ((!quantity || quantity === '' || quantity === '0') && (!after || after === '' || after === '0')) {
+                            $(this).find('.sa-qty-input').addClass('is-invalid');
+                            $(this).find('.sa-after-input').addClass('is-invalid');
+                            $(`#quantityError-${index}`).text('Enter quantity change OR target stock');
+                            isValid = false;
+                        } else {
+                            // Validate quantity if provided
+                            if (quantity && quantity !== '' && quantity !== '0') {
+                                var qtyNum = parseInt(quantity);
+                                if (isNaN(qtyNum) || qtyNum <= 0) {
+                                    $(this).find('.sa-qty-input').addClass('is-invalid');
+                                    $(`#quantityError-${index}`).text('Quantity must be a positive number');
+                                    isValid = false;
+                                } else if (type === 'Outgoing' && qtyNum > currentStock) {
+                                    $(this).find('.sa-qty-input').addClass('is-invalid');
+                                    $(`#quantityError-${index}`).text(`Only ${currentStock} available for deduction`);
+                                    isValid = false;
+                                }
+                            }
+                            
+                            // Validate after stock if provided
+                            if (after && after !== '' && after !== '0') {
+                                var afterNum = parseInt(after);
+                                if (isNaN(afterNum) || afterNum < 0) {
+                                    $(this).find('.sa-after-input').addClass('is-invalid');
+                                    $(`#quantityError-${index}`).text('Invalid target stock');
+                                    isValid = false;
+                                }
+                            }
+                        }
+                        
+                        // Validate transaction name
+                        if (!name || name.trim() === '') {
+                            $(this).find('.name-input').addClass('is-invalid');
+                            $(`#nameError-${index}`).text('Transaction name is required');
+                            isValid = false;
+                        }
+                        
+                        // Validate transaction type
+                        if (!type) {
+                            $(this).find('.compact-type-selector').addClass('is-invalid');
+                            $(`#quantityError-${index}`).text('Select transaction type (In/Out)');
+                            isValid = false;
+                        }
+                    }
+                });
+                
+                // Final check: Must have at least one valid item
+                if (validItemsCount === 0) {
+                    showNotification('❌ Please add at least one valid product with adjustment details.', 'error', 4000);
+                    isValid = false;
+                }
+                
+                return isValid;
+            }
+        });
+    </script>
+}

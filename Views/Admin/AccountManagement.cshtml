@@ -1,0 +1,577 @@
+﻿@model Mini_Project.Models.AccountManagementViewModel
+@{
+    ViewData["Title"] = "Account Management";
+    Layout = "_AdminLayout";
+}
+
+<link rel="stylesheet" href="~/css/accountManagement.css">
+
+<!-- ADD THIS HIDDEN INPUT FOR ANTI-FORGERY TOKEN -->
+@Html.AntiForgeryToken()
+
+<!-- Success Message -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div id="tempDataAlert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; padding: 1rem 1.5rem; border-radius: 8px; border: 2px solid #10B981; font-family: 'Playfair Display', serif; font-weight: 600; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); transform: translateX(400px); transition: transform 0.3s ease; backdrop-filter: blur(10px); background: #D1FAE5; color: #047857; margin-bottom: 10px;">
+        <i class="fas fa-check-circle" style="color: #047857;"></i>
+        <span>@TempData["SuccessMessage"]</span>
+    </div>
+
+    <script>
+        // Function to position notification in stack
+        function positionNotificationStack() {
+            const allNotifications = document.querySelectorAll('[id^="tempDataAlert"]');
+            let topPosition = 20;
+
+            allNotifications.forEach(notification => {
+                notification.style.top = topPosition + 'px';
+                topPosition += notification.offsetHeight + 10; // Add margin between notifications
+            });
+        }
+
+        // Show the notification with slide-in animation
+        setTimeout(function() {
+            const alert = document.getElementById('tempDataAlert');
+            if (alert) {
+                alert.style.transform = 'translateX(0)';
+                // Position it in the stack
+                positionNotificationStack();
+            }
+        }, 100);
+
+        // Auto-dismiss the TempData alert after 4 seconds
+        setTimeout(function() {
+            const alert = document.getElementById('tempDataAlert');
+            if (alert) {
+                alert.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    alert.remove();
+                    // Re-position remaining notifications after removal
+                    positionNotificationStack();
+                }, 300);
+            }
+        }, 4000);
+    </script>
+}
+<div class="main-content-container">
+    <!-- ========== HEADER ========== -->
+    <div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap " style="margin-bottom:20px">
+            <div>
+                <h1 class="admin-page-title"><i class="fas fa-users-cog me-2"></i>Account Management</h1>
+                <p>Real-time management of staff accounts</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="@Url.Action("CreateStaff")" class="btn-admin btn-admin-primary">
+                    <i class="fas fa-user-plus"></i> Add New Staff
+                </a>
+                <button class="btn-admin btn-admin-outline" id="refreshData">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== CHROME-LIKE TABS ========== -->
+    <div class="chrome-tabs-container">
+        <div class="chrome-tabs">
+            <div class="chrome-tab active" data-tab="staff">
+                <i class="fas fa-user-tie me-2"></i>Staff Accounts
+            </div>
+            <div class="chrome-tab" data-tab="customer">
+                <i class="fas fa-user-friends me-2"></i>Customer Accounts
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== STAFF TAB CONTENT ========== -->
+    <div class="chrome-tab-content active" id="staffTab">
+        <div class="tab-content-section">
+            <!-- Staff Statistics -->
+            <div class="tab-stats-grid" id="staffStats">
+                <div class="tab-stat-card">
+                    <div class="stat-icon-container" style="background: linear-gradient(135deg, var(--paper-accent) 0%, var(--paper-dark) 100%); color: white;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="tab-stat-number" id="totalStaffCount">@Model.TotalStaffCount</span>
+                        <span class="tab-stat-label">Total Staff</span>
+                    </div>
+                </div>
+                <div class="tab-stat-card">
+                    <div class="stat-icon-container" style="background: linear-gradient(135deg, #10b981 0%, #047857 100%); color: white;">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="tab-stat-number" id="activeStaffCount">@Model.ActiveStaffCount</span>
+                        <span class="tab-stat-label">Active Staff</span>
+                    </div>
+                </div>
+                <div class="tab-stat-card">
+                    <div class="stat-icon-container" style="background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%); color: white;">
+                        <i class="fas fa-user-slash"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="tab-stat-number" id="inactiveStaffCount">@Model.InactiveStaffCount</span>
+                        <span class="tab-stat-label">Inactive Staff</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simplified Filter Panel -->
+            <div class="simple-filter-panel">
+                <div class="filter-grid-simple">
+                    <div class="realtime-search">
+                        <i class="fas fa-search"></i>
+                        <label class="form-label-admin">Search</label>
+                        <input type="text" class="form-control-admin" id="searchInput" placeholder="Search staff...">
+                    </div>
+
+                    <div>
+                        <label class="form-label-admin">Status</label>
+                        <select class="form-select-admin" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label-admin">Permissions</label>
+                        <select class="form-select-admin" id="permissionFilter">
+                            <option value="all">All Permissions</option>
+                            <option value="Administrator">Administrator</option>
+                            <option value="Default">Default Only</option>
+                            <option value="ProductManagement">Product Management</option>
+                            <option value="InventoryManagement">Inventory Management</option>
+                            <option value="Both">Both Permissions</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label-admin">Sort By</label>
+                        <select class="form-select-admin" id="sortFilter">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="name">Name A-Z</option>
+                        </select>
+                    </div>
+
+                    <div class="view-controls">
+                        <label class="form-label-admin">View:</label>
+                        <button class="view-btn active" data-view="card" title="Card View">
+                            <i class="fas fa-th"></i>
+                            <span>Grid</span>
+                        </button>
+                        <button class="view-btn" data-view="list" title="List View">
+                            <i class="fas fa-list"></i>
+                            <span>List</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Accounts -->
+            <div class="tab-content-header">
+                <h3 class="tab-content-title">Staff Accounts</h3>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p>Loading staff accounts...</p>
+            </div>
+
+            <!-- Results Container -->
+            <div class="results-container" id="accountsContainer">
+                @await Html.PartialAsync("_AccountManagementPartial", Model)
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-container" id="staffPaginationContainer">
+                <div class="page-info" id="pageInfo">Showing 1-10 of @Model.TotalStaffCount staff</div>
+                <div class="admin-pagination" id="pagination">
+                    <!-- Pagination will be generated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== CUSTOMER TAB CONTENT ========== -->
+    <div class="chrome-tab-content" id="customerTab">
+        <div class="tab-content-section">
+            <!-- Customer Statistics -->
+            <div class="tab-stats-grid" id="customerStats">
+                <div class="tab-stat-card">
+                    <div class="stat-icon-container" style="background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%); color: var(--text-dark);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="tab-stat-number" id="totalCustomerCount">@Model.TotalCustomerCount</span>
+                        <span class="tab-stat-label">Total Customers</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simplified Customer Filter Panel -->
+            <div class="simple-filter-panel">
+                <div class="filter-grid-simple">
+                    <div class="realtime-search">
+                        <i class="fas fa-search"></i>
+                        <label class="form-label-admin">Search</label>
+                        <input type="text" class="form-control-admin" id="customerSearchInput" placeholder="Search customers...">
+                    </div>
+
+                    <div>
+                        <label class="form-label-admin">Sort By</label>
+                        <select class="form-select-admin" id="customerSortFilter">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="name">Name A-Z</option>
+                        </select>
+                    </div>
+
+                    <div class="view-controls">
+                        <label class="form-label-admin">View:</label>
+                        <button class="view-btn active" data-view="card" title="Card View">
+                            <i class="fas fa-th"></i>
+                            <span>Grid</span>
+                        </button>
+                        <button class="view-btn" data-view="list" title="List View">
+                            <i class="fas fa-list"></i>
+                            <span>List</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Accounts -->
+            <div class="tab-content-header">
+                <h3 class="tab-content-title">Customer Accounts</h3>
+            </div>
+
+            <!-- Customer Results Container -->
+            <div class="results-container" id="customerAccountsContainer">
+                <!-- Will be loaded via AJAX -->
+            </div>
+
+            <!-- Customer Pagination -->
+            <div class="pagination-container" id="customerPaginationContainer">
+                <div class="page-info" id="customerPageInfo">
+                    Showing 1-10 of @Model.TotalCustomerCount customers
+                </div>
+                <div class="admin-pagination" id="customerPagination">
+                    <!-- Pagination will be generated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="last-updated" id="lastUpdated">
+        Last updated: <span id="updateTime">@DateTime.Now.ToString("HH:mm:ss")</span>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Current state
+        let currentState = {
+            accountType: 'staff',
+            viewType: 'card',
+            search: '',
+            status: '',
+            permission: 'all',
+            sort: 'newest',
+            page: 1,
+            pageSize: 8
+        };
+
+        // DOM elements
+        const elements = {
+            staffTab: document.querySelector('[data-tab="staff"]'),
+            customerTab: document.querySelector('[data-tab="customer"]'),
+            staffTabContent: document.getElementById('staffTab'),
+            customerTabContent: document.getElementById('customerTab'),
+            searchInput: document.getElementById('searchInput'),
+            customerSearchInput: document.getElementById('customerSearchInput'),
+            statusFilter: document.getElementById('statusFilter'),
+            permissionFilter: document.getElementById('permissionFilter'),
+            sortFilter: document.getElementById('sortFilter'),
+            customerSortFilter: document.getElementById('customerSortFilter'),
+            viewButtons: document.querySelectorAll('.view-btn'),
+            accountsContainer: document.getElementById('accountsContainer'),
+            customerAccountsContainer: document.getElementById('customerAccountsContainer'),
+            loadingSpinner: document.getElementById('loadingSpinner'),
+            updateTime: document.getElementById('updateTime'),
+            refreshBtn: document.getElementById('refreshData')
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            loadAccounts();
+        });
+
+        // Event listeners
+        function initializeEventListeners() {
+            // Tab selection
+            elements.staffTab.addEventListener('click', () => switchTab('staff'));
+            elements.customerTab.addEventListener('click', () => switchTab('customer'));
+
+            // Staff filters
+            elements.searchInput.addEventListener('input', debounce(() => {
+                currentState.search = elements.searchInput.value;
+                currentState.page = 1;
+                loadAccounts();
+            }, 500));
+
+            elements.statusFilter.addEventListener('change', () => {
+                currentState.status = elements.statusFilter.value;
+                currentState.page = 1;
+                loadAccounts();
+            });
+
+            elements.permissionFilter.addEventListener('change', () => {
+                currentState.permission = elements.permissionFilter.value;
+                currentState.page = 1;
+                loadAccounts();
+            });
+
+            elements.sortFilter.addEventListener('change', () => {
+                currentState.sort = elements.sortFilter.value;
+                currentState.page = 1;
+                loadAccounts();
+            });
+
+            // Customer filters
+            elements.customerSearchInput.addEventListener('input', debounce(() => {
+                currentState.search = elements.customerSearchInput.value;
+                currentState.page = 1;
+                loadAccounts();
+            }, 500));
+
+            elements.customerSortFilter.addEventListener('change', () => {
+                currentState.sort = elements.customerSortFilter.value;
+                currentState.page = 1;
+                loadAccounts();
+            });
+
+            // View controls
+            elements.viewButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    elements.viewButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentState.viewType = this.getAttribute('data-view');
+                    currentState.page = 1;
+                    loadAccounts();
+                });
+            });
+
+            // Refresh button
+            elements.refreshBtn.addEventListener('click', function() {
+                currentState.page = 1;
+                loadAccounts();
+            });
+        }
+
+        // Switch tabs
+        function switchTab(tab) {
+            currentState.accountType = tab;
+            currentState.page = 1;
+            currentState.search = '';
+            currentState.status = '';
+            currentState.permission = 'all';
+            currentState.sort = 'newest';
+
+            // Update UI
+            document.querySelectorAll('.chrome-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.chrome-tab-content').forEach(c => c.classList.remove('active'));
+
+            elements.staffTab.classList.toggle('active', tab === 'staff');
+            elements.customerTab.classList.toggle('active', tab === 'customer');
+            elements.staffTabContent.classList.toggle('active', tab === 'staff');
+            elements.customerTabContent.classList.toggle('active', tab === 'customer');
+
+            // Reset filters based on tab
+            if (tab === 'staff') {
+                elements.searchInput.value = '';
+                elements.statusFilter.value = '';
+                elements.permissionFilter.value = 'all';
+                elements.sortFilter.value = 'newest';
+            } else {
+                elements.customerSearchInput.value = '';
+                elements.customerSortFilter.value = 'newest';
+            }
+
+            loadAccounts();
+        }
+
+        // Load accounts via AJAX
+        async function loadAccounts() {
+            showLoading();
+
+            try {
+                const params = new URLSearchParams({
+                    accountType: currentState.accountType,
+                    viewType: currentState.viewType,
+                    search: currentState.search,
+                    status: currentState.status,
+                    permission: currentState.permission,
+                    sort: currentState.sort,
+                    page: currentState.page,
+                    pageSize: currentState.pageSize
+                });
+
+                const response = await fetch(`@Url.Action("GetAccountsPartial")?${params}`);
+
+                if (response.ok) {
+                    const html = await response.text();
+                    const targetContainer = currentState.accountType === 'staff'
+                        ? elements.accountsContainer
+                        : elements.customerAccountsContainer;
+                    targetContainer.innerHTML = html;
+                    updateLastUpdated();
+
+                    // Update page info
+                    updatePageInfo();
+                    
+                    // Re-attach pagination event listeners
+                    attachPaginationListeners();
+                } else {
+                    throw new Error('Failed to load accounts');
+                }
+            } catch (error) {
+                console.error('Error loading accounts:', error);
+                const targetContainer = currentState.accountType === 'staff'
+                    ? elements.accountsContainer
+                    : elements.customerAccountsContainer;
+                targetContainer.innerHTML = `
+                    <div class="admin-empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h4>Error loading accounts</h4>
+                        <p>Please try refreshing the page</p>
+                        <small class="text-muted">Error: ${error.message}</small>
+                    </div>
+                `;
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Change page
+        function changePage(page) {
+            currentState.page = page;
+            loadAccounts();
+
+            // Scroll to top of results
+            const targetContainer = currentState.accountType === 'staff'
+                ? elements.accountsContainer
+                : elements.customerAccountsContainer;
+            targetContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Attach pagination event listeners
+        function attachPaginationListeners() {
+            // Pagination buttons are now handled by the onclick attributes in the partial view
+            // This function is kept for any additional pagination functionality
+        }
+
+        // Utility functions
+        function showLoading() {
+            elements.loadingSpinner.classList.add('active');
+        }
+
+        function hideLoading() {
+            elements.loadingSpinner.classList.remove('active');
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            elements.updateTime.textContent = now.toLocaleTimeString();
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Account actions - FIXED VERSION
+        function toggleStatus(accountId, accountName, accountType) {
+            if (confirm(`Are you sure you want to change the status for ${accountName}?`)) {
+                // Get the anti-forgery token - SAFE VERSION
+                const tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
+
+                if (!tokenElement) {
+                    console.error("Anti-forgery token not found!");
+                    alert("Security token not found. Please refresh the page and try again.");
+                    return;
+                }
+
+                // Only call ToggleStaffStatus for staff
+                if (accountType === 'staff') {
+                    // Create form data
+                    const formData = new FormData();
+                    formData.append('id', accountId);
+                    formData.append('__RequestVerificationToken', tokenElement.value);
+
+                    fetch('@Url.Action("ToggleStaffStatus")', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            alert(data.message);
+                            loadAccounts(); // Refresh the list
+                        } else {
+                            alert(data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred while updating status.');
+                    });
+                } else {
+                    alert('Customer status cannot be changed here.');
+                }
+            }
+        }
+
+        // Function to update page info
+        function updatePageInfo() {
+            const start = (currentState.page - 1) * currentState.pageSize + 1;
+            const totalDisplayed = Math.min(currentState.page * currentState.pageSize, 
+                currentState.accountType === 'staff' ? 
+                document.getElementById('totalStaffCount')?.textContent || 0 : 
+                document.getElementById('totalCustomerCount')?.textContent || 0);
+            
+            const totalCount = currentState.accountType === 'staff' ? 
+                document.getElementById('totalStaffCount')?.textContent || 0 : 
+                document.getElementById('totalCustomerCount')?.textContent || 0;
+            
+            const pageInfoElement = currentState.accountType === 'staff' ? 
+                document.getElementById('pageInfo') : 
+                document.getElementById('customerPageInfo');
+            
+            if (pageInfoElement) {
+                pageInfoElement.textContent = `Showing ${start}-${totalDisplayed} of ${totalCount} ${currentState.accountType === 'staff' ? 'staff' : 'customers'}`;
+            }
+        }
+
+        // Make functions global for HTML onclick attributes
+        window.toggleStatus = toggleStatus;
+        window.changePage = changePage;
+    </script>
+}

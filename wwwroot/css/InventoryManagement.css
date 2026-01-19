@@ -1,0 +1,7554 @@
+﻿/* ========== CSS VARIABLES (match ProductManagement.css) ========== */
+:root {
+    --cream: #f5ebd8;
+    --vintage-border: #8b5a2b;
+    --paper-accent: #8b5a2b;
+    --text-dark: #2a1800;
+    --row-even: rgba(255, 255, 255, 0.9);
+    --row-odd: rgba(249, 250, 251, 0.9);
+    --row-hover: rgba(212, 183, 140, 0.2);
+    --product-primary: #8b5a2b;
+    --product-accent: #ffc600;
+    --product-success: #10b981;
+    --product-warning: #f59e0b;
+    --product-danger: #dc3545;
+    --product-cream: #f5ebd8;
+    --product-brown: #3A2D1F;
+    --product-dark: #2a1800;
+    --product-light: #e8d5b5;
+}
+
+/* ========================================
+   INVENTORY MANAGEMENT - MATCHING PRODUCT MANAGEMENT
+   ======================================== */
+
+/* ========== MAIN LAYOUT ========== */
+/* FIX: Add padding to account for fixed navbar */
+.admin-main-content {
+    padding: 1rem;
+    padding-top: 80px !important; /* Add extra padding for fixed navbar */
+    animation: fadeIn 0.5s ease-in;
+    text-align: left !important;
+    position: relative;
+    z-index: 1;
+    margin-top: 0 !important;
+}
+
+.admin-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    padding-top: 0px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.admin-section-spacing {
+    margin-top: 2rem;
+}
+
+/* ========== PAGE HEADER - MATCHING PRODUCTS PAGE ========== */
+/* FIX: Ensure header has proper margin and is not hidden */
+.admin-page-header {
+    text-align: left;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    margin-top: 0 !important;
+    position: relative;
+    z-index: 2;
+}
+
+.admin-page-header-between {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin-bottom: 2rem !important;
+    gap: 1rem;
+    position: relative;
+    z-index: 10;
+    padding-top: 10px; /* Add some spacing */
+}
+
+.admin-page-header-left {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    flex: 1 !important;
+    text-align: left !important;
+    position: relative;
+    z-index: 11;
+}
+
+.admin-page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--product-accent);
+    margin-bottom: 0.5rem;
+    line-height: 1.1;
+    text-align: left;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+    .admin-page-title i {
+        font-size: 2.5rem;
+        color: var(--product-accent);
+    }
+
+.admin-page-subtitle {
+    color: var(--product-light) !important;
+    font-size: 1.2rem !important;
+    opacity: 0.9 !important;
+    text-align: left !important;
+    max-width: 800px;
+    margin: 0 !important;
+    font-family: 'Source Serif Pro', serif !important;
+    display: block !important;
+}
+
+.admin-page-actions {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    margin-left: auto !important;
+    position: relative;
+    z-index: 11;
+    gap: 0.75rem; /* Add spacing between buttons */
+}
+
+/* ========== STATS CARDS (EXACT MATCH PRODUCT MANAGEMENT) ========== */
+.product-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.product-stat-card {
+    background: linear-gradient(135deg, #FAF3E6 0%, #E8D3AC 100%);
+    border-radius: 20px;
+    padding: 2rem 1.6rem;
+    border: 3px solid var(--product-primary);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    transition: all 0.3s ease;
+    text-align: center !important;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+    .product-stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+    .product-stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+    }
+
+    .product-stat-card.active {
+        border-color: var(--product-accent);
+        box-shadow: 0 8px 25px rgba(255, 198, 0, 0.3);
+    }
+
+.product-stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--product-primary) 0%, var(--product-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: var(--product-cream);
+    margin: 0 auto 1rem auto;
+    border: 3px solid var(--product-accent);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.product-stat-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem !important;
+    font-weight: 800 !important;
+    color: var(--product-dark);
+    margin-bottom: 0.25rem;
+    line-height: 1;
+}
+
+.product-stat-content p {
+    color: var(--product-dark);
+    opacity: 0.9;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.product-stat-sub {
+    font-size: 1rem;
+    color: #7A5A34;
+    opacity: 0.85;
+    margin-top: 0.5rem;
+    display: block;
+}
+
+/* ========== FILTER CARD ========== */
+.product-filter-card {
+    background: #FAF3E6;
+    border-radius: 18px;
+    padding: 1.8rem;
+    margin-top: 1.5rem;
+    margin-bottom: 2rem;
+    border: 3px solid var(--product-primary);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+    .product-filter-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: .15;
+        pointer-events: none;
+    }
+
+/* ========== FILTER FORM ========== */
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    margin-bottom: 1rem;
+}
+
+.filter-xsmall {
+    min-width: 150px;
+    flex: 1;
+}
+
+.filter-small {
+    min-width: 180px;
+    flex: 1;
+}
+
+.filter-small-select {
+    min-width: 150px;
+    flex: 1;
+}
+
+.filter-medium {
+    min-width: 250px;
+    flex: 2;
+}
+
+.admin-form-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: 'Source Serif Pro', serif;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-size: 0.9rem;
+}
+
+.admin-form-control {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 2px solid rgba(139, 90, 43, 0.3);
+    border-radius: 8px;
+    background: white;
+    font-family: 'Source Serif Pro', serif;
+    color: var(--text-dark);
+    transition: all 0.3s ease;
+}
+
+    .admin-form-control:focus {
+        outline: none;
+        border-color: var(--paper-accent);
+        box-shadow: 0 0 0 3px rgba(139, 90, 43, 0.2);
+    }
+
+.admin-filter-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+}
+
+/* ========== FILTER BUTTONS - MATCH PRODUCT MANAGEMENT ========== */
+.btn-apply-filters,
+.btn-reset-filters {
+    width: auto !important;
+    min-width: 120px !important;
+    height: 45px !important;
+    padding: 0.6rem 1.2rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    border: 2px solid !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+}
+
+.btn-apply-filters {
+    background: linear-gradient(135deg, var(--product-accent) 0%, #ffaa00 100%) !important;
+    color: var(--product-dark) !important;
+    border-color: var(--product-accent) !important;
+}
+
+.btn-reset-filters {
+    background: linear-gradient(135deg, var(--product-primary) 0%, #5A3E23 100%) !important;
+    color: white !important;
+    border-color: var(--product-primary) !important;
+}
+
+    .btn-apply-filters i,
+    .btn-reset-filters i {
+        font-size: 1rem !important;
+        margin-right: 0.5rem !important;
+    }
+
+    .btn-apply-filters:hover,
+    .btn-reset-filters:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(255, 198, 0, 0.4) !important;
+        filter: brightness(1.1) !important;
+    }
+
+    .btn-reset-filters:hover {
+        background: linear-gradient(135deg, #9c6b3d 0%, #6b4c2f 100%) !important;
+        border-color: #9c6b3d !important;
+    }
+
+/* Remove old button styles that might conflict */
+.btn-gold-outline {
+    display: none !important;
+}
+
+.btn-gold {
+    background: linear-gradient(135deg, var(--product-accent) 0%, #ffaa00 100%) !important;
+    color: var(--product-dark) !important;
+    border: 2px solid var(--product-accent) !important;
+    padding: 0.6rem 1.2rem !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+}
+
+    .btn-gold:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(255, 198, 0, 0.3) !important;
+        filter: brightness(1.05) !important;
+    }
+
+/* ========== DROPDOWN ARROW - SINGLE ARROW LIKE PRODUCT MANAGEMENT ========== */
+.admin-form-control:is(select) {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='%238b5a2b'%3E%3Cpath d='M5.516 7.548l4.484 4.487 4.484-4.487L16 8.548l-6 6-6-6z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    padding-right: 40px;
+    background-color: white !important;
+    cursor: pointer;
+    border: 2px solid #d7c19a !important;
+    border-radius: 10px !important;
+    transition: border-color 0.2s ease !important;
+}
+
+    /* Hover state */
+    .admin-form-control:is(select):hover {
+        border-color: #b89a7a !important;
+    }
+
+    /* Focus/Active state */
+    .admin-form-control:is(select):focus,
+    .admin-form-control:is(select):active {
+        border-color: var(--product-accent) !important;
+        box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.25) !important;
+        outline: none;
+    }
+
+    /* Remove any browser default arrows */
+    .admin-form-control:is(select)::-ms-expand {
+        display: none !important;
+    }
+
+/* ========== FORM BORDER COLOR STATES - MATCH PRODUCT MANAGEMENT ========== */
+.admin-form-control {
+    border: 2px solid #d7c19a !important;
+    border-radius: 10px !important;
+    background: white !important;
+    color: var(--product-dark) !important;
+    font-family: 'Source Serif Pro', serif !important;
+    transition: border-color 0.2s ease !important;
+}
+
+    /* Default state */
+    .admin-form-control:not(:hover):not(:focus):not(:active) {
+        border-color: #d7c19a !important;
+    }
+
+    /* Hover state */
+    .admin-form-control:hover {
+        border-color: #b89a7a !important;
+    }
+
+    /* Focus/Active state */
+    .admin-form-control:focus,
+    .admin-form-control:active {
+        border-color: var(--product-accent) !important;
+        box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.25) !important;
+        outline: none;
+    }
+
+    /* Selection state */
+    .admin-form-control:valid {
+        border-color: #d7c19a !important;
+    }
+
+    /* Blur state */
+    .admin-form-control:focus:not(:active) {
+        border-color: #d7c19a !important;
+    }
+
+/* ========== INVENTORY TABLE ========== */
+.products-table-container {
+    background: var(--cream);
+    border-radius: 16px;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    position: relative;
+    margin-top: 1.5rem;
+}
+
+    .products-table-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+.products-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+    .products-table thead {
+        background: var(--paper-accent);
+    }
+
+    .products-table th {
+        padding: 1.25rem 1rem;
+        text-align: left;
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        color: white;
+        font-size: 0.9rem;
+        border-bottom: 3px solid var(--vintage-border);
+    }
+
+        .products-table th:first-child {
+            border-radius: 12px 0 0 0;
+        }
+
+        .products-table th:last-child {
+            border-radius: 0 12px 0 0;
+        }
+
+    .products-table td {
+        padding: 1.25rem 1rem;
+        border-bottom: 2px solid rgba(139, 90, 43, 0.1);
+        font-family: 'Source Serif Pro', serif;
+        color: var(--text-dark);
+        vertical-align: middle;
+    }
+
+    /* Zebra striping */
+    .products-table tbody tr:nth-child(even) {
+        background: var(--row-even);
+    }
+
+    .products-table tbody tr:nth-child(odd) {
+        background: var(--row-odd);
+    }
+
+    /* Rounded corners for last row */
+    .products-table tbody tr:last-child td:first-child {
+        border-radius: 0 0 0 12px;
+    }
+
+    .products-table tbody tr:last-child td:last-child {
+        border-radius: 0 0 12px 0;
+    }
+
+    .products-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Hover effect */
+    .products-table tbody tr:hover {
+        background: var(--row-hover);
+        transform: scale(1.01);
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+/* ========== EMPTY STATE - MATCH PRODUCT MANAGEMENT ========== */
+/* Remove the admin-table-empty styles entirely */
+.admin-table-empty {
+    display: none !important;
+}
+
+/* Use the same empty state styles as Product Management */
+.products-table-empty-state {
+    padding: 1.5rem 1rem !important;
+    min-height: 150px !important;
+    max-height: 200px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    background: white !important;
+    border: 2px dashed var(--product-primary) !important;
+    border-radius: 12px !important;
+    margin: 1rem 0 !important;
+    animation: fadeIn 0.5s ease !important;
+}
+
+.products-table-empty-icon {
+    font-size: 2rem !important;
+    color: var(--product-primary) !important;
+    opacity: 0.8 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-top: 1rem !important;
+    margin-bottom: 0.75rem !important;
+    animation: none !important; /* Remove pulsing */
+}
+
+    /* Use single icon like Product Management */
+    .products-table-empty-icon::before {
+        content: "📦" !important; /* Box icon for inventory */
+        font-size: 2rem !important;
+    }
+
+/* For search results (no such products found) */
+.products-table-empty-state:has(.btn-admin-secondary) .products-table-empty-icon::before {
+    content: "🔍" !important; /* Search icon for no results */
+}
+
+.products-table-empty-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    max-width: 400px !important;
+}
+
+.products-table-empty-title {
+    font-family: 'Playfair Display', serif !important;
+    font-size: 1.3rem !important;
+    font-weight: 600 !important;
+    color: var(--product-brown) !important;
+    margin: 0 !important;
+    line-height: 1.3 !important;
+}
+
+.products-table-empty-message {
+    color: var(--product-brown) !important;
+    opacity: 0.8 !important;
+    margin: 0 !important;
+    font-size: 0.9rem !important;
+    max-width: 300px !important;
+    line-height: 1.4 !important;
+}
+
+/* Position buttons side-by-side for search results */
+.products-table-empty-content .d-flex {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 1rem !important;
+    margin-top: 0.75rem !important;
+    width: 100% !important;
+}
+
+/* Button styling - match Product Management */
+.products-table-empty-state .btn-admin-with-icon {
+    background: linear-gradient(135deg, var(--product-accent) 0%, #ffaa00 100%) !important;
+    color: var(--product-dark) !important;
+    border: 2px solid var(--product-accent) !important;
+    padding: 0.5rem 1rem !important;
+    font-size: 0.85rem !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+    min-width: 140px !important;
+    white-space: nowrap !important;
+}
+
+.products-table-empty-state .btn-admin-secondary {
+    background: linear-gradient(135deg, var(--product-primary) 0%, #5A3E23 100%) !important;
+    color: white !important;
+    border: 2px solid var(--product-primary) !important;
+    padding: 0.5rem 1rem !important;
+    font-size: 0.85rem !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+    min-width: 140px !important;
+    white-space: nowrap !important;
+}
+
+.products-table-empty-state .btn-admin-with-icon:hover {
+    transform: translateY(-2px) !important;
+    background: linear-gradient(135deg, #ffd95a 0%, #ffc600 100%) !important;
+    border-color: #ffd95a !important;
+    box-shadow: 0 6px 20px rgba(255, 198, 0, 0.4) !important;
+    filter: brightness(1.1) !important;
+}
+
+.products-table-empty-state .btn-admin-secondary:hover {
+    transform: translateY(-2px) !important;
+    background: linear-gradient(135deg, #9c6b3d 0%, #6b4c2f 100%) !important;
+    border-color: #9c6b3d !important;
+    box-shadow: 0 6px 20px rgba(139, 90, 43, 0.4) !important;
+    filter: brightness(1.1) !important;
+}
+
+/* FIX for the empty state icons */
+.fas.fa-box-open,
+.fas.fa-times-circle {
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important;
+}
+
+.fa-box-open:before {
+    content: "\f466" !important;
+}
+
+.fa-times-circle:before {
+    content: "\f057" !important;
+}
+
+/* Make sure the table cell containing empty state has proper width */
+.products-table tbody tr:only-child td[colspan] {
+    display: table-cell !important;
+    width: 100% !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    text-align: center !important;
+}
+
+/* Fix button styles in empty state */
+.products-table-empty-state .btn-admin-secondary,
+.products-table-empty-state .btn-admin-with-icon {
+    padding: 0.5rem 1rem !important;
+    border-radius: 6px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    transition: all 0.3s ease !important;
+}
+
+.products-table-empty-state .btn-admin-secondary {
+    background: #6c757d !important;
+    color: white !important;
+    border: 2px solid #6c757d !important;
+}
+
+    .products-table-empty-state .btn-admin-secondary:hover {
+        background: #5a6268 !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+    }
+
+.products-table-empty-state .btn-admin-with-icon {
+    background: linear-gradient(135deg, var(--product-accent) 0%, #ffaa00 100%) !important;
+    color: var(--product-dark) !important;
+    border: 2px solid var(--product-accent) !important;
+}
+
+    .products-table-empty-state .btn-admin-with-icon:hover {
+        background: linear-gradient(135deg, #ffd95a 0%, #ffc600 100%) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 12px rgba(255, 198, 0, 0.3) !important;
+    }
+
+/* Fix flex container in empty state */
+.products-table-empty-state .d-flex {
+    display: flex !important;
+    gap: 0.5rem !important;
+    justify-content: center !important;
+    margin-top: 1rem !important;
+    margin-bottom: 0.5rem !important;
+}
+
+/* Remove any conflicting admin-table-empty styles from affecting this */
+.products-table-empty-state {
+    /* Reset conflicting styles */
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Ensure table container doesn't interfere */
+.products-table-container .products-table-empty-state {
+    background: transparent !important;
+    border: none !important;
+}
+
+/* HIDE the old admin-table-empty styles to prevent double icons */
+.admin-table-empty {
+    display: none !important; /* This hides the double icon */
+}
+
+    .admin-table-empty i,
+    .admin-table-empty span {
+        display: none !important; /* Hide both icon and text */
+    }
+
+/* Fix for the empty state icons */
+.fas.fa-box-open,
+.fas.fa-times-circle {
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important;
+}
+
+.fa-box-open:before {
+    content: "\f466" !important;
+}
+
+.fa-times-circle:before {
+    content: "\f057" !important;
+}
+
+/* ========== PAGINATION ========== */
+.products-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-top: 2px dashed var(--product-primary);
+    background: rgba(139, 90, 43, 0.1);
+    position: relative;
+    z-index: 1;
+    border-radius: 0 0 12px 12px;
+}
+
+    /* FIX: Pagination text color to dark brown */
+    .products-pagination > span {
+        color: var(--product-brown) !important;
+        font-weight: 600;
+        font-family: 'Source Serif Pro', serif;
+        font-size: 1rem;
+    }
+
+.products-pagination-btns {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    color: var(--product-dark);
+}
+
+/* ========== PAGINATION BUTTON COLORS - MATCH PRODUCT MANAGEMENT ========== */
+.pagination-btn {
+    padding: 0.5rem 0.9rem; /* Slightly smaller */
+    border: 2px solid var(--product-primary);
+    border-radius: 8px;
+    background: linear-gradient(135deg, #FFE8A3, #FFC600) !important;
+    color: var(--product-dark) !important;
+    font-family: 'Source Serif Pro', serif;
+    font-size: 0.9rem; /* Smaller font */
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+    .pagination-btn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #FFD95A, #FFC600) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .pagination-btn:disabled {
+        background: linear-gradient(135deg, #F5E6D3, #E8D3AC) !important;
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+/* ========== TEXT ELEMENTS ========== */
+.admin-table-sub-text {
+    font-size: 0.85rem;
+    color: var(--text-dark);
+    opacity: 0.8;
+    margin-top: 0.25rem;
+    line-height: 1.4;
+    font-style: italic;
+}
+
+/* Text alignment utilities */
+.text-end {
+    text-align: right !important;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+.text-start {
+    text-align: left !important;
+}
+
+/* ========== INVENTORY BADGES ========== */
+.product-status {
+    padding: 0.4rem 0.9rem; /* Smaller padding */
+    border-radius: 20px;
+    font-size: 0.8rem; /* Smaller font */
+    font-weight: 600;
+    border: 2px solid;
+    font-family: 'Playfair Display', serif;
+    display: inline-block;
+    text-align: center;
+    min-width: 90px; /* Smaller min-width */
+}
+
+.product-status-healthy {
+    background: rgba(16, 185, 129, 0.15);
+    color: #047857;
+    border-color: var(--product-success);
+}
+
+.product-status-lowstock {
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+    border-color: var(--product-warning);
+}
+
+.product-status-outofstock {
+    background: rgba(220, 53, 69, 0.15);
+    color: #dc3545;
+    border-color: var(--product-danger);
+}
+
+/* Stock Badges */
+.inventory-stock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem; /* Smaller gap */
+    padding: 0.4rem 0.9rem; /* Smaller padding */
+    border-radius: 20px;
+    font-size: 0.8rem; /* Smaller font */
+    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+    border: 2px solid;
+}
+
+.inventory-stock-badge-healthy {
+    background: rgba(16, 185, 129, 0.15);
+    color: #047857;
+    border-color: var(--product-success);
+}
+
+.inventory-stock-badge-low {
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+    border-color: var(--product-warning);
+}
+
+.inventory-stock-badge-out {
+    background: rgba(220, 53, 69, 0.15);
+    color: #dc3545;
+    border-color: var(--product-danger);
+}
+
+/* Stock Dots */
+.inventory-stock-dot {
+    width: 8px; /* Smaller */
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 6px currentColor; /* Smaller shadow */
+}
+
+.inventory-stock-dot-healthy {
+    background: var(--product-success);
+    color: var(--product-success);
+}
+
+.inventory-stock-dot-low {
+    background: var(--product-warning);
+    color: var(--product-warning);
+}
+
+.inventory-stock-dot-out {
+    background: var(--product-danger);
+    color: var(--product-danger);
+}
+
+/* Soft Badges */
+.badge-soft {
+    display: inline-block;
+    padding: 0.35rem 0.7rem; /* Smaller */
+    border-radius: 15px;
+    font-size: 0.8rem; /* Smaller */
+    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+    border: 2px solid;
+}
+
+.badge-soft-gold {
+    background: rgba(255, 198, 0, 0.15);
+    color: var(--product-dark);
+    border-color: rgba(212, 160, 23, 0.3);
+}
+
+.badge-soft-muted {
+    background: rgba(139, 90, 43, 0.1);
+    color: var(--text-dark);
+    border: 1px solid rgba(139, 90, 43, 0.2);
+}
+
+/* ========== ACTION BUTTONS ========== */
+.inventory-action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem; /* Smaller gap */
+    padding: 0.5rem 0.9rem; /* Smaller padding */
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    border: 2px solid;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-size: 0.8rem; /* Smaller font */
+    min-width: fit-content;
+    background: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* Smaller shadow */
+}
+
+    .btn-action i {
+        font-size: 0.9rem !important; /* Smaller icon size */
+    }
+
+.btn-action-sm {
+    padding: 0.4rem 0.7rem; /* Smaller */
+    font-size: 0.75rem; /* Smaller */
+    gap: 0.3rem; /* Smaller gap */
+}
+
+    .btn-action-sm i {
+        font-size: 0.8rem !important; /* Even smaller icon size for small buttons */
+    }
+
+.btn-edit {
+    border-color: #D4A017;
+    background: #D4A017;
+    color: white;
+}
+
+.btn-view {
+    border-color: #5A3E23;
+    background: #5A3E23;
+    color: white;
+}
+
+.btn-delete {
+    border-color: #8C3F2B;
+    background: #8C3F2B;
+    color: white;
+}
+
+.btn-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); /* Smaller shadow */
+    filter: brightness(1.1);
+}
+
+.btn-action:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* Smaller shadow */
+}
+
+/* ========== LOADING STATES ========== */
+.loading-spinner {
+    text-align: center;
+    padding: 2rem;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(139, 90, 43, 0.2);
+    border-left: 4px solid var(--paper-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes inventoryHighlight {
+    0% {
+        background-color: rgba(255, 198, 0, 0.3);
+        box-shadow: 0 0 0 rgba(255, 198, 0, 0);
+    }
+
+    50% {
+        background-color: rgba(255, 198, 0, 0.5);
+        box-shadow: 0 0 15px rgba(255, 198, 0, 0.4); /* Smaller shadow */
+    }
+
+    100% {
+        background-color: transparent;
+        box-shadow: 0 0 0 rgba(255, 198, 0, 0);
+    }
+}
+
+.inventory-row-highlighted {
+    animation: inventoryHighlight 2s ease;
+}
+
+/* ========== RESPONSIVE DESIGN ========== */
+@media (max-width: 1200px) {
+    .admin-container {
+        padding: 0 20px;
+        padding-top: 20px;
+    }
+
+    .product-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .products-table-container {
+        overflow-x: auto;
+    }
+
+    .products-table {
+        min-width: 1000px;
+    }
+}
+
+@media (max-width: 992px) {
+    .admin-page-title {
+        font-size: 2.3rem;
+    }
+
+    .admin-page-subtitle {
+        font-size: 1.1rem;
+    }
+
+    .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-xsmall,
+    .filter-small,
+    .filter-small-select,
+    .filter-medium {
+        min-width: 100%;
+    }
+
+    .admin-page-header-between {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .admin-page-actions {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 0.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-container {
+        padding: 0 15px;
+        padding-top: 15px;
+    }
+
+    .admin-main-content {
+        padding-top: 120px !important; /* More padding for mobile */
+    }
+
+    .admin-page-title {
+        font-size: 2rem;
+    }
+
+    .product-stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .product-stat-card {
+        padding: 1.25rem;
+    }
+
+    .product-stat-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
+
+    .product-stat-content h3 {
+        font-size: 1.8rem;
+    }
+
+    .products-table th,
+    .products-table td {
+        padding: 1rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .inventory-action-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-action {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .products-pagination {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+}
+
+@media (max-width: 576px) {
+    .admin-main-content {
+        padding-top: 140px !important; /* Even more padding for small mobile */
+    }
+
+    .admin-page-title {
+        font-size: 1.8rem;
+    }
+
+    .product-filter-card {
+        padding: 1.25rem;
+    }
+
+    .products-table th,
+    .products-table td {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .inventory-stock-badge,
+    .product-status {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.6rem;
+        min-width: 80px;
+    }
+
+    .badge-soft {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.6rem;
+    }
+}
+
+/* ========== UTILITY CLASSES ========== */
+.d-flex {
+    display: flex !important;
+}
+
+.justify-content-between {
+    justify-content: space-between !important;
+}
+
+.align-items-center {
+    align-items: center !important;
+}
+
+.flex-wrap {
+    flex-wrap: wrap !important;
+}
+
+.gap-1 {
+    gap: 0.5rem !important;
+}
+
+.gap-2 {
+    gap: 1rem !important;
+}
+
+.mb-3 {
+    margin-bottom: 1rem !important;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem !important;
+}
+
+.w-100 {
+    width: 100% !important;
+}
+
+/* Remove gold underline from page header */
+.admin-page-header::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* ========================================
+   STOCK ADJUSTMENT PAGE SPECIFIC STYLES
+   ======================================== */
+
+/* Stock Adjustment specific styles */
+.table-row-small td {
+    padding: 0.6rem 0.75rem;
+}
+
+.notes-textarea-small {
+    min-height: 60px;
+    resize: vertical;
+}
+
+.no-column {
+    width: 5%;
+    text-align: center;
+    font-weight: 600;
+    color: #555;
+}
+
+.stock-column {
+    text-align: center;
+    font-weight: bold;
+}
+
+.sa-validation-error {
+    border-color: #dc3545 !important;
+    background-color: rgba(220, 53, 69, 0.1) !important;
+}
+
+.sa-validation-message {
+    color: #dc3545;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+    display: block;
+}
+
+.admin-form-text {
+    color: var(--text-dark);
+    opacity: 0.8;
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
+.btn-admin-with-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+}
+
+.btn-admin-secondary {
+    background: #6c757d !important;
+    color: white !important;
+    border: 2px solid #6c757d !important;
+}
+
+    .btn-admin-secondary:hover {
+        background: #5a6268 !important;
+        border-color: #545b62 !important;
+    }
+
+.create-product-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 2px dashed var(--product-primary);
+}
+
+.admin-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--paper-accent);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Filter panel styling */
+.inventory-filter-panel {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 2px solid #e8d5b5;
+}
+
+.inventory-filter-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.inventory-page-controls {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+/* Stock badge styling for Incoming/Outgoing */
+.inventory-stock-badge-success {
+    background: rgba(16, 185, 129, 0.15);
+    color: #047857;
+    border-color: var(--product-success);
+}
+
+.inventory-stock-badge-danger {
+    background: rgba(220, 53, 69, 0.15);
+    color: #dc3545;
+    border-color: var(--product-danger);
+}
+
+/* Specific styling for adjustment badges */
+.inventory-stock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+    border: 2px solid;
+    min-width: 120px;
+    justify-content: center;
+}
+
+    .inventory-stock-badge i {
+        font-size: 0.8rem;
+    }
+
+/* Pagination for stock adjustment */
+.inventory-page-form {
+    display: inline;
+}
+
+.inventory-page-btn {
+    padding: 0.6rem 1rem;
+    border: 2px solid var(--product-primary);
+    border-radius: 8px;
+    background: white;
+    color: var(--product-dark);
+    font-family: 'Source Serif Pro', serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+    .inventory-page-btn:hover:not(:disabled) {
+        background: rgba(139, 90, 43, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .inventory-page-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+.inventory-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-top: 2px dashed var(--product-primary);
+    background: rgba(139, 90, 43, 0.1);
+    border-radius: 0 0 12px 12px;
+}
+
+.inventory-page-info {
+    color: var(--product-brown);
+    font-weight: 600;
+    font-family: 'Source Serif Pro', serif;
+    font-size: 1rem;
+}
+
+/* Table specific for inventory */
+.inventory-table-container {
+    background: var(--cream);
+    border-radius: 16px;
+    border: 3px solid var(--vintage-border);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    position: relative;
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+    .inventory-table-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+.inventory-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+    .inventory-table thead {
+        background: var(--paper-accent);
+    }
+
+    .inventory-table th {
+        padding: 1.25rem 1rem;
+        text-align: left;
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        color: white;
+        font-size: 0.9rem;
+        border-bottom: 3px solid var(--vintage-border);
+    }
+
+        .inventory-table th:first-child {
+            border-radius: 12px 0 0 0;
+        }
+
+        .inventory-table th:last-child {
+            border-radius: 0 12px 0 0;
+        }
+
+    .inventory-table td {
+        padding: 1.25rem 1rem;
+        border-bottom: 2px solid rgba(139, 90, 43, 0.1);
+        font-family: 'Source Serif Pro', serif;
+        color: var(--text-dark);
+        vertical-align: middle;
+    }
+
+    /* Zebra striping */
+    .inventory-table tbody tr:nth-child(even) {
+        background: var(--row-even);
+    }
+
+    .inventory-table tbody tr:nth-child(odd) {
+        background: var(--row-odd);
+    }
+
+    /* Rounded corners for last row */
+    .inventory-table tbody tr:last-child td:first-child {
+        border-radius: 0 0 0 12px;
+    }
+
+    .inventory-table tbody tr:last-child td:last-child {
+        border-radius: 0 0 12px 0;
+    }
+
+    .inventory-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Hover effect */
+    .inventory-table tbody tr:hover {
+        background: var(--row-hover);
+        transform: scale(1.01);
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+/* Stock adjustment specific responsive design */
+@media (max-width: 1200px) {
+    .inventory-table-container {
+        overflow-x: auto;
+    }
+
+    .inventory-table {
+        min-width: 1200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .inventory-filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .inventory-filter-row .filter-small,
+        .inventory-filter-row .filter-medium {
+            min-width: 100%;
+        }
+
+    .inventory-pagination {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+
+    .inventory-page-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .inventory-page-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .create-product-actions {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 576px) {
+    .inventory-stock-badge {
+        min-width: 100px;
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+    }
+
+    .inventory-table th,
+    .inventory-table td {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .table-row-small td {
+        padding: 0.5rem 0.4rem;
+    }
+}
+
+/* ========================================
+   STOCK ADJUSTMENT SPECIFIC UPDATES
+   ======================================== */
+
+/* White asterisk for required fields */
+.required-asterisk {
+    color: #ffffff !important;
+    margin-left: 4px;
+}
+
+/* Cancel button matching other buttons */
+.btn-admin-cancel {
+    background: #6c757d !important;
+    color: white !important;
+    border: 2px solid #6c757d !important;
+    padding: 0.6rem 1.2rem !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    text-decoration: none !important;
+}
+
+    .btn-admin-cancel:hover {
+        background: #5a6268 !important;
+        border-color: #545b62 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+
+/* Center alignment for table cells */
+.products-table th.text-center,
+.products-table td.text-center {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+/* Center form controls in table cells */
+.products-table .admin-form-control {
+    text-align: center;
+}
+
+/* Center select dropdown text */
+.products-table select.admin-form-control {
+    text-align: center;
+    text-align-last: center; /* For Firefox */
+}
+
+    .products-table select.admin-form-control option {
+        text-align: left;
+    }
+
+/* Center textarea */
+.products-table textarea.admin-form-control {
+    text-align: center;
+    resize: vertical;
+}
+
+/* Center badges */
+.inventory-stock-badge {
+    justify-content: center;
+}
+
+/* Center action buttons */
+.btn-remove-row {
+    display: block;
+    margin: 0 auto;
+}
+
+/* ========================================
+   STOCK ADJUSTMENT SPECIFIC STYLES
+   ======================================== */
+
+/* Custom styles for disabled inputs with individual hover */
+.admin-form-control.input-disabled {
+    background-color: #f5f5f5 !important;
+    color: #999 !important;
+    border-color: #ddd !important;
+    pointer-events: none;
+}
+
+    /* Individual hover disabled state */
+    .admin-form-control.input-disabled:hover {
+        cursor: not-allowed !important;
+        border-color: #ddd !important;
+    }
+
+/* Normal hover state for enabled inputs */
+.admin-form-control:not(.input-disabled):hover {
+    border-color: #c5a572 !important;
+}
+
+/* Uniform rounded edges for all inputs */
+.product-select,
+.sa-type-select,
+.sa-qty-input,
+.sa-after-input,
+.name-input,
+.description-input {
+    border-radius: 6px !important;
+}
+
+/* Specific styling for number inputs - narrower width */
+.sa-qty-input, .sa-after-input {
+    width: 80px !important;
+    min-width: 80px !important;
+    height: 38px;
+    padding: 8px 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    background-color: white;
+    border: 1px solid #ced4da;
+    transition: border-color 0.15s ease-in-out;
+    text-align: center;
+}
+
+    .sa-qty-input:focus, .sa-after-input:focus {
+        border-color: #c5a572;
+        box-shadow: 0 0 0 0.2rem rgba(197, 165, 114, 0.25);
+        outline: none;
+    }
+
+/* Wider columns for Product Name, Type, and Description */
+.product-name-column {
+    min-width: 200px !important;
+    max-width: 250px !important;
+}
+
+.type-column {
+    min-width: 120px !important;
+    max-width: 150px !important;
+}
+
+.description-column {
+    min-width: 180px !important;
+    max-width: 250px !important;
+}
+
+.quantity-column {
+    min-width: 100px !important;
+    max-width: 100px !important;
+}
+
+.after-column {
+    min-width: 100px !important;
+    max-width: 100px !important;
+}
+
+/* Category column styling */
+.category-cell {
+    min-width: 120px;
+    max-width: 150px;
+}
+
+/* Current column styling */
+.current-column {
+    min-width: 80px;
+    max-width: 80px;
+}
+
+/* Name column styling - renamed from optional description */
+.transaction-name-column {
+    min-width: 150px !important;
+    max-width: 200px !important;
+}
+
+/* Remove button styling */
+.btn-remove-row.input-disabled {
+    opacity: 0.5;
+    cursor: not-allowed !important;
+    background-color: #f5f5f5 !important;
+    border-color: #ddd !important;
+    color: #999 !important;
+}
+
+    .btn-remove-row.input-disabled:hover {
+        background-color: #f5f5f5 !important;
+        border-color: #ddd !important;
+        color: #999 !important;
+        transform: none !important;
+    }
+
+/* Ensure all form controls have same height */
+.product-select,
+.sa-type-select,
+.sa-qty-input,
+.sa-after-input,
+.name-input,
+.description-input {
+    height: 38px !important;
+    min-height: 38px !important;
+}
+
+/* Description textarea - taller initial height with auto-scroll */
+.description-input {
+    min-height: 80px !important; /* Taller initial height */
+    max-height: 200px !important; /* Maximum height before scrolling */
+    height: auto !important; /* Let it grow naturally */
+    resize: vertical !important; /* Allow vertical resizing */
+    padding: 8px 12px !important;
+    overflow-y: auto !important; /* Show scrollbar only when needed */
+    line-height: 1.4 !important;
+    white-space: pre-wrap !important;
+    transition: height 0.2s ease !important;
+}
+
+    /* When textarea has content but doesn't exceed max-height */
+    .description-input:not(:empty) {
+        min-height: 80px !important;
+    }
+
+    /* When disabled, maintain the same height */
+    .description-input.input-disabled {
+        min-height: 80px !important;
+        max-height: 80px !important;
+        height: 80px !important;
+        overflow-y: hidden !important;
+    }
+
+    /* Textarea focus state */
+    .description-input:focus {
+        border-color: #c5a572 !important;
+        box-shadow: 0 0 0 0.2rem rgba(197, 165, 114, 0.25) !important;
+        outline: none !important;
+    }
+
+/* Table cell alignment */
+.table-row-small td {
+    vertical-align: middle !important;
+    padding: 8px 4px !important;
+}
+
+/* Input wrapper for consistent spacing */
+.input-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Product name label with newline */
+.product-name-header {
+    white-space: pre-line;
+    line-height: 1.2;
+}
+
+/* Transaction name header */
+.transaction-name-header {
+    white-space: pre-line;
+    line-height: 1.2;
+}
+
+/* Number input validation */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+/* Stock Adjustment specific responsive design */
+@media (max-width: 768px) {
+    .product-name-column,
+    .type-column,
+    .description-column,
+    .transaction-name-column {
+        min-width: 150px !important;
+        max-width: 200px !important;
+    }
+
+    .quantity-column,
+    .after-column {
+        min-width: 80px !important;
+        max-width: 80px !important;
+    }
+
+    .sa-qty-input, .sa-after-input {
+        width: 60px !important;
+        min-width: 60px !important;
+        font-size: 12px;
+        padding: 6px 8px;
+    }
+
+    .description-input {
+        min-height: 60px !important;
+        max-height: 150px !important;
+    }
+
+        .description-input.input-disabled {
+            min-height: 60px !important;
+            max-height: 60px !important;
+            height: 60px !important;
+        }
+}
+
+@media (max-width: 576px) {
+    .product-name-column,
+    .type-column,
+    .description-column,
+    .transaction-name-column {
+        min-width: 120px !important;
+        max-width: 150px !important;
+    }
+
+    .quantity-column,
+    .after-column {
+        min-width: 70px !important;
+        max-width: 70px !important;
+    }
+
+    .sa-qty-input, .sa-after-input {
+        width: 50px !important;
+        min-width: 50px !important;
+        font-size: 11px;
+        padding: 5px 6px;
+    }
+
+    .description-input {
+        min-height: 50px !important;
+        max-height: 120px !important;
+        font-size: 12px;
+        padding: 6px 8px !important;
+    }
+
+        .description-input.input-disabled {
+            min-height: 50px !important;
+            max-height: 50px !important;
+            height: 50px !important;
+        }
+}
+
+/* ========================================
+   STOCK ADJUSTMENT SPECIFIC STYLES - UPDATED
+   ======================================== */
+
+/* Custom styles for disabled inputs with individual hover */
+.admin-form-control.input-disabled {
+    background-color: #f5f5f5 !important;
+    color: #999 !important;
+    border-color: #ddd !important;
+    pointer-events: none;
+}
+
+    /* Individual hover disabled state */
+    .admin-form-control.input-disabled:hover {
+        cursor: not-allowed !important;
+        border-color: #ddd !important;
+    }
+
+/* Normal hover state for enabled inputs */
+.admin-form-control:not(.input-disabled):hover {
+    border-color: #c5a572 !important;
+}
+
+/* Uniform rounded edges for all inputs */
+.product-select,
+.sa-type-select,
+.sa-qty-input,
+.sa-after-input,
+.name-input,
+.description-input {
+    border-radius: 6px !important;
+}
+
+/* INCREASED HEIGHT for all form controls - fix letter 'g' cropping */
+.product-select,
+.sa-type-select,
+.name-input,
+.description-input {
+    height: 44px !important; /* Increased from 38px */
+    min-height: 44px !important;
+    line-height: 1.5 !important; /* Better line height for text */
+    padding: 10px 12px !important; /* More padding */
+    font-size: 14px !important;
+}
+
+/* Number inputs with spinner arrows */
+.sa-qty-input, .sa-after-input {
+    width: 90px !important; /* Slightly wider for arrows */
+    min-width: 90px !important;
+    height: 44px !important; /* Increased height */
+    padding: 10px !important; /* More padding */
+    font-size: 14px;
+    line-height: 1.5;
+    background-color: white;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    transition: border-color 0.15s ease-in-out;
+    text-align: center;
+    -moz-appearance: textfield; /* Firefox hide arrows */
+}
+
+    /* Show spinner arrows for number inputs */
+    .sa-qty-input::-webkit-outer-spin-button,
+    .sa-qty-input::-webkit-inner-spin-button,
+    .sa-after-input::-webkit-outer-spin-button,
+    .sa-after-input::-webkit-inner-spin-button {
+        opacity: 1 !important; /* Make arrows visible */
+        height: 44px !important; /* Match input height */
+        width: 20px !important; /* Wider for easier clicking */
+        cursor: pointer !important;
+        display: inline-block !important;
+        position: relative !important;
+        background: #f5f5f5 !important;
+    }
+
+        /* Custom styling for number input arrows */
+        .sa-qty-input::-webkit-inner-spin-button:hover,
+        .sa-after-input::-webkit-inner-spin-button:hover {
+            background: #e8e8e8 !important;
+        }
+
+    /* For Firefox - show arrows */
+    .sa-qty-input[type="number"],
+    .sa-after-input[type="number"] {
+        -moz-appearance: textfield; /* Hide default Firefox */
+    }
+
+/* Custom spinner buttons for Firefox and other browsers */
+.input-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+    .input-wrapper::after {
+        display: none; /* Hide any existing arrows */
+    }
+
+/* Description textarea - taller initial height with auto-scroll */
+.description-input {
+    min-height: 100px !important; /* Taller initial height */
+    max-height: 200px !important; /* Maximum height before scrolling */
+    height: auto !important; /* Let it grow naturally */
+    resize: vertical !important; /* Allow vertical resizing */
+    padding: 10px 12px !important; /* More padding */
+    overflow-y: auto !important; /* Show scrollbar only when needed */
+    line-height: 1.5 !important; /* Better line spacing */
+    white-space: pre-wrap !important;
+    transition: height 0.2s ease !important;
+    font-size: 14px !important;
+}
+
+    /* When disabled, maintain the same height */
+    .description-input.input-disabled {
+        min-height: 100px !important;
+        max-height: 100px !important;
+        height: 100px !important;
+        overflow-y: hidden !important;
+    }
+
+    /* Focus states */
+    .sa-qty-input:focus,
+    .sa-after-input:focus,
+    .product-select:focus,
+    .sa-type-select:focus,
+    .name-input:focus,
+    .description-input:focus {
+        border-color: #c5a572 !important;
+        box-shadow: 0 0 0 0.2rem rgba(197, 165, 114, 0.25) !important;
+        outline: none !important;
+    }
+
+/* Wider columns for Product Name, Type, and Description */
+.product-name-column {
+    min-width: 220px !important;
+    max-width: 280px !important;
+}
+
+.type-column {
+    min-width: 140px !important;
+    max-width: 160px !important;
+}
+
+.description-column {
+    min-width: 200px !important;
+    max-width: 280px !important;
+}
+
+.quantity-column {
+    min-width: 120px !important; /* Wider for spinner arrows */
+    max-width: 120px !important;
+}
+
+.after-column {
+    min-width: 120px !important; /* Wider for spinner arrows */
+    max-width: 120px !important;
+}
+
+/* Category column styling */
+.category-cell {
+    min-width: 140px;
+    max-width: 160px;
+}
+
+/* Current column styling */
+.current-column {
+    min-width: 100px;
+    max-width: 100px;
+}
+
+/* Transaction name column styling */
+.transaction-name-column {
+    min-width: 180px !important;
+    max-width: 220px !important;
+}
+
+/* Remove button styling */
+.btn-remove-row.input-disabled {
+    opacity: 0.5;
+    cursor: not-allowed !important;
+    background-color: #f5f5f5 !important;
+    border-color: #ddd !important;
+    color: #999 !important;
+}
+
+    .btn-remove-row.input-disabled:hover {
+        background-color: #f5f5f5 !important;
+        border-color: #ddd !important;
+        color: #999 !important;
+        transform: none !important;
+    }
+
+/* Table cell alignment */
+.table-row-small td {
+    vertical-align: middle !important;
+    padding: 10px 6px !important; /* More vertical padding */
+}
+
+/* Product name label with newline */
+.product-name-header {
+    white-space: pre-line;
+    line-height: 1.3;
+    font-size: 0.95rem;
+}
+
+/* Transaction name header */
+.transaction-name-header {
+    white-space: pre-line;
+    line-height: 1.3;
+    font-size: 0.95rem;
+}
+
+/* ========== IMPROVED PAGINATION ========== */
+.products-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-top: 2px dashed var(--product-primary);
+    background: rgba(139, 90, 43, 0.1);
+    position: relative;
+    z-index: 1;
+    border-radius: 0 0 12px 12px;
+}
+
+.products-pagination-info {
+    color: var(--product-brown) !important;
+    font-weight: 600;
+    font-family: 'Source Serif Pro', serif;
+    font-size: 1rem;
+    min-width: 120px;
+}
+
+.products-pagination-center {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    justify-content: center;
+}
+
+.products-pagination-numbers {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.page-number-btn {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    color: var(--product-brown);
+    font-family: 'Source Serif Pro', serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 36px;
+    text-align: center;
+}
+
+    .page-number-btn:hover:not(.active):not(:disabled) {
+        background: rgba(139, 90, 43, 0.1);
+        border-color: var(--product-primary);
+    }
+
+    .page-number-btn.active {
+        background: var(--product-primary);
+        color: white;
+        border-color: var(--product-primary);
+        font-weight: 600;
+    }
+
+    .page-number-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+.page-number-dots {
+    color: var(--product-brown);
+    padding: 0 0.25rem;
+    font-size: 0.9rem;
+}
+
+.products-pagination-btns {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    min-width: 120px;
+    justify-content: flex-end;
+}
+
+.pagination-btn {
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--product-primary);
+    border-radius: 8px;
+    background: white;
+    color: var(--product-brown) !important;
+    font-family: 'Source Serif Pro', serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 44px;
+}
+
+    .pagination-btn:hover:not(:disabled) {
+        background: rgba(139, 90, 43, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .pagination-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+/* Stock Adjustment specific responsive design */
+@media (max-width: 1200px) {
+    .product-name-column,
+    .transaction-name-column {
+        min-width: 180px !important;
+        max-width: 220px !important;
+    }
+
+    .type-column,
+    .description-column {
+        min-width: 120px !important;
+        max-width: 150px !important;
+    }
+}
+
+@media (max-width: 992px) {
+    .products-pagination {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+
+    .products-pagination-info {
+        text-align: center;
+        order: 1;
+    }
+
+    .products-pagination-center {
+        order: 2;
+        width: 100%;
+    }
+
+    .products-pagination-btns {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        margin-top: 0.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .product-name-column,
+    .type-column,
+    .description-column,
+    .transaction-name-column {
+        min-width: 150px !important;
+        max-width: 180px !important;
+    }
+
+    .quantity-column,
+    .after-column {
+        min-width: 100px !important;
+        max-width: 100px !important;
+    }
+
+    .sa-qty-input, .sa-after-input {
+        width: 80px !important;
+        min-width: 80px !important;
+        height: 40px !important;
+        font-size: 13px;
+        padding: 8px !important;
+    }
+
+    .product-select,
+    .sa-type-select,
+    .name-input {
+        height: 40px !important;
+        min-height: 40px !important;
+        font-size: 13px !important;
+        padding: 8px 10px !important;
+    }
+
+    .description-input {
+        min-height: 80px !important;
+        max-height: 150px !important;
+        font-size: 13px !important;
+        padding: 8px 10px !important;
+    }
+
+        .description-input.input-disabled {
+            min-height: 80px !important;
+            max-height: 80px !important;
+            height: 80px !important;
+        }
+
+    .products-pagination-numbers {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .page-number-btn {
+        padding: 0.3rem 0.6rem;
+        min-width: 32px;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .product-name-column,
+    .type-column,
+    .description-column,
+    .transaction-name-column {
+        min-width: 120px !important;
+        max-width: 140px !important;
+    }
+
+    .quantity-column,
+    .after-column {
+        min-width: 85px !important;
+        max-width: 85px !important;
+    }
+
+    .sa-qty-input, .sa-after-input {
+        width: 70px !important;
+        min-width: 70px !important;
+        height: 38px !important;
+        font-size: 12px;
+        padding: 6px !important;
+    }
+
+    .product-select,
+    .sa-type-select,
+    .name-input {
+        height: 38px !important;
+        min-height: 38px !important;
+        font-size: 12px !important;
+        padding: 6px 8px !important;
+    }
+
+    .description-input {
+        min-height: 70px !important;
+        max-height: 120px !important;
+        font-size: 12px !important;
+        padding: 6px 8px !important;
+    }
+
+        .description-input.input-disabled {
+            min-height: 70px !important;
+            max-height: 70px !important;
+            height: 70px !important;
+        }
+
+    .table-row-small td {
+        padding: 8px 4px !important;
+    }
+
+    .products-pagination-numbers .page-number-btn:nth-child(n+6) {
+        display: none; /* Show fewer page numbers on small screens */
+    }
+}
+
+
+/* Make sure icons use Font Awesome correctly */
+.far.fa-circle:before {
+    content: "\f111" !important;
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 400 !important; /* Regular weight for outline icons */
+}
+
+.fas.fa-circle:before {
+    content: "\f111" !important;
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important; /* Solid weight for filled icons */
+}
+
+.fas.fa-info-circle:before {
+    content: "\f05a" !important;
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important;
+}
+
+/* ========================================
+   STOCK ADJUSTMENT SPECIFIC STYLES - UPDATED
+   ======================================== */
+
+/* Fix for table overflow - ensure everything fits */
+.products-table-container.stock-adjustment-table {
+    overflow-x: auto; /* Allow horizontal scroll on mobile */
+    width: 100%;
+}
+
+/* Stock Adjustment Table specific fixes */
+#adjustmentTable {
+    table-layout: fixed; /* Use fixed layout for better control */
+    width: 100%;
+    max-width: 100%;
+}
+
+    /* Column width adjustments for better fit */
+    #adjustmentTable th,
+    #adjustmentTable td {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        vertical-align: middle;
+    }
+
+    /* No column - smaller */
+    #adjustmentTable .no-column {
+        width: 40px !important;
+        min-width: 40px !important;
+        max-width: 40px !important;
+        text-align: center;
+        padding: 8px 4px !important;
+    }
+
+    /* Product name column - slightly narrower */
+    #adjustmentTable .product-name-column {
+        width: 180px !important;
+        min-width: 180px !important;
+        max-width: 180px !important;
+    }
+
+    /* Category column */
+    #adjustmentTable .category-cell {
+        width: 120px !important;
+        min-width: 120px !important;
+        max-width: 120px !important;
+    }
+
+    /* Current column */
+    #adjustmentTable .current-column {
+        width: 80px !important;
+        min-width: 80px !important;
+        max-width: 80px !important;
+    }
+
+    /* Type column */
+    #adjustmentTable .type-column {
+        width: 120px !important;
+        min-width: 120px !important;
+        max-width: 120px !important;
+    }
+
+    /* Quantity column */
+    #adjustmentTable .quantity-column {
+        width: 100px !important;
+        min-width: 100px !important;
+        max-width: 100px !important;
+    }
+
+    /* After column */
+    #adjustmentTable .after-column {
+        width: 100px !important;
+        min-width: 100px !important;
+        max-width: 100px !important;
+    }
+
+    /* Transaction name column */
+    #adjustmentTable .transaction-name-column {
+        width: 160px !important;
+        min-width: 160px !important;
+        max-width: 160px !important;
+    }
+
+    /* Description column - make it narrower */
+    #adjustmentTable .description-column {
+        width: 180px !important;
+        min-width: 180px !important;
+        max-width: 180px !important;
+    }
+
+    /* Actions column - smaller */
+    #adjustmentTable .text-center:last-child {
+        width: 70px !important;
+        min-width: 70px !important;
+        max-width: 70px !important;
+        padding: 8px 4px !important;
+    }
+
+    /* Fix for form controls inside table */
+    #adjustmentTable .admin-form-control {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    /* Smaller description textarea */
+    #adjustmentTable .description-input {
+        min-height: 60px !important;
+        max-height: 100px !important;
+        height: 60px !important;
+        font-size: 12px !important;
+        padding: 6px 8px !important;
+        line-height: 1.3 !important;
+        resize: vertical;
+    }
+
+        /* When disabled */
+        #adjustmentTable .description-input.input-disabled {
+            min-height: 60px !important;
+            max-height: 60px !important;
+            height: 60px !important;
+        }
+
+    /* Smaller inputs for better fit */
+    #adjustmentTable .sa-qty-input,
+    #adjustmentTable .sa-after-input {
+        width: 70px !important;
+        min-width: 70px !important;
+        height: 36px !important;
+        font-size: 12px !important;
+        padding: 6px 8px !important;
+    }
+
+    #adjustmentTable .product-select,
+    #adjustmentTable .sa-type-select,
+    #adjustmentTable .name-input {
+        height: 36px !important;
+        min-height: 36px !important;
+        font-size: 12px !important;
+        padding: 6px 8px !important;
+    }
+
+    /* Smaller remove button */
+    #adjustmentTable .btn-remove-row {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+        min-height: 32px !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 auto !important;
+    }
+
+        #adjustmentTable .btn-remove-row i {
+            font-size: 12px !important; /* Smaller icon */
+            margin: 0 !important;
+        }
+
+/* Smaller pagination buttons and icons */
+.pagination-btn i {
+    font-size: 12px !important; /* Smaller chevron icons */
+}
+
+.page-number-btn {
+    padding: 0.3rem 0.6rem !important;
+    min-width: 30px !important;
+    font-size: 0.8rem !important;
+}
+
+/* Smaller page info text */
+.products-pagination-info {
+    font-size: 0.9rem !important;
+}
+
+/* Custom styles for disabled inputs */
+.admin-form-control.input-disabled {
+    background-color: #f5f5f5 !important;
+    color: #999 !important;
+    border-color: #ddd !important;
+    pointer-events: none;
+}
+
+    /* Individual hover disabled state */
+    .admin-form-control.input-disabled:hover {
+        cursor: not-allowed !important;
+        border-color: #ddd !important;
+    }
+
+/* Normal hover state for enabled inputs */
+.admin-form-control:not(.input-disabled):hover {
+    border-color: #c5a572 !important;
+}
+
+/* Uniform rounded edges for all inputs */
+.product-select,
+.sa-type-select,
+.sa-qty-input,
+.sa-after-input,
+.name-input,
+.description-input {
+    border-radius: 6px !important;
+}
+
+/* Responsive adjustments for stock adjustment table */
+@media (max-width: 1200px) {
+    #adjustmentTable .product-name-column {
+        width: 160px !important;
+        min-width: 160px !important;
+        max-width: 160px !important;
+    }
+
+    #adjustmentTable .description-column {
+        width: 150px !important;
+        min-width: 150px !important;
+        max-width: 150px !important;
+    }
+
+    #adjustmentTable .transaction-name-column {
+        width: 140px !important;
+        min-width: 140px !important;
+        max-width: 140px !important;
+    }
+}
+
+@media (max-width: 992px) {
+    .products-pagination {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+
+    .products-pagination-info {
+        text-align: center;
+        order: 1;
+    }
+
+    .products-pagination-center {
+        order: 2;
+        width: 100%;
+    }
+
+    .products-pagination-btns {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        margin-top: 0.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    #adjustmentTable .no-column {
+        width: 35px !important;
+        min-width: 35px !important;
+        max-width: 35px !important;
+    }
+
+    #adjustmentTable .product-name-column {
+        width: 140px !important;
+        min-width: 140px !important;
+        max-width: 140px !important;
+    }
+
+    #adjustmentTable .type-column,
+    #adjustmentTable .category-cell {
+        width: 100px !important;
+        min-width: 100px !important;
+        max-width: 100px !important;
+    }
+
+    #adjustmentTable .description-column {
+        width: 120px !important;
+        min-width: 120px !important;
+        max-width: 120px !important;
+    }
+
+    #adjustmentTable .transaction-name-column {
+        width: 120px !important;
+        min-width: 120px !important;
+        max-width: 120px !important;
+    }
+
+    #adjustmentTable .quantity-column,
+    #adjustmentTable .after-column {
+        width: 85px !important;
+        min-width: 85px !important;
+        max-width: 85px !important;
+    }
+
+    #adjustmentTable .sa-qty-input,
+    #adjustmentTable .sa-after-input {
+        width: 60px !important;
+        min-width: 60px !important;
+        height: 34px !important;
+        font-size: 11px !important;
+        padding: 5px 6px !important;
+    }
+
+    #adjustmentTable .product-select,
+    #adjustmentTable .sa-type-select,
+    #adjustmentTable .name-input {
+        height: 34px !important;
+        min-height: 34px !important;
+        font-size: 11px !important;
+        padding: 5px 6px !important;
+    }
+
+    #adjustmentTable .description-input {
+        min-height: 50px !important;
+        max-height: 80px !important;
+        height: 50px !important;
+        font-size: 11px !important;
+        padding: 4px 6px !important;
+    }
+
+        #adjustmentTable .description-input.input-disabled {
+            min-height: 50px !important;
+            max-height: 50px !important;
+            height: 50px !important;
+        }
+
+    #adjustmentTable .btn-remove-row {
+        width: 28px !important;
+        height: 28px !important;
+    }
+
+        #adjustmentTable .btn-remove-row i {
+            font-size: 10px !important;
+        }
+
+    .page-number-btn {
+        padding: 0.25rem 0.5rem !important;
+        min-width: 26px !important;
+        font-size: 0.75rem !important;
+    }
+
+    .pagination-btn {
+        padding: 0.4rem 0.8rem !important;
+        font-size: 0.8rem !important;
+    }
+
+        .pagination-btn i {
+            font-size: 10px !important;
+        }
+}
+
+@media (max-width: 576px) {
+    #adjustmentTable {
+        font-size: 0.8rem;
+    }
+
+        #adjustmentTable .no-column {
+            width: 30px !important;
+            min-width: 30px !important;
+            max-width: 30px !important;
+        }
+
+        #adjustmentTable .product-name-column {
+            width: 120px !important;
+            min-width: 120px !important;
+            max-width: 120px !important;
+        }
+
+        #adjustmentTable .type-column,
+        #adjustmentTable .category-cell {
+            width: 85px !important;
+            min-width: 85px !important;
+            max-width: 85px !important;
+        }
+
+        #adjustmentTable .description-column {
+            width: 100px !important;
+            min-width: 100px !important;
+            max-width: 100px !important;
+        }
+
+        #adjustmentTable .transaction-name-column {
+            width: 100px !important;
+            min-width: 100px !important;
+            max-width: 100px !important;
+        }
+
+        #adjustmentTable .quantity-column,
+        #adjustmentTable .after-column {
+            width: 70px !important;
+            min-width: 70px !important;
+            max-width: 70px !important;
+        }
+
+        #adjustmentTable .text-center:last-child {
+            width: 60px !important;
+            min-width: 60px !important;
+            max-width: 60px !important;
+        }
+
+    .products-pagination-numbers .page-number-btn:nth-child(n+6) {
+        display: none; /* Show fewer page numbers on small screens */
+    }
+}
+/* ========== DESIGN MATCHING ONLY - COLORS, ICONS, ORGANIZATION ========== */
+
+/* 1. UPDATE EMPTY STATE COLORS & ICONS TO MATCH PRODUCT MANAGEMENT */
+.admin-table-empty {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 2px dashed var(--product-primary) !important;
+    border-radius: 12px !important;
+    color: var(--product-brown) !important;
+    font-family: 'Source Serif Pro', serif !important;
+    animation: fadeIn 0.5s ease !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 1rem !important;
+    padding: 2rem !important;
+    min-height: 150px !important;
+    text-align: center !important;
+}
+
+    .admin-table-empty i {
+        color: var(--product-primary) !important;
+        font-size: 2.5rem !important;
+        opacity: 0.7 !important;
+        margin-bottom: 0.5rem !important;
+    }
+
+    .admin-table-empty span {
+        color: var(--product-brown) !important;
+        opacity: 0.8 !important;
+        font-size: 1.1rem !important;
+        line-height: 1.4 !important;
+    }
+
+/* 2. UPDATE FILTER BUTTON COLORS TO MATCH PRODUCT MANAGEMENT */
+.btn-apply-filters {
+    background: linear-gradient(135deg, var(--product-accent) 0%, #ffaa00 100%) !important;
+    color: var(--product-dark) !important;
+    border: 2px solid var(--product-accent) !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+}
+
+.btn-reset-filters {
+    background: linear-gradient(135deg, var(--product-primary) 0%, #5A3E23 100%) !important;
+    color: white !important;
+    border: 2px solid var(--product-primary) !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+}
+
+.btn-apply-filters:hover {
+    background: linear-gradient(135deg, #ffd95a 0%, #ffc600 100%) !important;
+    border-color: #ffd95a !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(255, 198, 0, 0.4) !important;
+    filter: brightness(1.1) !important;
+}
+
+.btn-reset-filters:hover {
+    background: linear-gradient(135deg, #9c6b3d 0%, #6b4c2f 100%) !important;
+    border-color: #9c6b3d !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(139, 90, 43, 0.4) !important;
+    filter: brightness(1.1) !important;
+}
+
+/* 3. UPDATE PAGINATION BUTTON COLORS TO MATCH PRODUCT MANAGEMENT */
+.pagination-btn {
+    background: linear-gradient(135deg, #FFE8A3, #FFC600) !important;
+    color: var(--product-dark) !important;
+    border: 2px solid var(--product-primary) !important;
+}
+
+    .pagination-btn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #FFD95A, #FFC600) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .pagination-btn:disabled {
+        background: linear-gradient(135deg, #F5E6D3, #E8D3AC) !important;
+        opacity: 0.5;
+    }
+
+/* 4. UPDATE ADD STOCK ADJUSTMENT BUTTON TO MATCH PRODUCT MANAGEMENT */
+.btn-product-add {
+    background: linear-gradient(135deg, var(--product-accent) 0%, #ffaa00 100%) !important;
+    color: var(--product-dark) !important;
+    border: 2px solid var(--product-accent) !important;
+    padding: 0.6rem 1.2rem !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+}
+
+    .btn-product-add:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(255, 198, 0, 0.3) !important;
+        filter: brightness(1.05) !important;
+    }
+
+    .btn-product-add i {
+        font-size: 1.1rem !important;
+        margin-right: 0.5rem !important;
+    }
+
+/* 5. UPDATE TABLE HEADER BACKGROUND COLOR TO MATCH PRODUCT MANAGEMENT */
+.products-table thead {
+    background: var(--product-brown) !important; /* Dark brown */
+}
+
+    .products-table thead th {
+        color: white !important; /* White text */
+        font-family: 'Playfair Display', serif !important;
+        font-weight: 700 !important;
+        border-bottom: 3px solid var(--vintage-border) !important;
+    }
+
+/* 6. UPDATE TABLE ROW COLORS TO MATCH PRODUCT MANAGEMENT */
+.products-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.9) !important; /* var(--row-even) */
+}
+
+.products-table tbody tr:nth-child(odd) {
+    background: rgba(249, 250, 251, 0.9) !important; /* var(--row-odd) */
+}
+
+.products-table tbody tr:hover {
+    background: rgba(212, 183, 140, 0.2) !important; /* var(--row-hover) */
+}
+
+/* 7. UPDATE BADGE COLORS TO MATCH PRODUCT MANAGEMENT */
+.inventory-stock-badge-healthy {
+    background: rgba(16, 185, 129, 0.15) !important;
+    color: #047857 !important;
+    border-color: var(--product-success) !important;
+}
+
+.inventory-stock-badge-out {
+    background: rgba(220, 53, 69, 0.15) !important;
+    color: #dc3545 !important;
+    border-color: var(--product-danger) !important;
+}
+
+.inventory-stock-badge {
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    border: 2px solid !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* 8. UPDATE FORM CONTROL COLORS TO MATCH PRODUCT MANAGEMENT */
+.admin-form-control {
+    border: 2px solid #d7c19a !important;
+    border-radius: 10px !important;
+    background: white !important;
+    color: var(--product-dark) !important;
+    font-family: 'Source Serif Pro', serif !important;
+    transition: border-color 0.2s ease !important;
+}
+
+    .admin-form-control:hover {
+        border-color: #b89a7a !important;
+    }
+
+    .admin-form-control:focus,
+    .admin-form-control:active {
+        border-color: var(--product-accent) !important;
+        box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.25) !important;
+        outline: none !important;
+    }
+
+    .admin-form-control:is(select) {
+        background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='%238b5a2b'%3E%3Cpath d='M5.516 7.548l4.484 4.487 4.484-4.487L16 8.548l-6 6-6-6z'/%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 12px center !important;
+        background-size: 16px !important;
+        padding-right: 40px !important;
+    }
+
+/* 9. UPDATE PAGINATION CONTAINER COLORS */
+.products-pagination {
+    border-top: 2px dashed var(--product-primary) !important;
+    background: rgba(139, 90, 43, 0.1) !important;
+}
+
+#pageInfo {
+    color: var(--product-brown) !important;
+    font-weight: 600 !important;
+    font-family: 'Source Serif Pro', serif !important;
+}
+
+/* 10. UPDATE FILTER CARD CONTAINER COLORS */
+.product-filter-card {
+    background: var(--cream) !important;
+    border: 3px solid var(--vintage-border) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25) !important;
+    position: relative !important;
+}
+
+    .product-filter-card::before {
+        content: "" !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png") !important;
+        opacity: 0.2 !important;
+        pointer-events: none !important;
+    }
+
+    .product-filter-card > .filter-row {
+        background: #FAF3E6 !important;
+        border-bottom: 3px solid var(--product-primary) !important;
+    }
+
+/* 11. UPDATE ANIMATIONS TO MATCH PRODUCT MANAGEMENT */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+}
+
+
+
+/* 13. UPDATE TABLE CONTAINER COLORS TO MATCH PRODUCT MANAGEMENT */
+.products-table-container {
+    background: var(--cream) !important;
+    border: 3px solid var(--vintage-border) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25) !important;
+}
+
+    .products-table-container::before {
+        content: "" !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png") !important;
+        opacity: 0.2 !important;
+        pointer-events: none !important;
+    }
+
+/* ========== FIXES FOR EMPTY STATE ========== */
+
+/* Remove pulsating animation */
+.products-table-empty-icon {
+    animation: none !important;
+}
+
+.products-table-empty-state {
+    border: none !important;
+    background: transparent !important;
+    padding-top: 2rem !important;
+    padding-bottom: 1rem !important;
+    min-height: 200px !important;
+}
+
+    /* Position buttons higher */
+    .products-table-empty-state .d-flex {
+        margin-top: 1rem !important;
+        margin-bottom: 0.5rem !important;
+    }
+
+/* Adjust icon size */
+.products-table-empty-icon {
+    font-size: 3rem !important;
+    margin-bottom: 0.75rem !important;
+}
+
+/* Make sure inline styles work */
+[style*="border: none"] {
+    border: none !important;
+}
+
+[style*="padding-top"] {
+    padding-top: 2rem !important;
+}
+
+[style*="padding-bottom"] {
+    padding-bottom: 1rem !important;
+}
+
+[style*="margin-top: 1rem"] {
+    margin-top: 1rem !important;
+}
+
+[style*="margin-bottom: 0.5rem"] {
+    margin-bottom: 0.5rem !important;
+}
+
+[style*="font-size: 3rem"] {
+    font-size: 3rem !important;
+}
+
+[style*="margin-bottom: 0.75rem"] {
+    margin-bottom: 0.75rem !important;
+}
+
+/* ========================================
+   OVERWRITES TO MATCH PRODUCTMANAGEMENT.CSS EXACTLY
+   ======================================== */
+
+/* 1. FIX RESET BUTTON - MAKE IT GOLDEN YELLOW LIKE APPLY-FILTERS */
+.btn-reset-filters {
+    background: linear-gradient(135deg, var(--product-accent) 0%, #ffaa00 100%) !important;
+    color: var(--product-dark) !important;
+    border: 2px solid var(--product-accent) !important;
+    padding: 0.6rem 1.2rem !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+    min-width: 120px !important;
+    height: 45px !important;
+    justify-content: center !important;
+}
+
+    .btn-reset-filters:hover {
+        background: linear-gradient(135deg, #ffd95a 0%, #ffc600 100%) !important;
+        border-color: #ffd95a !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(255, 198, 0, 0.4) !important;
+        filter: brightness(1.1) !important;
+    }
+
+/* 2. FIX EMPTY STATE - REMOVE DOUBLE ICON, USE SINGLE ICONS */
+/* Hide the old double icon setup */
+.admin-table-empty {
+    display: none !important;
+}
+
+.products-table-empty-icon {
+    font-size: 2rem !important;
+    color: var(--product-primary) !important;
+    opacity: 0.8 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-top: 1rem !important;
+    margin-bottom: 0.75rem !important;
+    animation: none !important;
+}
+
+    /* Single box icon for empty inventory */
+    .products-table-empty-icon::before {
+        content: "📦" !important;
+        font-size: 2rem !important;
+    }
+
+/* Single red X for search results */
+.products-table-empty-state:has(.btn-admin-secondary) .products-table-empty-icon::before {
+    content: "❌" !important;
+    font-size: 1.8rem !important;
+}
+
+/* 3. FIX CLEAR FILTERS BUTTON - BROWN COLOR LIKE PRODUCTMANAGEMENT.CSS */
+.products-table-empty-state .btn-admin-secondary,
+.products-grid-empty .btn-admin-secondary {
+    background: linear-gradient(135deg, var(--product-primary) 0%, #5A3E23 100%) !important;
+    color: white !important;
+    border: 2px solid var(--product-primary) !important;
+    padding: 0.5rem 1rem !important;
+    font-size: 0.85rem !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+    min-width: 140px !important;
+    white-space: nowrap !important;
+}
+
+    .products-table-empty-state .btn-admin-secondary:hover,
+    .products-grid-empty .btn-admin-secondary:hover {
+        transform: translateY(-2px) !important;
+        background: linear-gradient(135deg, #9c6b3d 0%, #6b4c2f 100%) !important;
+        border-color: #9c6b3d !important;
+        box-shadow: 0 6px 20px rgba(139, 90, 43, 0.4) !important;
+        filter: brightness(1.1) !important;
+    }
+
+/* Font Awesome fallback for emojis */
+@supports not (content: "📦") {
+    .products-table-empty-icon::before {
+        content: "\f466" !important; /* fa-box */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+    }
+
+    .products-table-empty-state:has(.btn-admin-secondary) .products-table-empty-icon::before {
+        content: "\f00d" !important; /* fa-times */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+    }
+}
+/* ========================================
+   OVERWRITES TO MATCH PRODUCTMANAGEMENT.CSS EXACTLY
+   ======================================== */
+
+/* 1. FIX RESET BUTTON - MAKE IT GOLDEN YELLOW LIKE APPLY-FILTERS */
+.btn-reset-filters {
+    background: linear-gradient(135deg, var(--product-accent) 0%, #ffaa00 100%) !important;
+    color: var(--product-dark) !important;
+    border: 2px solid var(--product-accent) !important;
+    padding: 0.6rem 1.2rem !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+    min-width: 120px !important;
+    height: 45px !important;
+    justify-content: center !important;
+}
+
+    .btn-reset-filters:hover {
+        background: linear-gradient(135deg, #ffd95a 0%, #ffc600 100%) !important;
+        border-color: #ffd95a !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(255, 198, 0, 0.4) !important;
+        filter: brightness(1.1) !important;
+    }
+
+/* 2. FIX EMPTY STATE - COMPLETELY REMOVE DOUBLE ICON ISSUE */
+/* HIDE ALL OLD ICON SETUPS */
+.admin-table-empty,
+.admin-table-empty i,
+.admin-table-empty span,
+.products-table-empty-icon.fas,
+.products-table-empty-icon.far,
+.products-table-empty-icon i {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* RESET AND CREATE NEW SINGLE ICON */
+.products-table-empty-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 2rem !important;
+    color: var(--product-primary) !important;
+    opacity: 0.8 !important;
+    margin-top: 1rem !important;
+    margin-bottom: 0.75rem !important;
+    animation: none !important;
+    width: 100% !important;
+    height: auto !important;
+}
+
+    /* Force single icon - NO FONT AWESOME, just emoji */
+    .products-table-empty-icon::before {
+        content: "📦" !important;
+        font-size: 2rem !important;
+        font-family: inherit !important;
+        display: block !important;
+    }
+
+/* Single red X for search results */
+.products-table-empty-state:has(.btn-admin-secondary) .products-table-empty-icon::before {
+    content: "❌" !important;
+    font-size: 1.8rem !important;
+}
+
+/* Remove any other pseudo-elements */
+.products-table-empty-icon::after {
+    display: none !important;
+    content: '' !important;
+}
+
+/* 3. FIX CLEAR FILTERS BUTTON - BROWN COLOR LIKE PRODUCTMANAGEMENT.CSS */
+.products-table-empty-state .btn-admin-secondary,
+.products-grid-empty .btn-admin-secondary {
+    background: linear-gradient(135deg, var(--product-primary) 0%, #5A3E23 100%) !important;
+    color: white !important;
+    border: 2px solid var(--product-primary) !important;
+    padding: 0.5rem 1rem !important;
+    font-size: 0.85rem !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+    min-width: 140px !important;
+    white-space: nowrap !important;
+}
+
+    .products-table-empty-state .btn-admin-secondary:hover,
+    .products-grid-empty .btn-admin-secondary:hover {
+        transform: translateY(-2px) !important;
+        background: linear-gradient(135deg, #9c6b3d 0%, #6b4c2f 100%) !important;
+        border-color: #9c6b3d !important;
+        box-shadow: 0 6px 20px rgba(139, 90, 43, 0.4) !important;
+        filter: brightness(1.1) !important;
+    }
+
+/* EXTRA: Make sure apply filters button also matches */
+.btn-apply-filters {
+    background: linear-gradient(135deg, var(--product-accent) 0%, #ffaa00 100%) !important;
+    color: var(--product-dark) !important;
+    border: 2px solid var(--product-accent) !important;
+    padding: 0.6rem 1.2rem !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2) !important;
+    min-width: 120px !important;
+    height: 45px !important;
+    justify-content: center !important;
+}
+
+    .btn-apply-filters:hover {
+        background: linear-gradient(135deg, #ffd95a 0%, #ffc600 100%) !important;
+        border-color: #ffd95a !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(255, 198, 0, 0.4) !important;
+        filter: brightness(1.1) !important;
+    }
+
+/* Add these styles to the bottom of your InventoryManagement.css file */
+
+/* Date validation styles */
+.is-invalid {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+}
+
+.date-error {
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+}
+
+/* Loading spinner styles */
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Table loading state */
+.text-center.py-4 {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+}
+
+.mt-2 {
+    margin-top: 0.5rem !important;
+}
+
+/* Filter button styles */
+.btn-apply-filters {
+    background-color: #C19A5B;
+    color: white;
+    border: none;
+    padding: 0.5rem 1.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+    .btn-apply-filters:hover {
+        background-color: #B08B4E;
+    }
+
+    .btn-apply-filters:disabled {
+        background-color: #cccccc;
+        cursor: not-allowed;
+    }
+
+.btn-reset-filters {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 0.5rem 1.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+    .btn-reset-filters:hover {
+        background-color: #5a6268;
+    }
+
+    .btn-reset-filters:disabled {
+        background-color: #cccccc;
+        cursor: not-allowed;
+    }
+
+/* Filter form layout improvements */
+.admin-filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+}
+
+/* Responsive adjustments for filter row */
+@media (max-width: 1200px) {
+    .filter-row {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .filter-medium,
+    .filter-small,
+    .filter-xsmall,
+    .filter-small-select {
+        flex: 1 1 calc(50% - 1rem);
+    }
+
+    .admin-filter-actions {
+        flex: 1 1 100%;
+        justify-content: flex-end;
+        margin-top: 0.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-medium,
+    .filter-small,
+    .filter-xsmall,
+    .filter-small-select {
+        flex: 1 1 100%;
+    }
+}
+
+
+/* ========== AJAX LOADING STYLES ========== */
+
+/* Loading spinner - match product management style */
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+    border: 0.25em solid #C19A5B; /* Gold color */
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spinner-border 0.75s linear infinite;
+}
+
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: 0.2em;
+    border-color: #C19A5B;
+    border-right-color: transparent;
+}
+
+@keyframes spinner-border {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Loading text */
+.mt-2 {
+    margin-top: 0.5rem !important;
+}
+
+/* Hidden text for screen readers */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Center alignment for loading state */
+.text-center {
+    text-align: center !important;
+}
+
+.py-4 {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+}
+
+.py-2 {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+}
+
+/* ========== ALERT STYLES (for error messages) ========== */
+.alert {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-family: 'Source Serif Pro', serif;
+}
+
+.alert-danger {
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+}
+
+    .alert-danger i {
+        margin-right: 0.5rem;
+    }
+
+/* ========== MINIMAL TABLE CONTAINER STYLES ========== */
+.products-table-container {
+    min-height: 200px; /* Ensure space for loading spinner */
+    position: relative;
+}
+
+/* Add these to InventoryManagement.css */
+
+/* Loading spinner colors that match your theme */
+.spinner-border.text-primary {
+    border-color: var(--product-accent) !important;
+    border-right-color: transparent !important;
+}
+
+/* Ensure table loading state is visible */
+.text-center.py-4 {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+}
+
+/* Make sure alert is visible in table */
+.alert {
+    margin: 1rem;
+    border-radius: 8px;
+}
+
+/* Debug: Add visual indicator for AJAX actions */
+.debug-border {
+    border: 2px solid red !important;
+}
+
+/* Ensure pagination buttons update properly */
+.pagination-btn:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+}
+
+.pagination-btn:not(:disabled):hover {
+    transform: translateY(-2px) !important;
+}
+
+/* Loading animation for stats */
+@keyframes pulse {
+    0% {
+        opacity: 0.6;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.6;
+    }
+}
+
+.product-stat-card.text-center {
+    animation: pulse 1.5s infinite;
+}
+
+/* ========== LOADING OVERLAY & SPINNER ========== */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(139, 90, 43, 0.7); /* Semi-transparent brown */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    backdrop-filter: blur(3px);
+}
+
+.loading-spinner {
+    background: var(--cream);
+    border: 3px solid var(--vintage-border);
+    border-radius: 20px;
+    padding: 2.5rem 3rem;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    min-width: 200px;
+}
+
+.loading-spinner i.fa-spinner {
+    font-size: 3rem;
+    color: var(--product-accent);
+    margin-bottom: 1rem;
+    animation: fa-spin 2s infinite linear;
+}
+
+.loading-spinner p {
+    color: var(--product-dark);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* Table-specific loading overlay */
+.table-loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(245, 235, 216, 0.9); /* Semi-transparent cream */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    border-radius: 16px;
+}
+
+.table-loading-spinner {
+    text-align: center;
+}
+
+.table-loading-spinner .spinner {
+    width: 60px;
+    height: 60px;
+    border: 5px solid rgba(139, 90, 43, 0.3);
+    border-left: 5px solid var(--paper-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+.table-loading-spinner p {
+    color: var(--product-dark);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* Stats loading overlay */
+.stats-loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    border-radius: 20px;
+}
+
+.stats-loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(139, 90, 43, 0.3);
+    border-left: 4px solid var(--paper-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+/* Keyframe for spin animation */
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Ensure Font Awesome spin animation works */
+@keyframes fa-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Make sure loading overlays are visible */
+.products-table-container,
+.product-stats-grid,
+.product-filter-card {
+    position: relative;
+}
+
+/* ========== LOADING OVERLAY & SPINNER (MATCH PRODUCT MANAGEMENT) ========== */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(245, 235, 216, 0.9); /* Semi-transparent cream */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    border-radius: 16px;
+}
+
+.loading-spinner {
+    text-align: center;
+}
+
+    .loading-spinner .spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(139, 90, 43, 0.3);
+        border-left: 5px solid var(--paper-accent);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+    .loading-spinner p {
+        color: var(--product-dark);
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+/* Stats loading overlay */
+.stats-loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    border-radius: 20px;
+}
+
+.stats-loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(139, 90, 43, 0.3);
+    border-left: 4px solid var(--paper-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+/* Keyframe for spin animation */
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Ensure containers are positioned for loading */
+.products-table-container,
+.product-stats-grid {
+    position: relative;
+}
+
+/* Add to existing spin animation if not already there */
+@keyframes inventoryHighlight {
+    0% {
+        background-color: rgba(255, 198, 0, 0.3);
+        box-shadow: 0 0 0 rgba(255, 198, 0, 0);
+    }
+
+    50% {
+        background-color: rgba(255, 198, 0, 0.5);
+        box-shadow: 0 0 15px rgba(255, 198, 0, 0.4);
+    }
+
+    100% {
+        background-color: transparent;
+        box-shadow: 0 0 0 rgba(255, 198, 0, 0);
+    }
+}
+
+/* ========== INVENTORY LOADING OVERLAY & SPINNER ========== */
+.inventory-loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    border-radius: 12px;
+    backdrop-filter: blur(2px);
+}
+
+.inventory-loading-spinner {
+    text-align: center;
+    padding: 2rem;
+    background: var(--cream);
+    border: 3px solid var(--vintage-border);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    min-width: 200px;
+}
+
+    .inventory-loading-spinner .spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(139, 90, 43, 0.3);
+        border-left: 5px solid var(--paper-accent);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+        display: block;
+    }
+
+    .inventory-loading-spinner p {
+        color: var(--product-dark);
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+/* Stats loading overlay */
+.inventory-stats-loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    border-radius: 20px;
+}
+
+.inventory-stats-loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(139, 90, 43, 0.3);
+    border-left: 4px solid var(--paper-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: block;
+}
+
+/* Make sure containers are positioned for loading */
+.admin-table-wrapper {
+    position: relative;
+    min-height: 200px;
+}
+
+.product-stats-grid {
+    position: relative;
+    min-height: 150px;
+}
+
+/* Animation */
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+/* ========== LOADING OVERLAY & SPINNER (MATCHES PRODUCT MANAGEMENT) ========== */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    border-radius: 12px;
+}
+
+.loading-spinner {
+    text-align: center;
+}
+
+    .loading-spinner .fa-spinner {
+        font-size: 2rem;
+        color: var(--paper-accent);
+        margin-bottom: 0.5rem;
+    }
+
+    .loading-spinner p {
+        color: var(--product-dark);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+/* Make sure containers are positioned for loading */
+.admin-table-wrapper {
+    position: relative;
+    min-height: 200px;
+}
+
+.product-stats-grid {
+    position: relative;
+    min-height: 150px;
+}
+
+/* =============================================
+   LOADING SPINNER - EXACT MATCH PRODUCT MANAGEMENT
+   Add to BOTTOM of InventoryManagement.css
+   ============================================= */
+
+/* Loading overlay container */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    border-radius: 12px;
+}
+
+/* Loading spinner content */
+.loading-spinner {
+    text-align: center;
+    padding: 20px;
+}
+
+    /* Spinner icon - EXACT MATCH */
+    .loading-spinner .fa-spinner {
+        font-size: 2.5rem;
+        color: var(--paper-accent);
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    /* Loading text - EXACT MATCH */
+    .loading-spinner p {
+        color: var(--product-dark);
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0;
+        font-family: 'Playfair Display', serif;
+    }
+
+/* Table-specific loading */
+.admin-table-wrapper {
+    position: relative;
+    min-height: 200px;
+}
+
+/* Stats loading */
+.product-stats-grid {
+    position: relative;
+    min-height: 150px;
+}
+
+/* Remove any conflicting styles above */
+.inventory-loading-overlay,
+.inventory-loading-spinner,
+.inventory-stats-loading-overlay,
+.inventory-stats-loading-spinner,
+.table-loading-overlay,
+.table-loading-spinner,
+.stats-loading-overlay,
+.stats-loading-spinner {
+    display: none !important;
+}
+
+/* Ensure FontAwesome spin animation works */
+.fa-spin {
+    animation: fa-spin 2s infinite linear;
+}
+
+@keyframes fa-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* ========== AJAX LOADING STYLES ========== */
+/* Loading overlay styles */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    border-radius: 12px;
+}
+
+.loading-spinner {
+    text-align: center;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border: 2px solid var(--product-accent);
+}
+
+    .loading-spinner i {
+        color: #C19A5B;
+        margin-bottom: 10px;
+    }
+
+    .loading-spinner p {
+        margin: 0;
+        color: #666;
+        font-weight: 500;
+        font-family: 'Playfair Display', serif;
+    }
+
+
+/* ========================================
+   FIX: PADDING BETWEEN TABLE CONTAINER & PAGINATION DOTTED LINE
+   ======================================== */
+
+/* Move the entire table container up to create space */
+.products-table-container {
+    margin-bottom: 2rem !important; /* Space between container bottom and pagination */
+    border-radius: 16px !important; /* Keep all corners rounded */
+    border-bottom: 3px solid var(--vintage-border) !important; /* Keep bottom border */
+}
+
+/* Update existing .products-table-container to work with wrapper */
+.products-table-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* When inside admin-table-wrapper, adjust positioning */
+.admin-table-wrapper .products-table-container {
+    position: static;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+}
+
+    .admin-table-wrapper .products-table-container::before {
+        display: none;
+    }
+
+/* Position pagination relative to the moved-up container */
+.products-pagination {
+    margin-top: 0.5rem !important; /* Small gap after container */
+    position: relative;
+}
+
+    /* Add visual spacing element above pagination line */
+    .products-pagination::before {
+        content: '';
+        display: block;
+        position: absolute;
+        top: -1rem; /* Position above the pagination container */
+        left: 0;
+        right: 0;
+        height: 0.75rem; /* Height of the spacing gap */
+        background: transparent;
+        pointer-events: none;
+    }
+
+/* Ensure table inside container has normal spacing */
+.products-table {
+    margin-bottom: 0 !important;
+}
+
+    /* Last table row inside container */
+    .products-table tbody tr:last-child td {
+        padding-bottom: 1.25rem !important;
+        border-bottom: none !important;
+    }
+
+/* For mobile responsiveness */
+@media (max-width: 768px) {
+    .products-table-container {
+        margin-bottom: 1.5rem !important;
+    }
+
+    .products-pagination {
+        margin-top: 0.25rem !important;
+    }
+
+        .products-pagination::before {
+            top: -0.75rem;
+            height: 0.5rem;
+        }
+}
+
+@media (max-width: 576px) {
+    .products-table-container {
+        margin-bottom: 1.25rem !important;
+    }
+
+    .products-pagination {
+        margin-top: 0 !important;
+    }
+
+        .products-pagination::before {
+            top: -0.5rem;
+            height: 0.25rem;
+        }
+}
+
+.toast-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    border-radius: 6px;
+    color: white;
+    font-weight: 500;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.toast-success {
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+}
+
+.toast-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.toast-error {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+.warning-border {
+    border: 2px solid #f59e0b !important;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   STOCK ADJUSTMENT ENHANCEMENTS
+   ======================================== */
+
+/* Fix increment/decrement buttons to be inside input */
+.quantity-input-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 120px;
+}
+
+    .quantity-input-wrapper .sa-qty-input {
+        width: 100% !important;
+        padding-left: 35px !important;
+        padding-right: 35px !important;
+        text-align: center !important;
+    }
+
+    .quantity-input-wrapper .quantity-btn {
+        position: absolute;
+        top: 0;
+        width: 35px;
+        height: 100%;
+        border: none !important;
+        background: transparent !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 5;
+    }
+
+    .quantity-input-wrapper .decrement-btn {
+        left: 0;
+        border-right: 1px solid #ddd !important;
+    }
+
+    .quantity-input-wrapper .increment-btn {
+        right: 0;
+        border-left: 1px solid #ddd !important;
+    }
+
+    .quantity-input-wrapper .quantity-btn i {
+        font-size: 12px;
+        color: var(--product-dark);
+    }
+
+    .quantity-input-wrapper .quantity-btn:hover:not(:disabled) {
+        background: rgba(139, 90, 43, 0.1) !important;
+    }
+
+    .quantity-input-wrapper .quantity-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+
+/* Product details window */
+.product-details-window {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    background: white;
+    border: 3px solid var(--vintage-border);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    z-index: 10000;
+    display: none;
+    overflow: hidden;
+}
+
+    .product-details-window.open {
+        display: block;
+        animation: fadeInScale 0.3s ease;
+    }
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+.product-details-header {
+    background: var(--paper-accent);
+    color: white;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .product-details-header h3 {
+        margin: 0;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+    }
+
+.product-details-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+    .product-details-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+.product-details-content {
+    padding: 1.5rem;
+    max-height: calc(80vh - 70px);
+    overflow-y: auto;
+}
+
+.product-details-image {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    background: var(--cream);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    border: 2px solid var(--vintage-border);
+}
+
+.product-details-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.product-details-item {
+    padding: 0.75rem;
+    background: rgba(139, 90, 43, 0.05);
+    border-radius: 6px;
+    border: 1px solid rgba(139, 90, 43, 0.1);
+}
+
+.product-details-label {
+    font-size: 0.8rem;
+    color: var(--product-brown);
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.product-details-value {
+    font-size: 1rem;
+    color: var(--product-dark);
+    font-weight: 600;
+}
+
+.product-details-stock {
+    font-size: 1.2rem;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 700;
+    margin-top: 0.5rem;
+}
+
+    .product-details-stock.healthy {
+        background: rgba(16, 185, 129, 0.15);
+        color: #047857;
+        border: 2px solid var(--product-success);
+    }
+
+    .product-details-stock.low {
+        background: rgba(245, 158, 11, 0.15);
+        color: #d97706;
+        border: 2px solid var(--product-warning);
+    }
+
+    .product-details-stock.out {
+        background: rgba(220, 53, 69, 0.15);
+        color: #dc3545;
+        border: 2px solid var(--product-danger);
+    }
+
+/* After column input */
+.after-input-wrapper {
+    display: inline-block;
+    width: 120px;
+}
+
+.sa-after-input {
+    width: 100% !important;
+    text-align: center !important;
+    padding: 8px 12px !important;
+    border: 2px solid var(--product-primary) !important;
+    font-weight: bold !important;
+    font-size: 14px !important;
+    height: 36px !important;
+}
+
+    .sa-after-input:focus {
+        border-color: var(--product-accent) !important;
+        box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.25) !important;
+    }
+
+/* View details button */
+.btn-view-details {
+    background: none;
+    border: none;
+    color: var(--product-primary);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    margin-top: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+    .btn-view-details:hover {
+        color: var(--product-accent);
+    }
+
+/* Transaction type selector */
+.type-selector {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    align-items: center;
+}
+
+    .type-selector label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        padding: 0.5rem 0.75rem;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        background: white;
+        transition: all 0.2s;
+    }
+
+    .type-selector input[type="radio"] {
+        margin: 0;
+    }
+
+        .type-selector input[type="radio"]:checked + span {
+            font-weight: 600;
+        }
+
+    .type-selector label.incoming-selected {
+        background: rgba(40, 167, 69, 0.1);
+        border-color: #28a745;
+        color: #0f5132;
+    }
+
+    .type-selector label.outgoing-selected {
+        background: rgba(220, 53, 69, 0.1);
+        border-color: #dc3545;
+        color: #721c24;
+    }
+
+/* Overlay for details window */
+.details-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(3px);
+    z-index: 9999;
+    display: none;
+}
+
+    .details-overlay.open {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+
+/* ========================================
+   REMOVE SPINNER ARROWS FROM NUMBER INPUTS
+   ======================================== */
+
+/* Chrome, Edge, Safari */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button,
+.sa-qty-input::-webkit-inner-spin-button,
+.sa-qty-input::-webkit-outer-spin-button,
+.sa-after-input::-webkit-inner-spin-button,
+.sa-after-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+    display: none;
+}
+
+/* Firefox */
+input[type="number"],
+.sa-qty-input[type="number"],
+.sa-after-input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* Ensure our custom buttons still work */
+.quantity-input-wrapper .quantity-btn {
+    display: flex !important; /* Ensure buttons are visible */
+}
+
+/* Remove any remaining arrow indicators */
+.sa-qty-input,
+.sa-after-input {
+    /* Remove any browser-specific styling */
+    background-image: none !important;
+}
+
+    /* Make sure inputs maintain their styling */
+    .sa-qty-input:focus,
+    .sa-after-input:focus {
+        border-color: var(--product-accent) !important;
+        box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.25) !important;
+        outline: none !important;
+    }
+
+/* Mobile specific fixes */
+@media (max-width: 768px) {
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+}
+/* ========================================
+   STOCK ADJUSTMENT TABLE - FINAL FIXES
+   ======================================== */
+
+/* ========== FIX 1: TABLE HEADER DARK BROWN WITH WHITE TEXT ========== */
+.products-table thead tr {
+    background: var(--product-brown) !important; /* Dark brown */
+}
+
+.products-table thead th {
+    color: white !important; /* White text */
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 700 !important;
+    border-bottom: 3px solid var(--vintage-border) !important;
+}
+
+/* Ensure all header cells have the same background */
+.products-table thead tr th {
+    background: var(--product-brown) !important;
+    color: white !important;
+}
+
+/* ========== FIX 2: UNIFORM INPUT HEIGHTS ========== */
+/* All form controls except description textarea */
+#currentPageRows input[type="text"],
+#currentPageRows input[type="number"],
+#currentPageRows .simple-dropdown,
+#currentPageRows .product-select,
+#currentPageRows .name-input {
+    height: 38px !important; /* Consistent height */
+    min-height: 38px !important;
+    padding: 8px 12px !important;
+    font-size: 0.9rem !important;
+    line-height: 1.5 !important;
+    box-sizing: border-box !important;
+    vertical-align: middle !important;
+}
+
+/* Type selector radio wrapper - same height */
+#currentPageRows .compact-type-selector {
+    height: 38px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Quantity input wrapper with buttons - same height */
+#currentPageRows .quantity-input-wrapper,
+#currentPageRows .after-input-wrapper {
+    height: 38px !important;
+}
+
+    #currentPageRows .quantity-input-wrapper .sa-qty-input,
+    #currentPageRows .after-input-wrapper .sa-after-input {
+        height: 38px !important;
+        line-height: 38px !important;
+    }
+
+/* ========== FIX 3: DESCRIPTION TEXTAREA - TALLER ========== */
+#currentPageRows .description-input {
+    min-height: 80px !important; /* Taller than other inputs */
+    max-height: 120px !important; /* Allow scrolling */
+    height: auto !important; /* Auto expand with content */
+    padding: 8px 12px !important;
+    font-size: 0.9rem !important;
+    line-height: 1.5 !important;
+    resize: vertical !important;
+    box-sizing: border-box !important;
+}
+
+/* Ensure description cell has proper vertical alignment */
+#currentPageRows td.description-column {
+    vertical-align: top !important; /* Align to top for textarea */
+}
+
+/* ========== FIX 4: CELL VERTICAL ALIGNMENT ========== */
+#currentPageRows td {
+    vertical-align: middle !important;
+}
+
+    /* Except for description column */
+    #currentPageRows td.description-column {
+        vertical-align: top !important;
+    }
+
+    /* ========== FIX 5: FORM CONTROL ALIGNMENT WITHIN CELLS ========== */
+    #currentPageRows td .input-wrapper {
+        display: flex !important;
+        align-items: center !important;
+        height: 100% !important;
+        min-height: 38px !important;
+    }
+
+/* Ensure select dropdowns align properly */
+#currentPageRows .simple-dropdown {
+    line-height: 1.5 !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+}
+
+/* ========== FIX 6: BUTTON ALIGNMENT ========== */
+#currentPageRows .btn-remove-row {
+    height: 32px !important;
+    width: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+}
+
+/* ========== FIX 7: DATA-INDEX ROW STYLING ========== */
+#currentPageRows tr[data-index] {
+    border-bottom: 1px solid rgba(139, 90, 43, 0.1) !important;
+}
+
+    /* Ensure consistent cell padding */
+    #currentPageRows tr[data-index] td {
+        padding: 8px 4px !important;
+    }
+
+/* ========== FIX 8: RESPONSIVE ADJUSTMENTS ========== */
+@media (max-width: 768px) {
+    #currentPageRows input[type="text"],
+    #currentPageRows input[type="number"],
+    #currentPageRows .simple-dropdown,
+    #currentPageRows .product-select,
+    #currentPageRows .name-input {
+        height: 36px !important;
+        min-height: 36px !important;
+        padding: 6px 10px !important;
+        font-size: 0.85rem !important;
+    }
+
+    #currentPageRows .description-input {
+        min-height: 70px !important;
+        max-height: 100px !important;
+        font-size: 0.85rem !important;
+    }
+
+    #currentPageRows .compact-type-selector {
+        height: 36px !important;
+    }
+
+    #currentPageRows .quantity-input-wrapper,
+    #currentPageRows .after-input-wrapper {
+        height: 36px !important;
+    }
+
+        #currentPageRows .quantity-input-wrapper .sa-qty-input,
+        #currentPageRows .after-input-wrapper .sa-after-input {
+            height: 36px !important;
+            line-height: 36px !important;
+        }
+}
+
+@media (max-width: 576px) {
+    #currentPageRows input[type="text"],
+    #currentPageRows input[type="number"],
+    #currentPageRows .simple-dropdown,
+    #currentPageRows .product-select,
+    #currentPageRows .name-input {
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 5px 8px !important;
+        font-size: 0.8rem !important;
+    }
+
+    #currentPageRows .description-input {
+        min-height: 60px !important;
+        max-height: 90px !important;
+        font-size: 0.8rem !important;
+    }
+
+    #currentPageRows .compact-type-selector {
+        height: 34px !important;
+    }
+
+    #currentPageRows .quantity-input-wrapper,
+    #currentPageRows .after-input-wrapper {
+        height: 34px !important;
+    }
+
+        #currentPageRows .quantity-input-wrapper .sa-qty-input,
+        #currentPageRows .after-input-wrapper .sa-after-input {
+            height: 34px !important;
+            line-height: 34px !important;
+        }
+}
+
+/* ========== FIX 9: DISABLED STATE CONSISTENCY ========== */
+#currentPageRows .input-disabled {
+    height: 38px !important;
+    min-height: 38px !important;
+    opacity: 0.6 !important;
+    cursor: not-allowed !important;
+}
+
+    #currentPageRows .input-disabled.description-input {
+        height: 80px !important;
+        min-height: 80px !important;
+    }
+
+/* ========== FIX 10: FOCUS STATE ALIGNMENT ========== */
+#currentPageRows input:focus,
+#currentPageRows select:focus,
+#currentPageRows textarea:focus {
+    outline: none !important;
+    border-color: var(--product-accent) !important;
+    box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.25) !important;
+}
+
+/* ========== FIX 11: NO COLUMN ALIGNMENT ========== */
+#currentPageRows td.no-column {
+    font-weight: 600 !important;
+    font-size: 0.9rem !important;
+    color: var(--product-brown) !important;
+}
+
+/* ========== FIX 12: TEXT ALIGNMENT ========== */
+#currentPageRows td.text-center {
+    text-align: center !important;
+}
+
+#currentPageRows .category-value,
+#currentPageRows .sa-current-stock {
+    text-align: center !important;
+    display: block !important;
+}
+
+/* ========== FIX 13: ZEBRA STRIPING FOR NEW ROWS ========== */
+#currentPageRows tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+#currentPageRows tr:nth-child(odd) {
+    background-color: rgba(249, 250, 251, 0.9) !important;
+}
+
+#currentPageRows tr:hover {
+    background-color: rgba(212, 183, 140, 0.2) !important;
+}
+
+    /* ========== FIX 14: HOVER EFFECT FOR FORM CONTROLS ========== */
+    #currentPageRows tr:hover input,
+    #currentPageRows tr:hover select,
+    #currentPageRows tr:hover textarea {
+        border-color: #b89a7a !important;
+        background-color: #fffdf9 !important;
+    }
+
+/* ========================================
+   STOCK ADJUSTMENT TABLE - COMBINED FINAL FIXES
+   ======================================== */
+/* ========== FIX 1: PRODUCT COLUMN NARROWER ========== */
+#adjustmentTable .product-name-column {
+    width: 150px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+}
+
+#currentPageRows .product-select {
+    max-width: 140px !important;
+    margin: 0 auto !important;
+}
+
+/* ========== FIX 2: CURRENT COLUMN SIMPLE TEXT ========== */
+#currentPageRows td.current-column {
+    text-align: center !important;
+    vertical-align: middle !important;
+    padding: 8px 4px !important;
+}
+
+#currentPageRows .sa-current-stock {
+    /* Simple text styling */
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 38px !important;
+    width: 100% !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+    color: var(--product-brown) !important;
+    background: transparent !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Category column matching */
+#currentPageRows .category-value {
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+    color: var(--product-brown) !important;
+    background: transparent !important;
+    border: none !important;
+    display: block !important;
+    text-align: center !important;
+    height: auto !important;
+    min-height: auto !important;
+}
+
+/* ========== FIX 3: TYPE COLUMN RADIO BUTTON FIX ========== */
+#currentPageRows td.type-column {
+    vertical-align: middle !important;
+    text-align: center !important;
+}
+
+#currentPageRows .compact-type-selector {
+    display: flex !important;
+    gap: 0.25rem !important;
+    justify-content: center !important;
+    align-items: center !important;
+    height: 38px !important;
+}
+
+    #currentPageRows .compact-type-selector label {
+        padding: 6px 8px !important;
+        font-size: 0.85rem !important;
+        min-width: 40px !important;
+        cursor: pointer !important;
+        border: 2px solid #d7c19a !important;
+        border-radius: 8px !important;
+        transition: all 0.2s !important;
+        text-align: center !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 32px !important;
+        margin: 0 !important;
+    }
+
+        /* Incoming selected state */
+        #currentPageRows .compact-type-selector label.incoming-selected {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.15) 0%, rgba(40, 167, 69, 0.05) 100%) !important;
+            border-color: #28a745 !important;
+            color: #0f5132 !important;
+            font-weight: 600 !important;
+        }
+
+        /* Outgoing selected state */
+        #currentPageRows .compact-type-selector label.outgoing-selected {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.15) 0%, rgba(220, 53, 69, 0.05) 100%) !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+            font-weight: 600 !important;
+        }
+
+    /* Radio buttons - hide but keep functional */
+    #currentPageRows .compact-type-selector input[type="radio"] {
+        display: none !important;
+    }
+
+/* ========== FIX 4: QUANTITY & AFTER STOCK SAME ALIGNMENT ========== */
+#currentPageRows td.quantity-column,
+#currentPageRows td.after-column {
+    vertical-align: middle !important;
+    text-align: center !important;
+    padding: 8px 4px !important;
+}
+
+/* Input wrappers */
+#currentPageRows .quantity-input-wrapper,
+#currentPageRows .after-input-wrapper {
+    position: relative;
+    width: 100px !important;
+    height: 38px !important;
+    margin: 0 auto !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+}
+
+    /* Input fields */
+    #currentPageRows .quantity-input-wrapper .sa-qty-input,
+    #currentPageRows .after-input-wrapper .sa-after-input {
+        width: 100% !important;
+        height: 38px !important;
+        padding: 8px 40px !important;
+        text-align: center !important;
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
+        line-height: 1.5 !important;
+        border: 2px solid #d7c19a !important;
+        border-radius: 10px !important;
+        background: white !important;
+        color: var(--product-dark) !important;
+        box-sizing: border-box !important;
+        display: block !important;
+        margin: 0 !important;
+    }
+
+    /* Buttons */
+    #currentPageRows .quantity-input-wrapper .quantity-btn,
+    #currentPageRows .after-input-wrapper .after-btn {
+        position: absolute !important;
+        top: 0 !important;
+        width: 32px !important;
+        height: 100% !important;
+        background: rgba(139, 90, 43, 0.1) !important;
+        border: 1px solid rgba(139, 90, 43, 0.2) !important;
+        color: var(--product-brown) !important;
+        font-size: 0.9rem !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        z-index: 5 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Left buttons */
+    #currentPageRows .quantity-input-wrapper .decrement-btn,
+    #currentPageRows .after-input-wrapper .decrement-after-btn {
+        left: 0 !important;
+        border-right: 1px solid rgba(139, 90, 43, 0.3) !important;
+        border-radius: 10px 0 0 10px !important;
+    }
+
+    /* Right buttons */
+    #currentPageRows .quantity-input-wrapper .increment-btn,
+    #currentPageRows .after-input-wrapper .increment-after-btn {
+        right: 0 !important;
+        border-left: 1px solid rgba(139, 90, 43, 0.3) !important;
+        border-radius: 0 10px 10px 0 !important;
+    }
+
+    /* Hover states */
+    #currentPageRows .quantity-input-wrapper .quantity-btn:hover:not(:disabled),
+    #currentPageRows .after-input-wrapper .after-btn:hover:not(:disabled) {
+        background: rgba(139, 90, 43, 0.2) !important;
+        border-color: rgba(139, 90, 43, 0.4) !important;
+    }
+
+    /* Disabled states */
+    #currentPageRows .quantity-input-wrapper .quantity-btn:disabled,
+    #currentPageRows .after-input-wrapper .after-btn:disabled {
+        opacity: 0.3 !important;
+        cursor: not-allowed !important;
+        background: rgba(139, 90, 43, 0.05) !important;
+    }
+
+    /* Focus state */
+    #currentPageRows .quantity-input-wrapper .sa-qty-input:focus,
+    #currentPageRows .after-input-wrapper .sa-after-input:focus {
+        border-color: var(--product-accent) !important;
+        box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.25) !important;
+        outline: none !important;
+    }
+
+/* ========== FIX 5: COLUMN WIDTH ADJUSTMENTS ========== */
+/* Narrow description column */
+#adjustmentTable .description-column {
+    width: 120px !important;
+    min-width: 120px !important;
+    max-width: 120px !important;
+}
+
+/* Wider transaction name column */
+#adjustmentTable .transaction-column {
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+}
+
+/* Adjust description textarea */
+#currentPageRows .description-input {
+    width: 100% !important;
+    max-width: 110px !important;
+    margin: 0 auto !important;
+    display: block !important;
+    min-height: 80px !important;
+    resize: vertical !important;
+}
+
+/* Adjust transaction name input */
+#currentPageRows .name-input {
+    width: 100% !important;
+    max-width: 170px !important;
+    margin: 0 auto !important;
+    display: block !important;
+}
+
+/* ========== FIX 6: VALIDATION STATES ========== */
+#currentPageRows .sa-qty-input.is-invalid,
+#currentPageRows .sa-after-input.is-invalid {
+    border-color: #dc3545 !important;
+    background-color: rgba(220, 53, 69, 0.05) !important;
+}
+
+    #currentPageRows .sa-qty-input.is-invalid:focus,
+    #currentPageRows .sa-after-input.is-invalid:focus {
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.25) !important;
+    }
+
+#currentPageRows .sa-qty-input.is-valid,
+#currentPageRows .sa-after-input.is-valid {
+    border-color: #28a745 !important;
+    background-color: rgba(40, 167, 69, 0.05) !important;
+}
+
+    #currentPageRows .sa-qty-input.is-valid:focus,
+    #currentPageRows .sa-after-input.is-valid:focus {
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.25) !important;
+    }
+
+/* ========== FIX 7: DISABLED STATES ========== */
+#currentPageRows .sa-qty-input.input-disabled,
+#currentPageRows .sa-after-input.input-disabled {
+    background-color: #f8f9fa !important;
+    border-color: #ddd !important;
+    color: #999 !important;
+    cursor: not-allowed !important;
+}
+
+#currentPageRows .quantity-input-wrapper.input-disabled,
+#currentPageRows .after-input-wrapper.input-disabled {
+    opacity: 0.6 !important;
+}
+
+    #currentPageRows .quantity-input-wrapper.input-disabled .sa-qty-input,
+    #currentPageRows .after-input-wrapper.input-disabled .sa-after-input {
+        background-color: #f8f9fa !important;
+        cursor: not-allowed !important;
+    }
+
+/* ========== FIX 8: HOVER STATES ========== */
+#currentPageRows .quantity-input-wrapper:hover .sa-qty-input,
+#currentPageRows .after-input-wrapper:hover .sa-after-input {
+    border-color: #b89a7a !important;
+}
+
+#currentPageRows .quantity-input-wrapper:focus-within .sa-qty-input,
+#currentPageRows .after-input-wrapper:focus-within .sa-after-input {
+    border-color: var(--product-accent) !important;
+    box-shadow: 0 0 0 3px rgba(255, 198, 0, 0.25) !important;
+}
+
+#currentPageRows .compact-type-selector label:hover {
+    border-color: #b89a7a !important;
+    background: rgba(139, 90, 43, 0.05) !important;
+}
+
+/* ========== FIX 9: BUTTON ICONS ========== */
+#currentPageRows .quantity-btn i,
+#currentPageRows .after-btn i {
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+}
+
+/* ========== FIX 10: CELL VERTICAL ALIGNMENT ========== */
+#currentPageRows td:not(.description-column) {
+    vertical-align: middle !important;
+}
+
+#currentPageRows td.description-column {
+    vertical-align: top !important;
+}
+
+/* ========== RESPONSIVE ADJUSTMENTS ========== */
+@media (max-width: 1200px) {
+    #adjustmentTable .product-name-column {
+        width: 140px !important;
+        min-width: 140px !important;
+        max-width: 140px !important;
+    }
+
+    #adjustmentTable .description-column {
+        width: 110px !important;
+        min-width: 110px !important;
+        max-width: 110px !important;
+    }
+
+    #adjustmentTable .transaction-column {
+        width: 170px !important;
+        min-width: 170px !important;
+        max-width: 170px !important;
+    }
+
+    #currentPageRows .product-select {
+        max-width: 130px !important;
+    }
+
+    #currentPageRows .description-input {
+        max-width: 100px !important;
+    }
+
+    #currentPageRows .name-input {
+        max-width: 160px !important;
+    }
+}
+
+@media (max-width: 992px) {
+    #adjustmentTable .product-name-column {
+        width: 130px !important;
+        min-width: 130px !important;
+        max-width: 130px !important;
+    }
+
+    #adjustmentTable .description-column {
+        width: 100px !important;
+        min-width: 100px !important;
+        max-width: 100px !important;
+    }
+
+    #adjustmentTable .transaction-column {
+        width: 150px !important;
+        min-width: 150px !important;
+        max-width: 150px !important;
+    }
+
+    #currentPageRows .product-select {
+        max-width: 120px !important;
+        font-size: 0.85rem !important;
+    }
+
+    #currentPageRows .description-input {
+        max-width: 90px !important;
+    }
+
+    #currentPageRows .name-input {
+        max-width: 140px !important;
+    }
+
+    #currentPageRows .sa-current-stock,
+    #currentPageRows .category-value {
+        font-size: 0.9rem !important;
+    }
+
+    #currentPageRows .quantity-input-wrapper,
+    #currentPageRows .after-input-wrapper {
+        width: 90px !important;
+        height: 36px !important;
+    }
+
+        #currentPageRows .quantity-input-wrapper .sa-qty-input,
+        #currentPageRows .after-input-wrapper .sa-after-input {
+            height: 36px !important;
+            padding: 7px 36px !important;
+            font-size: 0.9rem !important;
+        }
+
+        #currentPageRows .quantity-input-wrapper .quantity-btn,
+        #currentPageRows .after-input-wrapper .after-btn {
+            width: 28px !important;
+            font-size: 0.85rem !important;
+        }
+
+    #currentPageRows .compact-type-selector label {
+        padding: 5px 7px !important;
+        font-size: 0.8rem !important;
+        min-width: 38px !important;
+        height: 30px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    #adjustmentTable .product-name-column {
+        width: 120px !important;
+        min-width: 120px !important;
+        max-width: 120px !important;
+    }
+
+    #adjustmentTable .description-column {
+        width: 90px !important;
+        min-width: 90px !important;
+        max-width: 90px !important;
+    }
+
+    #adjustmentTable .transaction-column {
+        width: 130px !important;
+        min-width: 130px !important;
+        max-width: 130px !important;
+    }
+
+    #currentPageRows .product-select {
+        max-width: 110px !important;
+        font-size: 0.8rem !important;
+        padding: 6px 10px !important;
+    }
+
+    #currentPageRows .description-input {
+        max-width: 80px !important;
+        font-size: 0.85rem !important;
+        min-height: 70px !important;
+    }
+
+    #currentPageRows .name-input {
+        max-width: 120px !important;
+        font-size: 0.85rem !important;
+    }
+
+    #currentPageRows .sa-current-stock,
+    #currentPageRows .category-value {
+        font-size: 0.85rem !important;
+    }
+
+    #currentPageRows .quantity-input-wrapper,
+    #currentPageRows .after-input-wrapper {
+        width: 85px !important;
+        height: 34px !important;
+    }
+
+        #currentPageRows .quantity-input-wrapper .sa-qty-input,
+        #currentPageRows .after-input-wrapper .sa-after-input {
+            height: 34px !important;
+            padding: 6px 34px !important;
+            font-size: 0.85rem !important;
+        }
+
+        #currentPageRows .quantity-input-wrapper .quantity-btn,
+        #currentPageRows .after-input-wrapper .after-btn {
+            width: 26px !important;
+            font-size: 0.8rem !important;
+        }
+
+    #currentPageRows .compact-type-selector {
+        height: 34px !important;
+    }
+
+        #currentPageRows .compact-type-selector label {
+            padding: 4px 6px !important;
+            font-size: 0.75rem !important;
+            min-width: 36px !important;
+            height: 28px !important;
+        }
+}
+
+@media (max-width: 576px) {
+    #adjustmentTable .product-name-column {
+        width: 110px !important;
+        min-width: 110px !important;
+        max-width: 110px !important;
+    }
+
+    #adjustmentTable .description-column {
+        width: 80px !important;
+        min-width: 80px !important;
+        max-width: 80px !important;
+    }
+
+    #adjustmentTable .transaction-column {
+        width: 120px !important;
+        min-width: 120px !important;
+        max-width: 120px !important;
+    }
+
+    #currentPageRows .product-select {
+        max-width: 100px !important;
+    }
+
+    #currentPageRows .description-input {
+        max-width: 70px !important;
+        font-size: 0.8rem !important;
+        min-height: 60px !important;
+    }
+
+    #currentPageRows .name-input {
+        max-width: 110px !important;
+        font-size: 0.8rem !important;
+    }
+
+    #currentPageRows .sa-current-stock,
+    #currentPageRows .category-value {
+        font-size: 0.8rem !important;
+    }
+
+    #currentPageRows .quantity-input-wrapper,
+    #currentPageRows .after-input-wrapper {
+        width: 80px !important;
+        height: 32px !important;
+    }
+
+        #currentPageRows .quantity-input-wrapper .sa-qty-input,
+        #currentPageRows .after-input-wrapper .sa-after-input {
+            height: 32px !important;
+            padding: 5px 32px !important;
+            font-size: 0.8rem !important;
+        }
+
+        #currentPageRows .quantity-input-wrapper .quantity-btn,
+        #currentPageRows .after-input-wrapper .after-btn {
+            width: 24px !important;
+            font-size: 0.75rem !important;
+        }
+
+    #currentPageRows .compact-type-selector {
+        height: 32px !important;
+    }
+
+        #currentPageRows .compact-type-selector label {
+            padding: 3px 5px !important;
+            font-size: 0.7rem !important;
+            min-width: 34px !important;
+            height: 26px !important;
+        }
+}
+
+/* ========================================
+   STOCK ADJUSTMENT TABLE - FINAL ALIGNMENT FIXES
+   ======================================== */
+
+/* ========== FIX 1: TABLE HEADER CENTER ALIGNMENT ========== */
+#adjustmentTable thead tr th {
+    text-align: center !important;
+    vertical-align: middle !important;
+    padding: 12px 4px !important;
+}
+
+/* Required asterisk styling */
+.required-asterisk {
+    font-weight: bold;
+    color: #ffc600 !important;
+    margin-left: 2px;
+}
+
+/* ========== FIX 2: ACTION COLUMN - NARROWEST ========== */
+#adjustmentTable .actions-column {
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    padding: 8px 2px !important;
+}
+
+#currentPageRows td.actions-column {
+    padding: 8px 2px !important;
+    text-align: center !important;
+}
+
+#currentPageRows .btn-remove-row {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+}
+
+    #currentPageRows .btn-remove-row i {
+        font-size: 0.9rem !important;
+    }
+
+/* ========== FIX 3: COLUMN WIDTH DISTRIBUTION ========== */
+/* Spread out the columns for better spacing */
+#adjustmentTable .no-column {
+    width: 50px !important;
+    min-width: 50px !important;
+    max-width: 50px !important;
+}
+
+#adjustmentTable .product-name-column {
+    width: 200px !important;
+    min-width: 200px !important;
+    max-width: 200px !important;
+}
+
+#adjustmentTable .category-column {
+    width: 130px !important;
+    min-width: 130px !important;
+    max-width: 130px !important;
+}
+
+#adjustmentTable .current-column {
+    width: 90px !important;
+    min-width: 90px !important;
+    max-width: 90px !important;
+}
+
+#adjustmentTable .type-column {
+    width: 110px !important;
+    min-width: 110px !important;
+    max-width: 110px !important;
+}
+
+#adjustmentTable .quantity-column {
+    width: 120px !important;
+    min-width: 120px !important;
+    max-width: 120px !important;
+}
+
+#adjustmentTable .after-column {
+    width: 120px !important;
+    min-width: 120px !important;
+    max-width: 120px !important;
+}
+
+#adjustmentTable .transaction-column {
+    width: 190px !important;
+    min-width: 190px !important;
+    max-width: 190px !important;
+}
+
+#adjustmentTable .description-column {
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+}
+
+/* ========== FIX 4: MODAL MARGIN TOP TO AVOID NAVBAR ========== */
+#productSelectionModal {
+    margin-top: 80px; /* Push modal down below navbar */
+}
+
+.custom-modal-content {
+    margin-top: 20px; /* Additional margin */
+    max-height: calc(90vh - 100px); /* Account for navbar and margins */
+    overflow-y: auto;
+}
+
+/* Ensure modal doesn't get hidden by navbar */
+@media (max-width: 768px) {
+    #productSelectionModal {
+        margin-top: 60px;
+    }
+
+    .custom-modal-content {
+        margin-top: 15px;
+        max-height: calc(85vh - 75px);
+    }
+}
+
+/* ========== FIX 5: MODAL POPUP STYLING ========== */
+/* Already have .custom-modal styles, ensure they have proper z-index */
+.custom-modal {
+    z-index: 1050; /* Higher than navbar (usually 1030) */
+    background-color: rgba(0, 0, 0, 0.7); /* Darker overlay */
+}
+
+/* Add animation for modal appearance */
+.custom-modal-content {
+    animation: modalSlideDown 0.3s ease-out;
+}
+
+@keyframes modalSlideDown {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -60%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* ========== FIX 6: TABLE CELL ALIGNMENT MATCHING ========== */
+#currentPageRows td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+/* Product select dropdown center alignment */
+#currentPageRows .product-select {
+    text-align: center;
+    text-align-last: center;
+}
+
+    #currentPageRows .product-select option {
+        text-align: left;
+    }
+
+/* Current stock and category values */
+#currentPageRows .sa-current-stock,
+#currentPageRows .category-value {
+    line-height: 1.2;
+}
+
+/* Type selector center alignment */
+#currentPageRows .compact-type-selector {
+    justify-content: center;
+}
+
+/* ========== RESPONSIVE ADJUSTMENTS ========== */
+@media (max-width: 1200px) {
+    #adjustmentTable .product-name-column {
+        width: 180px !important;
+    }
+
+    #adjustmentTable .transaction-column {
+        width: 170px !important;
+    }
+
+    #adjustmentTable .description-column {
+        width: 160px !important;
+    }
+}
+
+@media (max-width: 992px) {
+    #adjustmentTable .product-name-column {
+        width: 160px !important;
+    }
+
+    #adjustmentTable .transaction-column {
+        width: 150px !important;
+    }
+
+    #adjustmentTable .description-column {
+        width: 140px !important;
+    }
+
+    #adjustmentTable .category-column {
+        width: 110px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    #adjustmentTable .product-name-column {
+        width: 140px !important;
+    }
+
+    #adjustmentTable .transaction-column {
+        width: 130px !important;
+    }
+
+    #adjustmentTable .description-column {
+        width: 120px !important;
+    }
+
+    #adjustmentTable .category-column {
+        width: 100px !important;
+    }
+
+    #adjustmentTable .type-column {
+        width: 100px !important;
+    }
+
+    #adjustmentTable .quantity-column,
+    #adjustmentTable .after-column {
+        width: 100px !important;
+    }
+
+    /* Adjust modal positioning for mobile */
+    .custom-modal-content {
+        width: 95% !important;
+        max-width: 95% !important;
+    }
+}
+
+@media (max-width: 576px) {
+    #adjustmentTable .product-name-column {
+        width: 120px !important;
+    }
+
+    #adjustmentTable .transaction-column {
+        width: 110px !important;
+    }
+
+    #adjustmentTable .description-column {
+        width: 100px !important;
+    }
+
+    #adjustmentTable .category-column {
+        width: 90px !important;
+    }
+
+    #adjustmentTable .type-column {
+        width: 90px !important;
+    }
+
+    #adjustmentTable .quantity-column,
+    #adjustmentTable .after-column {
+        width: 90px !important;
+    }
+
+    #adjustmentTable .actions-column {
+        width: 50px !important;
+        min-width: 50px !important;
+        max-width: 50px !important;
+    }
+
+    #currentPageRows .btn-remove-row {
+        width: 24px !important;
+        height: 24px !important;
+    }
+
+        #currentPageRows .btn-remove-row i {
+            font-size: 0.8rem !important;
+        }
+}
+
+    /* MODAL ANIMATION AND RESPONSIVE STYLES */
+    @keyframes modalSlideDown {
+        from
+
+{
+    opacity: 0;
+    transform: translate(-50%, -60%);
+}
+
+to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+}
+
+}
+
+.custom-modal-content {
+    animation: modalSlideDown 0.3s ease-out;
+}
+
+@media (max-width: 768px) {
+    #productSelectionModal.custom-modal {
+        margin-top: 60px;
+    }
+
+    .custom-modal-content {
+        margin-top: 15px;
+        max-height: calc(85vh - 75px);
+    }
+}
+
+@media (max-width: 576px) {
+    .custom-modal-content {
+        width: 95% !important;
+        max-width: 95% !important;
+    }
+}
+
+/* MODAL SPECIFIC STYLES */
+#productSelectionModal {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#closeCustomModal:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+#productSelectionBody tr {
+    transition: background 0.2s;
+    cursor: pointer;
+}
+
+    #productSelectionBody tr:hover {
+        background-color: rgba(139, 90, 43, 0.08) !important;
+    }
+
+    #productSelectionBody tr.selected {
+        background-color: rgba(16, 185, 129, 0.15) !important;
+    }
+
+.stock-badge {
+    padding: 3px 8px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.stock-healthy {
+    background: rgba(40, 167, 69, 0.15);
+    color: #0f5132;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.stock-low {
+    background: rgba(255, 193, 7, 0.15);
+    color: #856404;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.stock-out {
+    background: rgba(220, 53, 69, 0.15);
+    color: #721c24;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+/* MODAL STRUCTURE STYLES */
+.custom-modal-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #8B5A2B;
+    background: linear-gradient(135deg, #8B5A2B 0%, #A67C52 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    color: white;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.custom-modal-body {
+    padding: 20px;
+}
+
+.modal-filter-section {
+    margin-bottom: 15px;
+}
+
+.filter-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.filter-item {
+    flex: 1;
+    min-width: 250px;
+}
+
+.search-container {
+    display: flex;
+    align-items: center;
+    border: 1px solid #8B5A2B;
+    border-radius: 6px;
+    overflow: hidden;
+    background: white;
+}
+
+.search-icon {
+    padding: 8px 12px;
+    background: #F5E6D3;
+    border-right: 1px solid #8B5A2B;
+    color: #8B5A2B;
+    font-size: 0.9rem;
+}
+
+.modal-search-input {
+    flex: 1;
+    border: none;
+    padding: 8px 12px;
+    outline: none;
+    font-size: 0.9rem;
+}
+
+.modal-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #8B5A2B;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: white;
+    color: #333;
+}
+
+.modal-table-container {
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid #E0D6CC;
+    border-radius: 6px;
+}
+
+.modal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+    .modal-table thead {
+        background: #F5E6D3;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+    .modal-table th {
+        padding: 10px;
+        border-bottom: 1px solid #8B5A2B;
+        background: #F5E6D3;
+    }
+
+    .modal-table tbody tr {
+        border-bottom: 1px solid #E0D6CC;
+    }
+
+    .modal-table td {
+        padding: 10px;
+        vertical-align: middle;
+    }
+
+.select-all-checkbox {
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+.selected-count {
+    margin-top: 15px;
+    padding: 8px 12px;
+    background: #E8F4FD;
+    border-radius: 6px;
+    border: 1px solid #B6D4FE;
+    font-size: 0.9rem;
+}
+
+    .selected-count i {
+        margin-right: 8px;
+        color: #0A58CA;
+    }
+
+    .selected-count span {
+        font-weight: bold;
+        color: #0A58CA;
+    }
+
+.custom-modal-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #E0D6CC;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    background: #FAF7F3;
+    border-radius: 0 0 8px 8px;
+}
+
+.modal-cancel-btn {
+    padding: 8px 16px;
+    background: #6C757D;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+    .modal-cancel-btn:hover {
+        background: #5A6268;
+    }
+
+.modal-confirm-btn {
+    padding: 8px 16px;
+    background: #8B5A2B;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+    .modal-confirm-btn:hover {
+        background: #724926;
+    }
+
+    .modal-confirm-btn i {
+        margin-right: 6px;
+    }
+/* ========================================
+   STOCK ADJUSTMENT MODAL STYLES
+   ======================================== */
+
+/* Modal Animation */
+@keyframes modalSlideDown {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -60%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* Modal Structure */
+.custom-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1050;
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* Modal Structure - UPDATED */
+.custom-modal-content {
+    position: absolute;
+    top: 50%; /* Reset to center */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    max-width: 700px;
+    height: auto; /* Let content determine height */
+    min-height: 500px; /* Minimum height */
+    max-height: 80vh; /* Increased from 70vh */
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    border: 2px solid var(--product-brown, #3A2D1F); /* Your brown color */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* No outer scroll */
+    animation: modalSlideDown 0.3s ease-out;
+    /* REMOVED: margin-top: 20px; */
+}
+
+/* Modal Header - UPDATED with your brown */
+.custom-modal-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--product-brown, #3A2D1F);
+    background: linear-gradient(135deg, var(--product-brown, #3A2D1F) 0%, #5D4037 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    flex-shrink: 0;
+}
+
+/* Modal Body - UPDATED scroll only this section */
+.custom-modal-body {
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto; /* Only this section scrolls */
+    max-height: calc(80vh - 130px); /* Adjusted calculation */
+    min-height: 300px; /* Ensure enough space */
+}
+
+/* Search Container - UPDATED with your brown */
+.search-container {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--product-brown, #3A2D1F);
+    border-radius: 6px;
+    overflow: hidden;
+    background: white;
+}
+
+.search-icon {
+    padding: 8px 12px;
+    background: #F5E6D3;
+    border-right: 1px solid var(--product-brown, #3A2D1F);
+    color: var(--product-brown, #3A2D1F);
+    font-size: 0.9rem;
+}
+
+.modal-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--product-brown, #3A2D1F);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: white;
+    color: #333;
+}
+
+/* Modal Table Header - UPDATED with your brown */
+.modal-table thead {
+    background: var(--product-brown, #3A2D1F); /* Your brown color */
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.modal-table th {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--product-brown, #3A2D1F);
+    color: white;
+    font-weight: 600;
+    text-align: left;
+}
+
+/* Confirm Button - UPDATED with your brown */
+.modal-confirm-btn {
+    padding: 8px 16px;
+    background: var(--product-brown, #3A2D1F); /* Your brown */
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+    .modal-confirm-btn:hover {
+        background: #2A1D0F; /* Darker shade of your brown */
+    }
+
+/* Responsive adjustments - UPDATED */
+@media (max-width: 768px) {
+    .custom-modal-content {
+        max-height: 85vh; /* Slightly taller on mobile */
+        /* REMOVED: margin-top: 15px; */
+    }
+
+    .custom-modal-body {
+        max-height: calc(85vh - 130px);
+    }
+}
+
+@media (max-width: 576px) {
+    .custom-modal-content {
+        width: 95%;
+        max-width: 95%;
+        max-height: 90vh; /* Even taller on small screens */
+    }
+
+    .custom-modal-body {
+        max-height: calc(90vh - 130px);
+    }
+}
+
+    .filter-item {
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .custom-modal-content {
+        width: 95% !important;
+        max-width: 95% !important;
+        top: 40%;
+        max-height: 75vh;
+    }
+
+    .custom-modal-body {
+        max-height: calc(75vh - 130px);
+    }
+
+    .custom-modal-header h3 {
+        font-size: 1.1rem;
+    }
+
+    .modal-cancel-btn,
+    .modal-confirm-btn {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    .modal-table th,
+    .modal-table td {
+        padding: 8px 6px;
+        font-size: 0.85rem;
+    }
+}
+
+/* ========================================
+   STOCK ADJUSTMENT MODAL STYLES
+   ======================================== */
+
+/* Modal Animation */
+@keyframes modalSlideDown {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -60%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* Modal Structure */
+.custom-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1050;
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.custom-modal-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    max-width: 700px;
+    height: auto;
+    min-height: 500px;
+    max-height: 80vh;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    border: 2px solid #3A2D1F;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalSlideDown 0.3s ease-out;
+}
+
+/* Modal Header */
+.custom-modal-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #3A2D1F;
+    background: linear-gradient(135deg, #3A2D1F 0%, #5D4037 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    flex-shrink: 0;
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    color: white;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+    .modal-close-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+/* Modal Body - Scrollable only this section */
+.custom-modal-body {
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto;
+    max-height: calc(80vh - 130px);
+    min-height: 300px;
+}
+
+/* Modal Filter Section */
+.modal-filter-section {
+    margin-bottom: 15px;
+}
+
+.filter-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.filter-item {
+    flex: 1;
+    min-width: 250px;
+}
+
+.search-container {
+    display: flex;
+    align-items: center;
+    border: 1px solid #3A2D1F;
+    border-radius: 6px;
+    overflow: hidden;
+    background: white;
+}
+
+.search-icon {
+    padding: 8px 12px;
+    background: #F5E6D3;
+    border-right: 1px solid #3A2D1F;
+    color: #3A2D1F;
+    font-size: 0.9rem;
+}
+
+.modal-search-input {
+    flex: 1;
+    border: none;
+    padding: 8px 12px;
+    outline: none;
+    font-size: 0.9rem;
+}
+
+.modal-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #3A2D1F;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: white;
+    color: #333;
+}
+
+/* Modal Table */
+.modal-table-container {
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid #E0D6CC;
+    border-radius: 6px;
+}
+
+.modal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+    .modal-table thead {
+        background: #3A2D1F;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+    .modal-table th {
+        padding: 12px 10px;
+        border-bottom: 1px solid #3A2D1F;
+        color: white;
+        font-weight: 600;
+        text-align: left;
+    }
+
+        .modal-table th:first-child {
+            text-align: center;
+        }
+
+    .modal-table tbody tr {
+        border-bottom: 1px solid #E0D6CC;
+    }
+
+    .modal-table td {
+        padding: 10px;
+        vertical-align: middle;
+    }
+
+        .modal-table td:first-child {
+            text-align: center;
+        }
+
+        .modal-table td:nth-child(4),
+        .modal-table td:nth-child(5) {
+            text-align: center;
+        }
+
+/* Product Selection */
+#productSelectionBody tr {
+    transition: background 0.2s;
+    cursor: pointer;
+}
+
+    #productSelectionBody tr:hover {
+        background-color: rgba(58, 45, 31, 0.08);
+    }
+
+    #productSelectionBody tr.selected {
+        background-color: rgba(16, 185, 129, 0.15);
+    }
+
+.select-all-checkbox {
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+.selected-count {
+    margin-top: 15px;
+    padding: 8px 12px;
+    background: #E8F4FD;
+    border-radius: 6px;
+    border: 1px solid #B6D4FE;
+    font-size: 0.9rem;
+}
+
+    .selected-count i {
+        margin-right: 8px;
+        color: #0A58CA;
+    }
+
+    .selected-count span {
+        font-weight: bold;
+        color: #0A58CA;
+    }
+
+/* Modal Footer */
+.custom-modal-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #E0D6CC;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    background: #FAF7F3;
+    border-radius: 0 0 8px 8px;
+    flex-shrink: 0;
+}
+
+.modal-cancel-btn {
+    padding: 8px 16px;
+    background: #6C757D;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+    .modal-cancel-btn:hover {
+        background: #5A6268;
+    }
+
+.modal-confirm-btn {
+    padding: 8px 16px;
+    background: #3A2D1F;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+    .modal-confirm-btn:hover {
+        background: #2A1D0F;
+    }
+
+    .modal-confirm-btn i {
+        margin-right: 6px;
+    }
+
+/* Stock Status Badges */
+.stock-badge {
+    padding: 3px 8px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.stock-healthy {
+    background: rgba(40, 167, 69, 0.15);
+    color: #0f5132;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.stock-low {
+    background: rgba(255, 193, 7, 0.15);
+    color: #856404;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.stock-out {
+    background: rgba(220, 53, 69, 0.15);
+    color: #721c24;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+/* Responsive Modal */
+@media (max-width: 768px) {
+    .custom-modal-content {
+        max-height: 85vh;
+    }
+
+    .custom-modal-body {
+        max-height: calc(85vh - 130px);
+    }
+
+    .filter-item {
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .custom-modal-content {
+        width: 95%;
+        max-width: 95%;
+        max-height: 90vh;
+    }
+
+    .custom-modal-body {
+        max-height: calc(90vh - 130px);
+    }
+
+    .custom-modal-header h3 {
+        font-size: 1.1rem;
+    }
+
+    .modal-cancel-btn,
+    .modal-confirm-btn {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    .modal-table th,
+    .modal-table td {
+        padding: 8px 6px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Modal Body */
+.custom-modal-body {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Body doesn't scroll */
+}
+
+/* Modal Table Container - Now controls the scroll */
+.modal-table-container {
+    flex: 1;
+    overflow-y: auto; /* Table container scrolls */
+    border: 1px solid #E0D6CC;
+    border-radius: 6px;
+    max-height: none; /* Remove fixed max-height */
+}
+
+/* Selected Count stays at bottom */
+.selected-count {
+    margin-top: 15px;
+    padding: 8px 12px;
+    background: #E8F4FD;
+    border-radius: 6px;
+    border: 1px solid #B6D4FE;
+    font-size: 0.9rem;
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+/* Modal Structure - Adjusted position */
+.custom-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1050;
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.custom-modal-content {
+    position: absolute;
+    top: 48%; /* Adjusted from 50% to move it up slightly */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    max-width: 700px;
+    height: auto;
+    min-height: 500px;
+    max-height: 75vh; /* Reduced from 80vh to show buttons */
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    border: 2px solid #3A2D1F;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalSlideDown 0.3s ease-out;
+}
+
+/* Modal Header - Gold border */
+.custom-modal-header {
+    padding: 15px 20px;
+    border-bottom: 2px solid #FFC600; /* Gold border */
+    background: linear-gradient(135deg, #3A2D1F 0%, #5D4037 100%);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    flex-shrink: 0;
+}
+
+/* Modal Table Container - Dark brown background */
+.modal-table-container {
+    flex: 1;
+    overflow-y: auto;
+    border: 1px solid #ffc600;
+    border-radius: 6px;
+    background: #3A2D1F; /* Dark brown background */
+}
+
+/* Modal Table - Adjust for dark background */
+.modal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: #3A2D1F; /* Dark brown background */
+}
+
+    .modal-table thead {
+        background: #3A2D1F;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+    .modal-table th {
+        padding: 12px 10px;
+        border-bottom: 2px solid #FFC600; /* Gold border */
+        color: white;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .modal-table tbody tr {
+        border-bottom: 1px solid #5D4037; /* Darker brown border */
+        background: #3A2D1F; /* Dark brown background */
+    }
+
+    .modal-table td {
+        padding: 10px;
+        vertical-align: middle;
+        color: white; /* White text on dark background */
+    }
+
+        .modal-table td:first-child {
+            text-align: center;
+        }
+
+        .modal-table td:nth-child(4),
+        .modal-table td:nth-child(5) {
+            text-align: center;
+        }
+
+/* Modal Buttons - Gold style */
+.modal-cancel-btn {
+    padding: 0.6rem 1.2rem !important;
+    background: linear-gradient(135deg, #FFC600 0%, #ffaa00 100%) !important;
+    color: #3A2D1F !important;
+    border: 2px solid #FFC600 !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .2) !important;
+}
+
+    .modal-cancel-btn:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, .3) !important;
+        background: linear-gradient(135deg, #ffaa00 0%, #FFC600 100%) !important;
+    }
+
+.modal-confirm-btn {
+    padding: 0.6rem 1.2rem !important;
+    background: linear-gradient(135deg, #FFC600 0%, #ffaa00 100%) !important;
+    color: #3A2D1F !important;
+    border: 2px solid #FFC600 !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .2) !important;
+}
+
+    .modal-confirm-btn:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, .3) !important;
+        background: linear-gradient(135deg, #ffaa00 0%, #FFC600 100%) !important;
+    }
+
+    .modal-confirm-btn i {
+        margin-right: 6px;
+    }
+
+/* Adjust table row colors for dark background */
+#productSelectionBody tr {
+    transition: background 0.2s;
+    cursor: pointer;
+}
+
+    #productSelectionBody tr:hover {
+        background-color: rgba(255, 198, 0, 0.1) !important; /* Gold tint on hover */
+    }
+
+    #productSelectionBody tr.selected {
+        background-color: rgba(16, 185, 129, 0.3) !important;
+        border-left: 3px solid #10B981;
+    }
+
+/* Checkbox styling for dark background */
+.product-checkbox {
+    transform: scale(1.1);
+    cursor: pointer;
+    accent-color: #FFC600; /* Gold checkbox */
+}
+
+.select-all-checkbox {
+    transform: scale(1.1);
+    cursor: pointer;
+    accent-color: #FFC600; /* Gold checkbox */
+}
+
+/* Selected count for dark background */
+.selected-count {
+    margin-top: 15px;
+    padding: 8px 12px;
+    background: rgba(255, 198, 0, 0.1); /* Light gold background */
+    border-radius: 6px;
+    border: 1px solid #FFC600; /* Gold border */
+    font-size: 0.9rem;
+    color: #FFC600; /* Gold text */
+}
+
+    .selected-count i {
+        margin-right: 8px;
+        color: #FFC600;
+    }
+
+    .selected-count span {
+        font-weight: bold;
+        color: #FFC600;
+    }
+
+/* Stock badges for dark background */
+.stock-badge {
+    padding: 3px 8px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.stock-healthy {
+    background: rgba(40, 167, 69, 0.3);
+    color: #90EE90;
+    border: 1px solid #28a745;
+}
+
+.stock-low {
+    background: rgba(255, 193, 7, 0.3);
+    color: #FFD700;
+    border: 1px solid #ffc107;
+}
+
+.stock-out {
+    background: rgba(220, 53, 69, 0.3);
+    color: #FF9999;
+    border: 1px solid #dc3545;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .custom-modal-content {
+        top: 45%; /* Adjust for mobile */
+        max-height: 80vh;
+    }
+
+    .custom-modal-body {
+        max-height: calc(80vh - 130px);
+    }
+}
+
+@media (max-width: 576px) {
+    .custom-modal-content {
+        top: 42%; /* Adjust for small screens */
+        width: 95%;
+        max-width: 95%;
+        max-height: 85vh;
+    }
+
+    .custom-modal-body {
+        max-height: calc(85vh - 130px);
+    }
+
+    .modal-cancel-btn,
+    .modal-confirm-btn {
+        padding: 0.5rem 1rem !important;
+        font-size: 0.9rem !important;
+    }
+}
+
+/* ========================================
+   STOCK ADJUSTMENT MODAL FINAL FIXES
+   ======================================== */
+
+/* 1. FIX MODAL TABLE HEADER AND BODY COLORS */
+/* Table header - Dark brown background, white text */
+.modal-table thead {
+    background: var(--product-brown) !important; /* #3A2D1F */
+}
+
+.modal-table th {
+    background: var(--product-brown) !important;
+    color: white !important;
+    border-bottom: 2px solid #FFC600 !important; /* Gold border */
+}
+
+/* Table body rows - Light beige/cream background, dark text */
+#productSelectionBody tr {
+    background: #FAF3E6 !important; /* Light beige/cream */
+    border-bottom: 1px solid #E0D6CC !important;
+}
+
+    #productSelectionBody tr td {
+        color: var(--product-dark) !important; /* Dark brown text */
+        background: #FAF3E6 !important; /* Light beige/cream */
+    }
+
+    /* Hover state for table rows */
+    #productSelectionBody tr:hover {
+        background: #F5E6D3 !important; /* Slightly darker beige on hover */
+    }
+
+    /* Selected state */
+    #productSelectionBody tr.selected {
+        background: rgba(16, 185, 129, 0.15) !important; /* Light green for selected */
+    }
+
+/* 2. FIX MODAL HEADER GOLD BORDER */
+.custom-modal-header {
+    border-bottom: 2px solid #FFC600 !important; /* Gold border */
+}
+
+/* 3. ADJUST MODAL POSITION HIGHER (less margin-top) */
+.custom-modal-content {
+    top: 45% !important; /* Higher than 50% */
+    margin-top: 0 !important; /* Remove any margin-top */
+}
+
+/* 4. FIX BUTTONS TO MATCH YOUR .btn-gold STYLE */
+.modal-cancel-btn,
+.modal-confirm-btn {
+    padding: 0.6rem 1.2rem !important;
+    background: linear-gradient(135deg, #FFC600 0%, #ffaa00 100%) !important;
+    color: var(--product-dark) !important;
+    border: 2px solid #FFC600 !important;
+    border-radius: 8px !important;
+    font-family: 'Playfair Display', serif !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .2) !important;
+}
+
+    .modal-cancel-btn:hover,
+    .modal-confirm-btn:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, .3) !important;
+        background: linear-gradient(135deg, #ffaa00 0%, #FFC600 100%) !important;
+    }
+
+/* Make the Confirm button slightly different if needed */
+.modal-confirm-btn {
+    background: linear-gradient(135deg, var(--product-accent) 0%, #ffaa00 100%) !important;
+    border: 2px solid var(--product-accent) !important;
+}
+
+/* 5. FIX STOCK BADGES FOR LIGHT BACKGROUND */
+.stock-badge {
+    padding: 4px 10px !important;
+    border-radius: 20px !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    display: inline-block !important;
+}
+
+.stock-healthy {
+    background: rgba(40, 167, 69, 0.15) !important;
+    color: #0f5132 !important;
+    border: 1px solid rgba(40, 167, 69, 0.3) !important;
+}
+
+.stock-low {
+    background: rgba(255, 193, 7, 0.15) !important;
+    color: #856404 !important;
+    border: 1px solid rgba(255, 193, 7, 0.3) !important;
+}
+
+.stock-out {
+    background: rgba(220, 53, 69, 0.15) !important;
+    color: #721c24 !important;
+    border: 1px solid rgba(220, 53, 69, 0.3) !important;
+}
+
+/* 6. FIX SELECTED COUNT FOR LIGHT BACKGROUND */
+.selected-count {
+    background: rgba(255, 198, 0, 0.1) !important;
+    border: 1px solid #FFC600 !important;
+    color: var(--product-dark) !important;
+}
+
+    .selected-count i {
+        color: #FFC600 !important;
+    }
+
+    .selected-count span {
+        color: var(--product-dark) !important;
+        font-weight: bold;
+    }
+
+/* 7. FIX CHECKBOX VISIBILITY ON LIGHT BACKGROUND */
+.product-checkbox,
+.select-all-checkbox {
+    transform: scale(1.1);
+    cursor: pointer;
+    accent-color: var(--product-accent) !important; /* Gold color for checkboxes */
+}
+
+/* 8. FIX MODAL TABLE CONTAINER HEIGHT TO SHOW BUTTONS */
+.custom-modal-content {
+    max-height: 75vh !important; /* Shorter to ensure buttons are visible */
+    border: solid 2px #ffc600;
+}
+
+.custom-modal-body {
+    max-height: calc(75vh - 130px) !important;
+}
+
+/* 9. FIX RESPONSIVE ADJUSTMENTS */
+@media (max-width: 768px) {
+    .custom-modal-content {
+        top: 48% !important;
+        max-height: 80vh !important;
+    }
+
+    .custom-modal-body {
+        max-height: calc(80vh - 130px) !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .custom-modal-content {
+        top: 50% !important;
+        width: 95% !important;
+        max-height: 85vh !important;
+    }
+
+    .custom-modal-body {
+        max-height: calc(85vh - 130px) !important;
+    }
+
+    .modal-cancel-btn,
+    .modal-confirm-btn {
+        padding: 0.5rem 1rem !important;
+        font-size: 0.9rem !important;
+    }
+}
+
+/* 10. FIX MODAL TABLE CONTAINER SCROLL */
+.modal-table-container {
+    flex: 1;
+    overflow-y: auto; /* Keep scrolling inside table container */
+    border: 1px solid #E0D6CC;
+    border-radius: 6px;
+    background: #FAF3E6 !important; /* Light beige background */
+}
+
+/* ============================================= */
+/* MODAL FILTER SECTION WITH RESET BUTTON */
+/* ============================================= */
+
+.modal-filter-section {
+    padding-bottom: 15px;
+    border-bottom: 1px solid #E0D6CC;
+    margin-bottom: 15px;
+}
+
+.filter-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.filter-item {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #5D4037;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Search container - UPDATED */
+.search-container {
+    position: relative;
+    width: 100%;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8B7355;
+    font-size: 0.9rem;
+}
+
+/* Search input - UPDATED */
+.modal-search-input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    border: 1px solid #C4B5A0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    color: #5D4037;
+    background-color: #FFF;
+    transition: all 0.3s ease;
+    height: 40px; /* Fixed height */
+    box-sizing: border-box;
+}
+
+    .modal-search-input:focus {
+        outline: none;
+        border-color: #8B7355;
+        box-shadow: 0 0 0 3px rgba(139, 115, 85, 0.1);
+    }
+
+    .modal-search-input::placeholder {
+        color: #A38B70;
+        font-style: italic;
+    }
+
+/* Category filter - UPDATED */
+.modal-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #C4B5A0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    color: #5D4037;
+    background-color: #FFF;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238B7355' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px;
+    padding-right: 36px;
+    height: 40px; /* Fixed height */
+    box-sizing: border-box;
+}
+
+    .modal-select:focus {
+        outline: none;
+        border-color: #8B7355;
+        box-shadow: 0 0 0 3px rgba(139, 115, 85, 0.1);
+    }
+
+    .modal-select option {
+        padding: 8px;
+        font-size: 0.9rem;
+    }
+
+/* Reset Filters Button - NEW */
+.reset-filters-btn {
+    height: 40px; /* Same height as inputs */
+    padding: 10px 16px;
+    background-color: #F5F1EA;
+    border: 1px solid #C4B5A0;
+    border-radius: 6px;
+    color: #5D4037;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+    .reset-filters-btn:hover {
+        background-color: #E8DFD4;
+        border-color: #8B7355;
+        color: #5D4037;
+    }
+
+    .reset-filters-btn:active {
+        transform: translateY(1px);
+    }
+
+    .reset-filters-btn i {
+        font-size: 0.85rem;
+    }
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .filter-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .filter-item {
+        min-width: 100%;
+    }
+
+    .reset-filters-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+/* Custom Modal Body - UPDATED */
+.custom-modal-body {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Body doesn't scroll */
+}
+
+/* Modal Table Container - Now controls the scroll */
+.modal-table-container {
+    flex: 1;
+    overflow-y: auto; /* Table container scrolls */
+    border: 1px solid #E0D6CC;
+    border-radius: 6px;
+    max-height: none; /* Remove fixed max-height */
+}
+
+/* Selected Count stays at bottom */
+.selected-count {
+    margin-top: 15px;
+    padding: 8px 12px;
+    background: #E8F4FD;
+    border-radius: 6px;
+    border: 1px solid #B6D4FE;
+    font-size: 0.9rem;
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+/* Search container - FIXED ICON ALIGNMENT */
+.search-container {
+    position: relative;
+    width: 100%;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8B7355;
+    font-size: 0.9rem;
+    z-index: 2; /* Ensure icon is above input */
+    pointer-events: none; /* Allow clicking through to input */
+}
+
+/* Search input - INCREASED LEFT PADDING */
+.modal-search-input {
+    width: 100%;
+    padding: 10px 12px 10px 40px; /* Increased left padding from 36px to 40px */
+    border: 1px solid #C4B5A0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    color: #5D4037;
+    background-color: #FFF;
+    transition: all 0.3s ease;
+    height: 40px;
+    box-sizing: border-box;
+    position: relative; /* Ensure proper stacking */
+}
+
+/* Alternative solution if you want more space: */
+/* Option 1: Even more padding */
+.modal-search-input {
+    padding-left: 42px; /* Increase this value as needed */
+}
+
+/* Option 2: Adjust icon position instead */
+.search-icon {
+    left: 14px; /* Move icon slightly to the right */
+}
+
+/* Option 3: Both adjustments for best results */
+.search-icon {
+    left: 14px; /* Slightly to the right */
+    text-align: center;
+}
+
+.modal-search-input {
+    padding-left: 42px; /* Increased left padding */
+}
+
+/* Search container */
+.search-container {
+    position: relative;
+    width: 100%;
+}
+
+/* Icon at absolute left (minimum distance from border) */
+.search-icon {
+    position: absolute;
+    left: 5px; /* This is minimum for visual comfort */
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8B7355;
+    font-size: 0.9rem; /* Keep original size */
+    z-index: 2;
+    pointer-events: none;
+    /* Don't change width/height to preserve icon size */
+}
+
+/* Input with enough left padding for icon + spacing */
+.modal-search-input {
+    width: 100%;
+    padding: 10px 12px 10px 40px; /* Increased left padding */
+    border: 1px solid #C4B5A0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    color: #5D4037;
+    background-color: #FFF;
+    transition: all 0.3s ease;
+    height: 40px;
+    box-sizing: border-box;
+}
+
+/* To move icon even more left */
+.search-icon {
+    left: 1px; /* Try reducing this */
+}
+
+.modal-search-input {
+    padding-left: 45px; /* Adjust accordingly */
+}
+
+/* ========== ADMIN TABLE WRAPPER - MATCHES PRODUCTS TABLE HEIGHT ========== */
+.admin-table-wrapper {
+    position: relative;
+    min-height: 200px;
+    background: var(--cream);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+    .admin-table-wrapper::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+    /* Make the products-table fill the wrapper */
+    .admin-table-wrapper .products-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        flex: 1; /* Take available space */
+        min-height: 200px; /* Minimum height */
+        display: block; /* Allow height control */
+        overflow-x: auto; /* Enable horizontal scroll if needed */
+    }
+
+        /* Make sure the table and its content are properly sized */
+        .admin-table-wrapper .products-table thead,
+        .admin-table-wrapper .products-table tbody {
+            width: 100%;
+        }
+
+        .admin-table-wrapper .products-table tr {
+            width: 100%;
+            display: table;
+            table-layout: fixed;
+        }
+
+        /* Table header styling */
+        .admin-table-wrapper .products-table thead {
+            background: var(--product-brown) !important;
+            display: table;
+            width: 100%;
+        }
+
+        .admin-table-wrapper .products-table th {
+            padding: 1.25rem 1rem;
+            text-align: left;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: white;
+            font-size: 0.9rem;
+            border-bottom: 3px solid var(--vintage-border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* Table body styling */
+        .admin-table-wrapper .products-table tbody {
+            display: block;
+            overflow-y: auto; /* Enable vertical scroll */
+            flex: 1; /* Take remaining space */
+        }
+
+        .admin-table-wrapper .products-table td {
+            padding: 1.25rem 1rem;
+            border-bottom: 2px solid rgba(139, 90, 43, 0.1);
+            font-family: 'Source Serif Pro', serif;
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        /* Zebra striping */
+        .admin-table-wrapper .products-table tbody tr:nth-child(even) {
+            background: var(--row-even);
+        }
+
+        .admin-table-wrapper .products-table tbody tr:nth-child(odd) {
+            background: var(--row-odd);
+        }
+
+        /* Hover effect */
+        .admin-table-wrapper .products-table tbody tr:hover {
+            background: var(--row-hover);
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Rounded corners for last row */
+        .admin-table-wrapper .products-table tbody tr:last-child td:first-child {
+            border-radius: 0 0 0 12px;
+        }
+
+        .admin-table-wrapper .products-table tbody tr:last-child td:last-child {
+            border-radius: 0 0 12px 0;
+        }
+
+        .admin-table-wrapper .products-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    /* Empty state styling */
+    .admin-table-wrapper .products-table-empty-state {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        padding: 1.5rem 1rem !important;
+        min-height: 150px !important;
+        max-height: 200px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        background: white !important;
+        border: 2px dashed var(--product-primary) !important;
+        border-radius: 12px !important;
+        animation: fadeIn 0.5s ease !important;
+    }
+
+    /* Pagination styling - if you want it inside the wrapper */
+    .admin-table-wrapper .products-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        border-top: 2px dashed var(--product-primary);
+        background: rgba(139, 90, 43, 0.1);
+        position: relative;
+        z-index: 1;
+        border-radius: 0 0 12px 12px;
+        margin-top: auto; /* Push to bottom */
+    }
+
+    /* For tables without pagination */
+    .admin-table-wrapper:not(:has(.products-pagination)) .products-table {
+        border-radius: 12px;
+    }
+
+    /* Specific for stock adjustment table */
+    .admin-table-wrapper #adjustmentTable {
+        table-layout: fixed;
+        width: 100%;
+        max-width: 100%;
+    }
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+    .admin-table-wrapper {
+        overflow-x: auto;
+    }
+
+        .admin-table-wrapper .products-table {
+            min-width: 1000px;
+        }
+}
+
+@media (max-width: 768px) {
+    .admin-table-wrapper {
+        margin-top: 1rem;
+    }
+
+        .admin-table-wrapper .products-table th,
+        .admin-table-wrapper .products-table td {
+            padding: 1rem 0.75rem;
+            font-size: 0.85rem;
+        }
+}
+
+@media (max-width: 576px) {
+    .admin-table-wrapper {
+        margin-top: 0.75rem;
+        border-radius: 12px;
+    }
+
+        .admin-table-wrapper .products-table {
+            border-radius: 8px;
+            min-height: 150px;
+        }
+
+            .admin-table-wrapper .products-table th,
+            .admin-table-wrapper .products-table td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.8rem;
+            }
+
+        .admin-table-wrapper .products-pagination {
+            padding: 1rem;
+        }
+}
+
+/* ========== FIX FOR EXISTING PRODUCTS-TABLE-CONTAINER STYLES ========== */
+/* Update the existing .products-table-container styles to not interfere */
+.products-table-container {
+    /* Remove conflicting styles that might affect .admin-table-wrapper */
+}
+
+/* When .products-table is directly inside .admin-table-wrapper */
+.admin-table-wrapper > .products-table {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== FIX WRAPPER-CONTAINER ALIGNMENT ===== */
+/* Remove all extra spacing from wrapper */
+.admin-table-wrapper {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Make wrapper fit container exactly */
+.products-table-container .admin-table-wrapper {
+    width: 100% !important;
+    display: block !important;
+}
+
+/* Remove any top margin/padding from the container */
+.products-table-container {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
+    /* Fix for potential empty space caused by invisible characters or line breaks */
+    .products-table-container > .admin-table-wrapper:first-child {
+        margin-top: 0 !important;
+    }
+
+/* Remove any top spacing from table itself */
+.products-table {
+    margin-top: 0 !important;
+    border-collapse: collapse !important;
+}
+
+    /* Remove any top spacing from table header */
+    .products-table thead {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+
+    /* If there's a ::before pseudo-element creating space */
+    .products-table-container::before,
+    .admin-table-wrapper::before,
+    .products-table::before {
+        content: none !important;
+        display: none !important;
+        height: 0 !important;
+    }
+
+/* If there's negative margin or positioning issues */
+.products-table-container,
+#inventoryTableContainer {
+    position: relative !important;
+    top: 0 !important;
+}
+
+/* Fix for any inherited line-height causing space */
+.admin-table-wrapper {
+    line-height: 1 !important;
+    font-size: 0 !important; /* Remove font-size spacing */
+}
+
+    .admin-table-wrapper * {
+        font-size: initial !important; /* Restore font-size for children */
+    }
+
+/* Debug borders - remove after fixing */
+/*
+.products-table-container {
+    border: 2px solid red !important;
+}
+
+.admin-table-wrapper {
+    border: 2px solid blue !important;
+}
+*/
+

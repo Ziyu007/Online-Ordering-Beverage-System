@@ -1,0 +1,477 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>@ViewData["Title"] - The Mystery Leaf</title>
+	<link rel="icon" type="image/png" href="~/images/logo.png">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="~/css/site.css">
+	@RenderSection("Styles", required: false)
+</head>
+<style>
+	@@keyframes slideIn {
+		from {
+			transform: translateX(400px);
+			opacity: 0;
+		}
+
+		to {
+			transform: translateX(0);
+			opacity: 1;
+		}
+	}
+
+	@@keyframes slideOut {
+		from {
+			transform: translateX(0);
+			opacity: 1;
+		}
+
+		to {
+			transform: translateX(400px);
+			opacity: 0;
+		}
+	}
+</style>
+<body>
+	<!-- Navigation Bar -->
+	<nav class="navbar" id="navbar">
+		<div class="container navbar-container">
+			<a class="navbar-brand" href="/">
+				<img src="~/images/logo.png" alt="The Mystery Leaf" class="logo-image">
+			</a>
+
+			<button class="mobile-toggle" id="mobileToggle">
+				<i class="fas fa-bars"></i>
+			</button>
+
+			<ul class="navbar-nav" id="navbarNav">
+				<li class="nav-item">
+					<a class="nav-link @(Context.Request.Path.Value == "/Home/Index" || Context.Request.Path.Value == "/" ? "active" : "")" href="/Home/Index">Home</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link @(Context.Request.Path.Value == "/Menu/Index" || Context.Request.Path.Value == "/Menu" ? "active" : "")" href="/Menu">Menu</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link @(Context.Request.Path.Value == "/Home/About" ? "active" : "")" href="/Home/About">Our Story</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link @(Context.Request.Path.Value == "/Home/Contact" ? "active" : "")" href="/Home/Contact">Contact</a>
+				</li>
+				<!-- Mobile Action Buttons -->
+				<li class="nav-item mobile-actions">
+					@if (Context.Session.GetInt32("UserId") != null)
+					{
+						<!-- Cart Button - Mobile -->
+						<a class="btn" href="/Cart">
+							<i class="fas fa-shopping-cart me-2"></i> Cart
+							<span class="cart-badge-mobile" id="mobileCartBadge">0</span>
+						</a>
+						<!-- Profile - Mobile -->
+						<a class="btn btn-profile-nav" href="/Account/Profile">
+							<span class="nav-avatar" id="mobileNavAvatar">
+								@if (!string.IsNullOrEmpty(Context.Session.GetString("UserAvatar")))
+								{
+									<img src="@Context.Session.GetString("UserAvatar")" alt="Profile" class="nav-avatar-img">
+								}
+								else
+								{
+									<i class="fas fa-user"></i>
+								}
+							</span>
+							<span>Profile</span>
+						</a>
+						<!-- Logout - Mobile -->
+						<a class="btn btn-register" href="/Account/Logout">
+							<i class="fas fa-sign-out-alt"></i> Logout
+						</a>
+					}
+					else
+					{
+						<a class="btn" href="/Account/Login">
+							<i class="fas fa-sign-in-alt"></i> Login
+						</a>
+						<a class="btn btn-register" href="/Account/Register">
+							<i class="fas fa-user-plus"></i> Register
+						</a>
+					}
+				</li>
+			</ul>
+
+			<div class="navbar-actions">
+				@if (Context.Session.GetInt32("UserId") != null)
+				{
+					<!-- Cart Button - Desktop -->
+					<a class="btn btn-cart" href="/Cart">
+						<i class="fas fa-shopping-cart"></i>
+						<span class="cart-badge" id="desktopCartBadge">0</span>
+					</a>
+
+					<!-- Profile Dropdown - Desktop -->
+					<div class="profile-dropdown" id="profileDropdown">
+						<button class="btn btn-profile-nav dropdown-toggle" type="button" id="profileDropdownBtn">
+							<div class="nav-avatar-wrapper">
+								<span class="nav-avatar" id="desktopNavAvatar">
+									@if (!string.IsNullOrEmpty(Context.Session.GetString("UserAvatar")))
+									{
+										<img src="@Context.Session.GetString("UserAvatar")" alt="Profile" class="nav-avatar-img">
+									}
+									else
+									{
+										<i class="fas fa-user"></i>
+									}
+								</span>
+							</div>
+							<i class="fas fa-chevron-down dropdown-arrow"></i>
+						</button>
+						<div class="profile-dropdown-menu" id="profileDropdownMenu">
+							<a class="profile-dropdown-item" href="/Account/Profile">
+								<i class="fas fa-user-circle"></i>
+								<span>Profile</span>
+							</a>
+							<a class="profile-dropdown-item" href="/Orders/OrderHistory">
+								<i class="fas fa-history"></i>
+								<span>Order History</span>
+							</a>
+
+							<div class="profile-dropdown-divider"></div>
+							<a class="profile-dropdown-item logout" href="/Account/Logout">
+								<i class="fas fa-sign-out-alt"></i>
+								<span>Logout</span>
+							</a>
+						</div>
+					</div>
+				}
+				else
+				{
+					<a class="btn" href="/Account/Login">
+						<i class="fas fa-sign-in-alt"></i> Login
+					</a>
+					<a class="btn btn-register" href="/Account/Register">
+						<i class="fas fa-user-plus"></i> Register
+					</a>
+				}
+			</div>
+		</div>
+	</nav>
+
+	<!-- Main Content Area -->
+	@RenderBody()
+
+	<!-- Footer -->
+	<footer class="footer-victorian" id="contact">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-4">
+					<h5><i class="fas fa-leaf"></i> The Mystery Leaf</h5>
+					<p>Established 1892. London's premier destination for enigmatic coffee and tea experiences.</p>
+				</div>
+
+				<div class="col-md-4">
+					<h5>Visit Us</h5>
+					<ul class="list-unstyled">
+						<li><a href="/Home/Index">Home</a></li>
+						<li><a href="/Menu">Our Menu</a></li>
+						<li><a href="/Home/About">Our Story</a></li>
+						<li><a href="/Home/Contact">Find Us</a></li>
+					</ul>
+				</div>
+
+				<div class="col-md-4">
+					<h5>Contact</h5>
+					<p>
+						<i class="fas fa-envelope"></i>
+						<a href="mailto:enquiriesmysteryleaf@gmail.com">enquiriesmysteryleaf@gmail.com</a><br />
+						<i class="fas fa-phone"></i>
+						<a href="tel:+601222256785">+60 12 222 56785</a><br />
+						<i class="fas fa-map-marker-alt"></i>
+						<a href="https://www.google.com/maps?q=47+Enigma+Lane+London" target="_blank">
+							47 Enigma Lane, London
+						</a>
+					</p>
+				</div>
+			</div>
+
+			<div class="symbol-divider">
+				<span>HIDDEN FLAVORS SINCE 1892</span>
+			</div>
+			<div class="text-center">
+				<p>&copy; 2025 The Mystery Leaf - Purveyors of Enigmatic Coffee & Tea</p>
+			</div>
+		</div>
+	</footer>
+
+	@RenderSection("Scripts", required: false)
+
+	<script>
+		// ========== NAVBAR SCROLL EFFECT ==========
+		window.addEventListener('scroll', function() {
+			const navbar = document.getElementById('navbar');
+			const logoImage = document.querySelector('.logo-image');
+
+			if (window.scrollY > 50) {
+				navbar.classList.add('scrolled');
+				if (logoImage) logoImage.classList.add('scrolled');
+			} else {
+				navbar.classList.remove('scrolled');
+				if (logoImage) logoImage.classList.remove('scrolled');
+			}
+		});
+
+		// ========== MOBILE NAVIGATION TOGGLE ==========
+		const mobileToggle = document.getElementById('mobileToggle');
+		const navbarNav = document.getElementById('navbarNav');
+
+		if (mobileToggle && navbarNav) {
+			mobileToggle.addEventListener('click', function() {
+				navbarNav.classList.toggle('active');
+
+				const icon = this.querySelector('i');
+				if (navbarNav.classList.contains('active')) {
+					icon.classList.remove('fa-bars');
+					icon.classList.add('fa-times');
+				} else {
+					icon.classList.remove('fa-times');
+					icon.classList.add('fa-bars');
+				}
+			});
+
+			// Close mobile menu when clicking on a link
+			document.querySelectorAll('.nav-link').forEach(link => {
+				link.addEventListener('click', () => {
+					if (window.innerWidth <= 768) {
+						navbarNav.classList.remove('active');
+						const icon = mobileToggle.querySelector('i');
+						icon.classList.remove('fa-times');
+						icon.classList.add('fa-bars');
+					}
+				});
+			});
+		}
+
+		// ========== PROFILE DROPDOWN TOGGLE ==========
+		const profileDropdown = document.getElementById('profileDropdown');
+		const profileDropdownBtn = document.getElementById('profileDropdownBtn');
+
+		if (profileDropdownBtn && profileDropdown) {
+			// Toggle dropdown on click
+			profileDropdownBtn.addEventListener('click', function(e) {
+				e.preventDefault();
+				e.stopPropagation();
+				profileDropdown.classList.toggle('active');
+			});
+
+			// Close dropdown when clicking outside
+			document.addEventListener('click', function(e) {
+				if (profileDropdown && !profileDropdown.contains(e.target)) {
+					profileDropdown.classList.remove('active');
+				}
+			});
+
+			// Close dropdown on escape key
+			document.addEventListener('keydown', function(e) {
+				if (e.key === 'Escape' && profileDropdown) {
+					profileDropdown.classList.remove('active');
+				}
+			});
+		}
+
+		// ========== LOAD PROFILE AVATAR IN NAVBAR ==========
+		document.addEventListener('DOMContentLoaded', function() {
+			loadNavbarAvatar();
+			updateCartBadge(); // Also update cart badge on load
+		});
+
+		function loadNavbarAvatar() {
+			// FIRST: Try to load from session (server-side, most reliable)
+			const desktopAvatar = document.getElementById('desktopNavAvatar');
+			const mobileAvatar = document.getElementById('mobileNavAvatar');
+
+			// Check if server already provided avatar (from session)
+			const hasServerAvatar = desktopAvatar?.querySelector('img') || mobileAvatar?.querySelector('img');
+
+			if (hasServerAvatar) {
+				console.log('✓ Avatar loaded from server session');
+				return; // Server avatar already present, no need to check localStorage
+			}
+
+			// SECOND: Try to load from localStorage (fallback)
+			// Try user-specific key first (if userId is in session)
+			const userId = '@Context.Session.GetString("UserId")';
+			let savedAvatar = null;
+
+			if (userId) {
+				savedAvatar = localStorage.getItem(`profileAvatar_${userId}`);
+			}
+
+			// Fallback to generic key (for backward compatibility)
+			if (!savedAvatar) {
+				savedAvatar = localStorage.getItem('profileAvatar');
+			}
+
+			if (savedAvatar) {
+				console.log('✓ Avatar loaded from localStorage');
+
+				// Update desktop avatar
+				if (desktopAvatar && !desktopAvatar.querySelector('img')) {
+					desktopAvatar.innerHTML = `<img src="${savedAvatar}" alt="Profile" class="nav-avatar-img">`;
+				}
+
+				// Update mobile avatar
+				if (mobileAvatar && !mobileAvatar.querySelector('img')) {
+					mobileAvatar.innerHTML = `<img src="${savedAvatar}" alt="Profile" class="nav-avatar-img">`;
+				}
+			} else {
+				console.log('No avatar found in localStorage');
+			}
+		}
+
+		// Listen for avatar changes (from other tabs or profile page)
+		window.addEventListener('storage', function(e) {
+			if (e.key && e.key.startsWith('profileAvatar')) {
+				console.log('Avatar changed in another tab, reloading...');
+				loadNavbarAvatar();
+			}
+			if (e.key === 'cart') {
+				updateCartBadge();
+			}
+		});
+
+		// Custom event listener for avatar updates in same tab
+		window.addEventListener('avatarUpdated', function() {
+			console.log('Avatar updated event received');
+			loadNavbarAvatar();
+		});
+			document.addEventListener('DOMContentLoaded', function() {
+			loadNavbarAvatar();
+			updateCartBadge();
+
+			// Check for pending cart item after login
+			checkPendingCartItem();
+
+			// Clear cart if logout flag is set
+			const clearCartFlag = '@TempData["ClearCart"]';
+			if (clearCartFlag === 'true') {
+				localStorage.removeItem('cart');
+				console.log('🗑️ Cart cleared on logout');
+			}
+		});
+			function checkPendingCartItem() {
+			const checkPending = '@TempData["CheckPendingCart"]';
+
+			if (checkPending === 'true') {
+				const pendingItem = sessionStorage.getItem('pendingCartItem');
+
+				if (pendingItem) {
+					try {
+						const cartItem = JSON.parse(pendingItem);
+
+						// Add to localStorage cart
+						let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+						cart.push(cartItem);
+						localStorage.setItem('cart', JSON.stringify(cart));
+
+						// Clear pending item
+						sessionStorage.removeItem('pendingCartItem');
+
+						// Show success toast
+						showToast(`${cartItem.name} added to cart!`, 'success');
+
+						console.log('✅ Pending cart item added after login');
+
+						// Redirect to cart page after adding
+						setTimeout(() => {
+							window.location.href = '/Cart';
+						}, 1000);
+					} catch (error) {
+						console.error('Error adding pending cart item:', error);
+					}
+				}
+			}
+		}
+
+		// ========== UNIVERSAL CART BADGE UPDATE ==========
+		function updateCartBadge() {
+			const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+			const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+			const desktopBadge = document.getElementById('desktopCartBadge');
+			const mobileBadge = document.getElementById('mobileCartBadge');
+
+			if (desktopBadge) {
+				desktopBadge.textContent = totalItems;
+				desktopBadge.style.display = totalItems > 0 ? 'flex' : 'none';
+			}
+
+			if (mobileBadge) {
+				mobileBadge.textContent = totalItems;
+				mobileBadge.style.display = totalItems > 0 ? 'flex' : 'none';
+			}
+		}
+
+		// Listen for custom cart update event
+		window.addEventListener('cartUpdated', function() {
+			updateCartBadge();
+		});
+
+		// Also check periodically (every 0.01 second) to catch any changes
+		setInterval(updateCartBadge, 10);
+		// ✅ Check for pending cart item after login
+		document.addEventListener('DOMContentLoaded', function() {
+			const checkPending = '@TempData["CheckPendingCart"]';
+
+			if (checkPending === 'true') {
+				const pendingItem = sessionStorage.getItem('pendingCartItem');
+
+				if (pendingItem) {
+					try {
+						const cartItem = JSON.parse(pendingItem);
+
+						// Add to localStorage cart
+						let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+						cart.push(cartItem);
+						localStorage.setItem('cart', JSON.stringify(cart));
+
+						// Clear pending item
+						sessionStorage.removeItem('pendingCartItem');
+
+						// Show success toast
+						showToast(`${cartItem.name} added to cart!`, 'success');
+
+						console.log('✅ Pending cart item added after login');
+					} catch (error) {
+						console.error('Error adding pending cart item:', error);
+					}
+				}
+			}
+		});
+
+		// Toast function (if not already defined)
+		function showToast(message, type = 'success') {
+			const toast = document.createElement('div');
+			toast.style.cssText = `
+				position: fixed;
+				top: 100px;
+				right: 20px;
+				background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#ffc107'};
+				color: white;
+				padding: 1rem 1.5rem;
+				border-radius: 12px;
+				box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+				z-index: 9999;
+				font-weight: 600;
+				animation: slideIn 0.3s ease;
+			`;
+			toast.textContent = message;
+			document.body.appendChild(toast);
+
+			setTimeout(() => {
+				toast.style.animation = 'slideOut 0.3s ease';
+				setTimeout(() => toast.remove(), 300);
+			}, 3000);
+		}
+	</script>
+</body>
+</html>

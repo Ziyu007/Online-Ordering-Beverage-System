@@ -1,0 +1,738 @@
+﻿@model Mini_Project.Models.Order
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="~/images/favicon.png">
+    <title>Receipt - @Model.OrderID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Serif+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --paper-brown: #573000;
+            --paper-dark: #3d2200;
+            --paper-accent: #8b5a2b;
+            --cream: #e8d5b5;
+            --light-cream: #f5ebd8;
+            --gold: #ffc600;
+            --dark-gold: #b8941f;
+            --text-dark: #2a1800;
+            --success-green: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--paper-brown);
+            background-image: url("https://www.transparenttextures.com/patterns/bedge-grunge.png");
+            font-family: 'Source Serif Pro', serif;
+            padding: 20px;
+        }
+
+        /* ========== ACTION BUTTONS ========== */
+        .action-buttons-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            color: var(--text-dark);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-family: 'Source Serif Pro', serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 198, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+            .btn-action:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(255, 198, 0, 0.6);
+            }
+
+            .btn-action.btn-back {
+                background: linear-gradient(135deg, var(--paper-accent) 0%, var(--paper-dark) 100%);
+                color: var(--light-cream);
+            }
+
+            .btn-action i {
+                font-size: 1.1rem;
+            }
+
+        /* ========== PRINT RECEIPT CONTAINER ========== */
+        .print-receipt {
+            max-width: 900px;
+            margin: 80px auto 0;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--light-cream) 100%);
+            border: 3px solid var(--paper-accent);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+            .print-receipt::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+                opacity: 0.3;
+                pointer-events: none;
+            }
+
+        /* ========== HEADER ========== */
+        .print-header {
+            background: linear-gradient(135deg, var(--paper-accent) 0%, var(--paper-dark) 100%);
+            padding: 2.5rem;
+            text-align: center;
+            border-bottom: 3px solid var(--gold);
+            position: relative;
+            z-index: 1;
+        }
+
+        .print-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+            .print-logo i {
+                margin-right: 0.5rem;
+            }
+
+        .print-subtitle {
+            color: var(--light-cream);
+            font-size: 1rem;
+            font-style: italic;
+        }
+
+        /* ========== BODY ========== */
+        .print-body {
+            padding: 2.5rem 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========== INFO SECTION ========== */
+        .print-info-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px dashed var(--paper-accent);
+        }
+
+            .print-info-section:last-of-type {
+                margin-bottom: 2rem;
+            }
+
+        .print-info-item h4 {
+            font-size: 0.9rem;
+            color: var(--paper-accent);
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .print-info-item p {
+            font-size: 1rem;
+            color: var(--text-dark);
+            font-weight: 700;
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+            word-break: break-word !important;
+            line-height: 1.6;
+            max-width: 100%;
+            display: block;
+            overflow: hidden;
+        }
+
+        /* ========== ITEMS ========== */
+        .print-items {
+            margin: 2rem 0;
+        }
+
+        .print-items-header {
+            display: grid;
+            grid-template-columns: 3fr 1fr 1fr 1.2fr;
+            padding: 1rem 0;
+            border-bottom: 3px solid var(--paper-accent);
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .print-item {
+            display: grid;
+            grid-template-columns: 3fr 1fr 1fr 1.2fr;
+            padding: 1rem 0;
+            border-bottom: 1px dashed rgba(139, 90, 43, 0.3);
+            align-items: start;
+        }
+
+        .print-item-name {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .print-item-details {
+            font-size: 0.85rem;
+            color: var(--paper-accent);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+            .print-item-details span {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.3rem;
+            }
+
+            .print-item-details i {
+                font-size: 0.8rem;
+            }
+
+        /* Toppings Display - SIMPLE CLEAN STYLE */
+        .print-item-toppings {
+            font-size: 0.8rem;
+            color: var(--paper-accent);
+            font-weight: 600;
+            margin-top: 0.5rem;
+            padding-left: 0.8rem;
+        }
+
+            .print-item-toppings i {
+                margin-right: 0.3rem;
+                color: var(--paper-accent);
+            }
+
+        .print-qty {
+            text-align: center;
+            color: var(--paper-accent);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .print-unit-price {
+            text-align: center;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        .print-total-price {
+            text-align: right;
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        /* ========== TOTALS ========== */
+        .print-totals {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 3px solid var(--paper-accent);
+        }
+
+        .print-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.7rem 0;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+        }
+
+            .print-total-row.grand {
+                font-size: 1.6rem;
+                font-weight: 700;
+                padding: 1.2rem 0;
+                border-top: 3px double var(--paper-accent);
+                margin-top: 0.8rem;
+                color: var(--paper-dark);
+            }
+
+        /* ========== PAYMENT ========== */
+        .print-payment {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 198, 0, 0.08);
+            border-radius: 10px;
+            border: 2px solid rgba(139, 90, 43, 0.2);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+            .print-payment i {
+                margin-right: 0.3rem;
+            }
+
+            /* override ALL styles for payment section */
+            .print-payment .print-info-item h4 {
+                margin: 0 !important;
+                padding: 0 !important;
+                line-height: 1 !important;
+            }
+
+            .print-payment .print-info-item p {
+                margin: 0 !important;
+                margin-top: 0.3rem !important;
+                padding: 0 !important;
+                line-height: 1.2 !important;
+                display: inline-block !important;
+            }
+
+        /* ========== FOOTER ========== */
+        .print-footer {
+            background: rgba(255, 198, 0, 0.1);
+            padding: 2rem 3rem;
+            text-align: center;
+            border-top: 2px dashed var(--paper-accent);
+            position: relative;
+            z-index: 1;
+        }
+
+        .print-thank-you {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+
+        .print-footer p {
+            font-size: 1rem;
+            color: var(--paper-accent);
+            line-height: 1.6;
+        }
+
+        .print-store-info {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--paper-accent);
+            line-height: 1.8;
+        }
+
+            .print-store-info div {
+                margin: 0.3rem 0;
+            }
+
+            .print-store-info i {
+                margin-right: 0.5rem;
+                color: var(--gold);
+            }
+
+        /* ========== MOBILE RESPONSIVE ========== */
+        @@media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .action-buttons-container {
+                position: static;
+                margin-bottom: 1rem;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .btn-action {
+                flex: 1;
+                min-width: 150px;
+                justify-content: center;
+            }
+
+            .print-receipt {
+                margin-top: 0;
+            }
+
+            .print-header {
+                padding: 1.8rem 1.5rem;
+            }
+
+            .print-logo {
+                font-size: 2rem;
+            }
+
+            .print-body {
+                padding: 2rem 1.5rem;
+            }
+
+            .print-info-section {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .print-info-item[style*="text-align: right"] {
+                text-align: left !important;
+            }
+
+            .print-items-header,
+            .print-item {
+                grid-template-columns: 2fr 0.8fr 1fr;
+            }
+
+                .print-items-header div:nth-child(3),
+                .print-unit-price {
+                    display: none;
+                }
+
+            .print-payment {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        @@media (max-width: 480px) {
+            .print-logo {
+                font-size: 1.6rem;
+            }
+
+            .print-body {
+                padding: 1.5rem 1rem;
+            }
+
+            .btn-action {
+                padding: 0.8rem 1.5rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* ========== PRINT STYLES ========== */
+        @@media print {
+            body {
+                background: white !important;
+                padding: 0 !important;
+            }
+
+            .action-buttons-container,
+            .no-print {
+                display: none !important;
+            }
+
+            .print-receipt {
+                border: 1px solid #333 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+
+                .print-receipt::before {
+                    display: none !important;
+                }
+            /* FORCE BACKGROUND COLORS TO PRINT */
+            .print-header {
+                background: linear-gradient(135deg, #8b5a2b 0%, #3d2200 100%) !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
+            .print-logo {
+                color: #ffc600 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
+            .print-subtitle {
+                color: #f5ebd8 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
+            .print-body {
+                padding: 1.5rem !important;
+            }
+
+            .print-item-toppings {
+                color: #ffc600 !important;
+                border-color: #ffc600 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            /* Force payment section background */
+            .print-payment {
+                background: rgba(255, 198, 0, 0.15) !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .print-footer {
+                background: rgba(255, 198, 0, 0.15) !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Action Buttons -->
+    <div class="action-buttons-container no-print">
+        <a href="/Home/Index" class="btn-action btn-back">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+        <button class="btn-action" onclick="window.print()">
+            <i class="fas fa-print"></i> Print Receipt
+        </button>
+    </div>
+
+    <div class="print-receipt">
+        <!-- Header -->
+        <div class="print-header">
+            <div class="print-logo">
+                <i class="fas fa-leaf"></i> The Mystery Leaf
+            </div>
+            <div class="print-subtitle">Victorian Coffee & Tea House</div>
+        </div>
+
+        <!-- Body -->
+        <div class="print-body">
+            <!-- Order Info -->
+            <div class="print-info-section">
+                <div class="print-info-item">
+                    <h4>Order Number</h4>
+                    <p>@Model.OrderID</p>
+                </div>
+                <div class="print-info-item" style="text-align: right;">
+                    <h4>Date & Time</h4>
+                    <p>@Model.OrderDate.ToString("MMM dd, yyyy") @Model.OrderTime.ToString(@"hh\:mm\:ss")</p>
+                </div>
+            </div>
+
+            <div class="print-info-section">
+                <div class="print-info-item">
+                    <h4>Customer</h4>
+                    <p>@Model.Customer.Name</p>
+                </div>
+                <div class="print-info-item" style="text-align: right;">
+                    <h4>Pickup Time</h4>
+                    <p>@Model.PickUpTime</p>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Remarks) && Model.Remarks != "No remarks")
+            {
+                <div class="print-info-section" style="grid-template-columns: 1fr;">
+                    <div class="print-info-item">
+                        <h4>Special Instructions</h4>
+                        <p>@WrapText(Model.Remarks, 80)</p>
+                    </div>
+                </div>
+            }
+
+            <!-- Items -->
+            <div class="print-items">
+                <div class="print-items-header">
+                    <div>Item</div>
+                    <div style="text-align: center;">Qty</div>
+                    <div style="text-align: center;">Unit Price</div>
+                    <div style="text-align: right;">Total</div>
+                </div>
+
+                @{
+                    // ✅ FIX: Separate drinks and toppings, group by GroupID
+                    var allItems = Model.OrderedItems.ToList();
+                    var drinks = new List<Mini_Project.Models.OrderedItem>();
+                    var toppings = new List<Mini_Project.Models.OrderedItem>();
+
+                    foreach (var item in allItems)
+                    {
+                        var categoryName = item.Product?.Category?.CategoryName ?? "";
+                        bool isTopping = categoryName.Equals("Toppings", StringComparison.OrdinalIgnoreCase) ||
+                        categoryName.Contains("Toppings", StringComparison.OrdinalIgnoreCase);
+
+                        if (isTopping)
+                        {
+                            toppings.Add(item);
+                        }
+                        else
+                        {
+                            drinks.Add(item);
+                        }
+                    }
+
+                    // Group toppings by GroupID
+                    var toppingsByGroup = toppings
+                    .Where(t => !string.IsNullOrEmpty(t.GroupID))
+                    .GroupBy(t => t.GroupID)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+                }
+
+                @foreach (var drink in drinks)
+                {
+                    // Get toppings for this specific drink
+                    var drinkToppings = new List<Mini_Project.Models.OrderedItem>();
+                    if (!string.IsNullOrEmpty(drink.GroupID) && toppingsByGroup.ContainsKey(drink.GroupID))
+                    {
+                        drinkToppings = toppingsByGroup[drink.GroupID];
+                    }
+
+                    // Calculate total price (drink + toppings)
+                    var toppingsTotal = drinkToppings.Sum(t => t.UnitPrice * t.Quantity);
+                    var totalPrice = (drink.UnitPrice * drink.Quantity) + toppingsTotal;
+
+                    <div class="print-item">
+                        <div>
+                            <div class="print-item-name">@drink.Product.ProductName</div>
+                            <div class="print-item-details">
+                                <span><i class="fas fa-ruler"></i> @drink.Size</span>
+                                <span><i class="fas fa-temperature-low"></i> @drink.Temperature</span>
+                                <span><i class="fas fa-candy-cane"></i> Sugar: @(GetSugarPercentage(drink.SugarLevel))</span>
+                                <span><i class="fas fa-snowflake"></i> @drink.IceLevel</span>
+                            </div>
+
+                            @* Show toppings with prices (same as Receipt) *@
+                            @if (drinkToppings.Any())
+                            {
+                                <div class="print-item-toppings">
+                                    <i class="fas fa-plus-circle"></i> Add-ons:
+                                    @string.Join(", ", drinkToppings.Select(t => $"{t.Product.ProductName} (RM{t.UnitPrice:F2})"))
+                                </div>
+                            }
+                        </div>
+                        <div class="print-qty">@drink.Quantity</div>
+                        <div class="print-unit-price">RM @drink.UnitPrice.ToString("F2")</div>
+                        <div class="print-total-price">RM @totalPrice.ToString("F2")</div>
+                    </div>
+                }
+            </div>
+
+            <div class="print-totals">
+                @{
+                    var subtotal = Model.TotalAmount / 1.06m;
+                    var tax = Model.TotalAmount - subtotal;
+                    var total = Model.TotalAmount;
+                }
+
+                <div class="print-total-row">
+                    <span>Subtotal:</span>
+                    <span>RM @subtotal.ToString("F2")</span>
+                </div>
+                <div class="print-total-row">
+                    <span>Tax (6% SST):</span>
+                    <span>RM @tax.ToString("F2")</span>
+                </div>
+                <div class="print-total-row grand">
+                    <span>TOTAL:</span>
+                    <span>RM @total.ToString("F2")</span>
+                </div>
+            </div>
+
+            <!-- Payment Info -->
+            <div class="print-payment">
+                <div class="print-info-item">
+                    <h4>Payment Method</h4>
+                    <p><i class="fas fa-credit-card"></i> Card Payment</p>
+                </div>
+                <div class="print-info-item" style="text-align: right;">
+                    <h4>Payment Status</h4>
+                    <p style="color: #28a745;">
+                        <i class="fas fa-check-circle"></i> @(Model.Payments.FirstOrDefault()?.PaymentStatus.ToString() ?? "Completed")
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="print-footer">
+            <div class="print-thank-you">Thank You for Your Visit!</div>
+            <p style="margin-bottom: 20px;">
+                We hope you enjoyed your experience at The Mystery Leaf.<br>
+                Please visit us again soon! ☕
+            </p>
+            <div class="print-store-info">
+                <div><i class="fas fa-map-marker-alt"></i> 123 Victorian Street, Kuala Lumpur</div>
+                <div><i class="fas fa-phone"></i> +60 12-345 6789</div>
+                <div><i class="fas fa-globe"></i> www.themysteryleaf.com</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+@functions {
+    // Helper function to display sugar level as percentage only
+    string GetSugarPercentage(Mini_Project.Models.SugarLevel sugarLevel)
+    {
+        return sugarLevel switch
+        {
+            Mini_Project.Models.SugarLevel.L0 => "0%",
+            Mini_Project.Models.SugarLevel.L30 => "30%",
+            Mini_Project.Models.SugarLevel.L50 => "50%",
+            Mini_Project.Models.SugarLevel.L70 => "70%",
+            Mini_Project.Models.SugarLevel.L100 => "100%",
+            _ => "50%" // Default
+        };
+    }
+
+    // Helper function to wrap text at specified character length
+    string WrapText(string text, int maxLength)
+    {
+        if (string.IsNullOrEmpty(text))
+            return text;
+
+        var words = text.Split(' ');
+        var lines = new System.Collections.Generic.List<string>();
+        var currentLine = "";
+
+        foreach (var word in words)
+        {
+            // If adding this word exceeds max length, start new line
+            if (currentLine.Length + word.Length + 1 > maxLength && currentLine.Length > 0)
+            {
+                lines.Add(currentLine.Trim());
+                currentLine = word + " ";
+            }
+            else
+            {
+                currentLine += word + " ";
+            }
+        }
+
+        // Add the last line
+        if (currentLine.Length > 0)
+        {
+            lines.Add(currentLine.Trim());
+        }
+
+        return string.Join("\n", lines);
+    }
+}

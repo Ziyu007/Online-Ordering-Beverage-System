@@ -1,0 +1,36 @@
+﻿@model List<Mini_Project.Models.Order>
+
+@{
+    ViewData["Title"] = "Staff Dashboard";
+    Layout = "~/Views/Shared/_StaffLayout.cshtml";
+    var currentFilter = ViewBag.CurrentFilter ?? "all";
+}
+
+<div class="admin-content">
+    <div class="admin-page-header">
+        <h1 class="admin-page-title">Staff Dashboard</h1>
+        <p class="admin-page-subtitle">Quick access to order management and product details</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="staff-quick-actions">
+        <a href="/staff/OrderManagement" class="staff-action-card">
+            <div class="staff-action-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <h3 class="staff-action-title">Order Status Update</h3>
+            <p class="staff-action-description">
+                Manage and update order statuses. Track pending, preparing, and ready orders.
+            </p>
+        </a>
+
+        <a href="/staff/products" class="staff-action-card">
+            <div class="staff-action-icon">
+                <i class="fas fa-box-open"></i>
+            </div>
+            <h3 class="staff-action-title">Product Details</h3>
+            <p class="staff-action-description">
+                View product information, check stock levels, and monitor availability.
+            </p>
+        </a>
+    </div>

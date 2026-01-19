@@ -1,0 +1,580 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Staff Portal</title>
+    <link rel="icon" type="image/png" href="~/images/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Serif+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/admin_site.css">
+    <style>
+        /* Profile Picture Styles */
+        .admin-profile-picture {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+            .admin-profile-picture:hover {
+                border-color: var(--primary-color);
+                transform: scale(1.05);
+            }
+
+        .admin-nav-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            margin-right: 10px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+            .admin-nav-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .admin-nav-avatar i {
+                font-size: 18px;
+                color: white;
+            }
+
+        .admin-profile-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .admin-dropdown-profile {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-dropdown-profile-pic {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-color);
+            margin-right: 15px;
+        }
+
+        .admin-dropdown-profile-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-dropdown-profile-name {
+            font-weight: 700;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .admin-dropdown-profile-role {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 5px;
+            padding: 3px 8px;
+            background: var(--primary-color);
+            border-radius: 12px;
+            display: inline-block;
+            width: fit-content;
+        }
+    </style>
+</head>
+<body class="staff-body">
+    <!-- Staff Navigation (Same as Admin but with Staff badge) -->
+    <nav class="admin-navbar">
+        <div class="admin-navbar-container">
+            <!-- Mobile Toggle -->
+            <button class="admin-mobile-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <!-- Brand -->
+            <a href="#" class="admin-navbar-brand">
+                <img src="/images/logo.png" alt="Logo" class="admin-logo-image">
+                Staff Portal
+            </a>
+
+            <!-- Navigation Menu -->
+            <ul class="admin-navbar-nav">
+                <li class="admin-nav-item">
+                    <a href="/Staff/Dashboard" class="admin-nav-link @(Context.Request.Path.Value == "/Staff/Dashboard" ? "active" : "")">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="/Staff/OrderManagement" class="admin-nav-link @(Context.Request.Path.Value == "/Staff/OrderManagement" ? "active" : "")">
+                        Orders
+                    </a>
+                </li>
+                <!-- Show Product Management only if staff has permission -->
+                @if (!string.IsNullOrEmpty(Context.Session.GetString("UserPermissions")) &&
+                                Context.Session.GetString("UserPermissions").Contains("ProductManagement"))
+                {
+                    <li class="admin-nav-item">
+                        <a href="/ProductManagement/Products" class="admin-nav-link @(Context.Request.Path.Value.StartsWith("/ProductManagement/Products") ? "active" : "")">
+                            Products
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <!-- Regular products view (read-only) -->
+                    <li class="admin-nav-item">
+                        <a href="/Staff/products" class="admin-nav-link @(Context.Request.Path.Value == "/Staff/products" ? "active" : "")">
+                            Products
+                        </a>
+                    </li>
+                }
+
+                <!-- Show Inventory Management only if staff has permission -->
+                @if (!string.IsNullOrEmpty(Context.Session.GetString("UserPermissions")) &&
+                                Context.Session.GetString("UserPermissions").Contains("InventoryManagement"))
+                {
+                    <li class="admin-nav-item">
+                        <a href="/InventoryManagement/Inventory" class="admin-nav-link @(Context.Request.Path.Value.StartsWith("/InventoryManagement/Inventory") ? "active" : "")">
+                            Inventory
+                        </a>
+                    </li>
+                }
+            </ul>
+
+            <!-- Staff Actions -->
+            <div class="admin-navbar-actions">
+                <!-- Quick Stats -->
+                <div class="admin-quick-stats">
+                    <div class="admin-stat">
+                        <i class="fas fa-clock"></i>
+                        <span class="admin-stat-value" id="staffPendingOrders">
+                            @(ViewData["PendingOrders"] ?? Context.Session.GetInt32("StaffPendingOrders") ?? 0)
+                        </span>
+                        <span class="admin-stat-label">Pending</span>
+                    </div>
+                    <div class="admin-stat">
+                        <i class="fas fa-utensils"></i>
+                        <span class="admin-stat-value" id="staffPreparingOrders">
+                            @(ViewData["PreparingOrders"] ?? Context.Session.GetInt32("StaffPreparingOrders") ?? 0)
+                        </span>
+                        <span class="admin-stat-label">Preparing</span>
+                    </div>
+                </div>
+
+                <!-- Profile Dropdown -->
+                <div class="admin-dropdown">
+                    <a href="#">
+                        <div class="admin-nav-avatar" id="profileAvatar">
+                            @{
+                                var profilePicture = Context.Session.GetString("ProfilePicture");
+                                var userName = Context.Session.GetString("UserName");
+                                var userRole = Context.Session.GetString("UserRole");
+
+                                if (!string.IsNullOrEmpty(profilePicture))
+                                {
+                                    <img src="@profilePicture" alt="Profile" class="admin-profile-picture" id="profileImage">
+                                }
+                                else
+                                {
+                                    <i class="fas fa-user"></i>
+                                }
+                            }
+                        </div>
+                        <span class="admin-profile-name" id="profileName">
+                            @(!string.IsNullOrEmpty(userName) ? userName : "Staff User")
+                        </span>
+                    </a>
+                    <div class="admin-dropdown-menu">
+                        <a href="/staff/profile" class="admin-dropdown-item">
+                            <i class="fas fa-user-cog"></i> Profile Settings
+                        </a>
+                        <div class="admin-dropdown-divider"></div>
+                        <a href="/Account/Logout" class="admin-dropdown-item logout">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="admin-main-content">
+        <div class="admin-container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="admin-footer">
+        <div class="admin-container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h5>Staff Portal</h5>
+                    <p>Limited access panel for order management and product view</p>
+                </div>
+                <div class="footer-links">
+                    <p>&copy; 2025 The Mystery Leaf. Staff Access Only.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>Restricted Access - Unauthorized use prohibited</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Staff JavaScript functionality with page tracking
+        document.addEventListener('DOMContentLoaded', function() {
+            // ===== PAGE TRACKING =====
+            // Remove any duplicate active classes first
+            document.querySelectorAll('.admin-nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Set active class based on current page
+            const currentPath = window.location.pathname;
+            let activeLink = null;
+
+            // Track current page for staff navigation
+            if (currentPath === '/Staff' || currentPath === '/Staff/Dashboard') {
+                activeLink = document.querySelector('.admin-nav-link[href="/Staff/Dashboard"]');
+            } else if (currentPath.startsWith('/Staff/OrderManagement')) {
+                activeLink = document.querySelector('.admin-nav-link[href="/Staff/OrderManagement"]');
+            } else if (currentPath.startsWith('/Staff/products')) {
+                activeLink = document.querySelector('.admin-nav-link[href="/Staff/products"]');
+            }
+
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+
+            // ===== MOBILE MENU TOGGLE =====
+            const mobileToggle = document.querySelector('.admin-mobile-toggle');
+            const navMenu = document.querySelector('.admin-navbar-nav');
+
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', function() {
+                    navMenu.classList.toggle('active');
+
+                    // Change icon based on menu state (like admin layout)
+                    const icon = this.querySelector('i');
+                    if (navMenu.classList.contains('active')) {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-times');
+                    } else {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    }
+                });
+
+                // Close mobile menu when clicking on a link
+                document.querySelectorAll('.admin-nav-link').forEach(link => {
+                    link.addEventListener('click', () => {
+                        if (window.innerWidth <= 768) {
+                            navMenu.classList.remove('active');
+                            const icon = mobileToggle.querySelector('i');
+                            icon.classList.remove('fa-times');
+                            icon.classList.add('fa-bars');
+                        }
+                    });
+                });
+            }
+
+            // ===== DROPDOWN FUNCTIONALITY (like admin layout) =====
+            document.querySelectorAll('.admin-dropdown').forEach(dropdown => {
+                dropdown.addEventListener('mouseenter', function() {
+                    if (window.innerWidth > 768) {
+                        const dropdownMenu = this.querySelector('.admin-dropdown-menu');
+                        if (dropdownMenu) {
+                            dropdownMenu.style.opacity = '1';
+                            dropdownMenu.style.visibility = 'visible';
+                            dropdownMenu.style.transform = 'translateY(5px)';
+                        }
+                    }
+                });
+
+                dropdown.addEventListener('mouseleave', function() {
+                    if (window.innerWidth > 768) {
+                        const dropdownMenu = this.querySelector('.admin-dropdown-menu');
+                        if (dropdownMenu) {
+                            dropdownMenu.style.opacity = '0';
+                            dropdownMenu.style.visibility = 'hidden';
+                            dropdownMenu.style.transform = 'translateY(10px)';
+                        }
+                    }
+                });
+
+                // Mobile touch support
+                if (window.innerWidth <= 768) {
+                    dropdown.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const dropdownMenu = this.querySelector('.admin-dropdown-menu');
+                        if (dropdownMenu) {
+                            const isVisible = dropdownMenu.style.visibility === 'visible';
+
+                            // Close all other dropdowns
+                            document.querySelectorAll('.admin-dropdown-menu').forEach(menu => {
+                                menu.style.opacity = '0';
+                                menu.style.visibility = 'hidden';
+                                menu.style.transform = 'translateY(10px)';
+                            });
+
+                            if (!isVisible) {
+                                dropdownMenu.style.opacity = '1';
+                                dropdownMenu.style.visibility = 'visible';
+                                dropdownMenu.style.transform = 'translateY(5px)';
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.admin-dropdown')) {
+                    document.querySelectorAll('.admin-dropdown-menu').forEach(menu => {
+                        menu.style.opacity = '0';
+                        menu.style.visibility = 'hidden';
+                        menu.style.transform = 'translateY(10px)';
+                    });
+                }
+            });
+
+            // ===== PROFILE IMAGE LOADING =====
+            function loadProfilePicture() {
+                const profileImage = document.getElementById('profileImage');
+                const dropdownProfileImage = document.getElementById('dropdownProfileImage');
+                const profileName = document.getElementById('profileName');
+                const dropdownProfileName = document.getElementById('dropdownProfileName');
+
+                // If profile images exist, check if they need fallback
+                if (profileImage) {
+                    profileImage.addEventListener('error', function() {
+                        this.style.display = 'none';
+                        const avatarDiv = this.closest('.admin-nav-avatar');
+                        if (avatarDiv) {
+                            const icon = document.createElement('i');
+                            icon.className = 'fas fa-user';
+                            avatarDiv.appendChild(icon);
+                        }
+                    });
+                }
+
+                if (dropdownProfileImage) {
+                    dropdownProfileImage.addEventListener('error', function() {
+                        this.style.display = 'none';
+                        const profileDiv = this.closest('.admin-dropdown-profile');
+                        if (profileDiv) {
+                            const avatarDiv = profileDiv.querySelector('.admin-nav-avatar');
+                            if (avatarDiv) {
+                                avatarDiv.innerHTML = '<i class="fas fa-user" style="font-size: 24px;"></i>';
+                                avatarDiv.style.display = 'flex';
+                            }
+                        }
+                    });
+                }
+
+                // Update profile name from session if available
+                function updateProfileName() {
+                    // Try to get name from session storage or server
+                    const userName = '@Html.Raw(Context.Session.GetString("UserName"))';
+                    if (userName && userName.trim() !== '') {
+                        if (profileName) profileName.textContent = userName;
+                        if (dropdownProfileName) dropdownProfileName.textContent = userName;
+                    }
+                }
+
+                updateProfileName();
+
+                // Listen for profile updates (for real-time updates)
+                window.addEventListener('storage', function(e) {
+                    if (e.key === 'profileName' || e.key === 'profilePicture') {
+                        updateProfileName();
+                        // Reload profile picture if updated
+                        if (profileImage && e.key === 'profilePicture') {
+                            profileImage.src = e.newValue + '?t=' + new Date().getTime();
+                        }
+                    }
+                });
+            }
+
+            loadProfilePicture();
+
+            // ===== ORDER STATUS UPDATES =====
+            const statusForms = document.querySelectorAll('.staff-status-form');
+
+            statusForms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const orderId = this.dataset.orderId;
+                    const newStatus = formData.get('status');
+
+                    updateOrderStatus(orderId, newStatus);
+                });
+            });
+
+            function updateOrderStatus(orderId, newStatus) {
+                const submitBtn = document.querySelector(`[data-order-id="${orderId}"] .staff-status-btn`);
+                const originalText = submitBtn.innerHTML;
+
+                // Show loading state
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+                submitBtn.disabled = true;
+
+                // Simulate API call
+                setTimeout(() => {
+                    // Show success message
+                    showAlert(`Order ${orderId} status updated to ${newStatus}`, 'success');
+
+                    // Reset button
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+
+                    // Update status badge
+                    const statusBadge = document.querySelector(`[data-order="${orderId}"] .status-badge`);
+                    if (statusBadge) {
+                        // Remove existing status classes
+                        statusBadge.className = 'status-badge';
+                        // Add new status class
+                        statusBadge.classList.add(`status-${newStatus.toLowerCase()}`);
+                        statusBadge.textContent = formatStatusText(newStatus);
+                    }
+
+                }, 1500);
+            }
+
+            function formatStatusText(status) {
+                const statusMap = {
+                    'pending': 'Pending',
+                    'confirmed': 'Confirmed',
+                    'preparing': 'Preparing',
+                    'ready': 'Ready for Pickup',
+                    'completed': 'Completed',
+                    'cancelled': 'Cancelled'
+                };
+                return statusMap[status] || status;
+            }
+
+            // ===== ALERT SYSTEM =====
+            function showAlert(message, type) {
+                const alert = document.createElement('div');
+                alert.className = `staff-alert staff-alert-${type}`;
+                alert.innerHTML = `
+                    <i class="fas fa-${getAlertIcon(type)}"></i>
+                    <span>${message}</span>
+                `;
+
+                const container = document.querySelector('.admin-container');
+                container.insertBefore(alert, container.firstChild);
+
+                setTimeout(() => {
+                    alert.remove();
+                }, 5000);
+            }
+
+            function getAlertIcon(type) {
+                const icons = {
+                    'success': 'check-circle',
+                    'error': 'exclamation-circle',
+                    'warning': 'exclamation-triangle'
+                };
+                return icons[type] || 'info-circle';
+            }
+
+            // ===== QUICK ACTION CARDS =====
+            const actionCards = document.querySelectorAll('.staff-action-card');
+            actionCards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetUrl = this.href;
+
+                    // Add click animation
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 300);
+                });
+            });
+
+            // ===== STATS AUTO-REFRESH (like admin layout) =====
+            // Function to update navbar stats
+            window.updateStaffStats = function(pendingOrders, preparingOrders) {
+                const pendingElement = document.getElementById('staffPendingOrders');
+                const preparingElement = document.getElementById('staffPreparingOrders');
+
+                if (pendingElement && pendingOrders !== undefined) {
+                    pendingElement.textContent = pendingOrders;
+                }
+
+                if (preparingElement && preparingOrders !== undefined) {
+                    preparingElement.textContent = preparingOrders;
+                }
+            };
+
+            // Function to load stats via AJAX
+            window.loadStaffStats = function() {
+                fetch('/Staff/GetStaffStats')
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            window.updateStaffStats(data.pendingOrders, data.preparingOrders);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading staff stats:', error);
+                    });
+            };
+
+            // Auto-refresh stats every 60 seconds on order management page
+            if (window.location.pathname.startsWith('/Staff/OrderManagement')) {
+                setInterval(() => {
+                    window.loadStaffStats();
+                }, 60000);
+            }
+
+            // ===== UNSAVED CHANGES WARNING (like admin layout) =====
+            let staffUnsavedChanges = false;
+
+            window.addEventListener('beforeunload', function(e) {
+                if (staffUnsavedChanges) {
+                    e.preventDefault();
+                    e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+                }
+            });
+
+            // Mark form as having unsaved changes
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('change', function() {
+                    staffUnsavedChanges = true;
+                });
+
+                form.addEventListener('submit', function() {
+                    staffUnsavedChanges = false;
+                });
+            });
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

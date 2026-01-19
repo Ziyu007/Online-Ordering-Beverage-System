@@ -1,0 +1,331 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Admin Panel - The Mystery Leaf</title>
+    <link rel="icon" type="image/png" href="~/images/logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/admin_site.css">
+</head>
+<body class="admin-body">
+    <!-- Admin Navigation Bar -->
+    <nav class="admin-navbar" id="adminNavbar">
+        <div class="admin-navbar-container">
+            <!-- Mobile Toggle -->
+            <button class="admin-mobile-toggle" id="adminMobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <!-- Brand - Left Side -->
+            <a class="admin-navbar-brand" href="/Admin/Dashboard">
+                <img src="~/images/logo.png" alt="The Mystery Leaf Admin" class="admin-logo-image">
+                Admin Panel
+            </a>
+
+            <!-- Navigation Menu - Center -->
+            <ul class="admin-navbar-nav" id="adminNavbarNav">
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(Context.Request.Path.Value == "/Admin" || Context.Request.Path.Value == "/Admin/Dashboard" ? "active" : "")" href="/Admin/Dashboard">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(Context.Request.Path.Value == "/OrderManagement/OrderManagement" ? "active" : "")" href="/OrderManagement/OrderManagement">
+                        Orders
+                        <span class="admin-badge" id="ordersBadge">
+                            @(ViewData["PendingOrders"] ?? Context.Session.GetInt32("PendingOrders") ?? 0)
+                        </span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(Context.Request.Path.Value == "/ProductManagement/Products" ? "active" : "")" href="/ProductManagement/Products">
+                        Products
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(Context.Request.Path.Value == "/InventoryManagement/Inventory" ? "active" : "")" href="/InventoryManagement/Inventory">
+                        Inventory
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(Context.Request.Path.Value == "/Admin/AccountManagement" ? "active" : "")" href="/Admin/AccountManagement">
+                        Account Management
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Admin Actions - Right Side -->
+            <div class="admin-navbar-actions">
+                <!-- Quick Stats -->
+                <div class="admin-quick-stats">
+                    <div class="admin-stat">
+                        <i class="fas fa-shopping-bag"></i>&nbsp
+                        <span class="admin-stat-value" id="todayOrdersStat">
+                            @(ViewData["TodayOrders"] ?? Context.Session.GetInt32("TodayOrders") ?? 0)
+                        </span>&nbsp
+                        <span class="admin-stat-label">Today</span>
+                    </div>
+                    <div class="admin-stat">
+                        <i class="fas fa-clock"></i>&nbsp
+                        <span class="admin-stat-value" id="pendingOrdersStat">
+                            @(ViewData["PendingOrders"] ?? Context.Session.GetInt32("PendingOrders") ?? 0)
+                        </span>&nbsp
+                        <span class="admin-stat-label">Pending</span>
+                    </div>
+                </div>
+
+                <!-- Profile Dropdown - Stacked Layout -->
+                <div class="admin-dropdown">
+                    <a href="/Admin/Profile">
+                        <div class="admin-nav-avatar">
+                            @{
+                                // Get the avatar URL from session
+                                var avatarUrl = Context.Session.GetString("UserAvatar");
+
+                                // If empty, use default
+                                if (string.IsNullOrEmpty(avatarUrl))
+                                {
+                                    avatarUrl = "/images/default-avatar.png";
+                                }
+                            }
+
+                            @if (!string.IsNullOrEmpty(avatarUrl))
+                            {
+                                <img src="@avatarUrl" alt="Profile" class="admin-nav-avatar-img">
+                            }
+                            else
+                            {
+                                <i class="fas fa-user"></i>
+                            }
+                        </div>
+                        <span class="admin-profile-name">@Context.Session.GetString("UserName")</span>
+                    </a>
+                    <div class="admin-dropdown-menu">
+                        <a href="/Admin/Profile" class="admin-dropdown-item">
+                            <i class="fas fa-user-cog"></i>Profile Settings
+                        </a>
+                        <a href="/Account/Logout" class="admin-dropdown-item logout">
+                            <i class="fas fa-sign-out-alt"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="admin-main-content">
+        @RenderBody()
+    </main>
+
+    <!-- Admin Footer -->
+    <footer class="footer-victorian admin-footer">
+        <div class="admin-container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h5><i class="fas fa-shield-alt"></i> Admin Panel</h5>
+                    <p>The Mystery Leaf Administration System - Secure management portal</p>
+                </div>
+
+                <div class="footer-links">
+                    <h5>Quick Links</h5>
+                    <a href="/Admin/Dashboard"> Dashboard</a><br />
+                    <a href="/OrderManagement/OrderManagement">Order Management</a><br />
+                    <a href="/"></i> Visit Site</a><br />
+                </div>
+            </div>
+
+            <div class="symbol-divider">
+                <span>ADMINISTRATION PORTAL</span>
+            </div>
+
+            <div class="footer-bottom">
+                <p>
+                    &copy; 2025 The Mystery Leaf - Administrative System |
+                    <span class="text-muted">Logged in as: @Context.Session.GetString("UserName") </span> |
+                    <span class="text-muted">Server: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    @RenderSection("Scripts", required: false)
+    @RenderSection("Styles", required: false)
+
+    <script>
+        // Admin Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const adminNavbar = document.getElementById('adminNavbar');
+            const adminLogoImage = document.querySelector('.admin-logo-image');
+
+            if (window.scrollY > 50) {
+                adminNavbar.classList.add('scrolled');
+                if (adminLogoImage) adminLogoImage.classList.add('scrolled');
+            } else {
+                adminNavbar.classList.remove('scrolled');
+                if (adminLogoImage) adminLogoImage.classList.remove('scrolled');
+            }
+        });
+
+        // Admin Mobile navigation toggle
+        const adminMobileToggle = document.getElementById('adminMobileToggle');
+        const adminNavbarNav = document.getElementById('adminNavbarNav');
+
+        if (adminMobileToggle && adminNavbarNav) {
+            adminMobileToggle.addEventListener('click', function() {
+                adminNavbarNav.classList.toggle('active');
+
+                // Change icon based on menu state
+                const icon = this.querySelector('i');
+                if (adminNavbarNav.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+
+            // Close mobile menu when clicking on a link
+            document.querySelectorAll('.admin-nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 768) {
+                        adminNavbarNav.classList.remove('active');
+                        const icon = adminMobileToggle.querySelector('i');
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    }
+                });
+            });
+        }
+
+        // Admin dropdown functionality
+        document.querySelectorAll('.admin-dropdown').forEach(dropdown => {
+            dropdown.addEventListener('mouseenter', function() {
+                if (window.innerWidth > 768) {
+                    this.querySelector('.admin-dropdown-menu').style.opacity = '1';
+                    this.querySelector('.admin-dropdown-menu').style.visibility = 'visible';
+                    this.querySelector('.admin-dropdown-menu').style.transform = 'translateY(5px)';
+                }
+            });
+
+            dropdown.addEventListener('mouseleave', function() {
+                if (window.innerWidth > 768) {
+                    this.querySelector('.admin-dropdown-menu').style.opacity = '0';
+                    this.querySelector('.admin-dropdown-menu').style.visibility = 'hidden';
+                    this.querySelector('.admin-dropdown-menu').style.transform = 'translateY(10px)';
+                }
+            });
+        });
+
+        // Mobile dropdown handling
+        document.querySelectorAll('.admin-nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (window.innerWidth <= 768 && this.nextElementSibling && this.nextElementSibling.classList.contains('admin-dropdown-menu')) {
+                    e.preventDefault();
+                    this.nextElementSibling.classList.toggle('active');
+                }
+            });
+        });
+
+        // Function to update navbar stats from external calls (used by OrderManagement page)
+        window.updateNavbarStats = function(pendingOrders, todayOrders) {
+            const todayOrdersElement = document.getElementById('todayOrdersStat');
+            const pendingOrdersElement = document.getElementById('pendingOrdersStat');
+            const ordersBadge = document.getElementById('ordersBadge');
+
+            if (todayOrdersElement && todayOrders !== undefined) {
+                todayOrdersElement.textContent = todayOrders;
+            }
+
+            if (pendingOrdersElement && pendingOrders !== undefined) {
+                pendingOrdersElement.textContent = pendingOrders;
+            }
+
+            if (ordersBadge && pendingOrders !== undefined) {
+                ordersBadge.textContent = pendingOrders;
+            }
+        };
+
+        // Function to load navbar stats via AJAX
+        window.loadNavbarStats = function() {
+            fetch('/OrderManagement/GetNavbarStats')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        window.updateNavbarStats(data.pendingOrders, data.todayOrders);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading navbar stats:', error);
+                });
+        };
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Remove any duplicate active classes first
+            document.querySelectorAll('.admin-nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Set active class based on current page
+            const currentPath = window.location.pathname;
+            let activeLink = null;
+
+            if (currentPath === '/Admin' || currentPath === '/Admin/Dashboard') {
+                activeLink = document.querySelector('.admin-nav-link[href="/Admin/Dashboard"]');
+            } else if (currentPath.startsWith('/OrderManagement/OrderManagement')) {
+                activeLink = document.querySelector('.admin-nav-link[href="/OrderManagement/OrderManagement"]');
+            } else if (currentPath.startsWith('/ProductManagement/Products')) {
+                activeLink = document.querySelector('.admin-nav-link[href="/ProductManagement/Products"]');
+            } else if (currentPath.startsWith('/Admin/AccountManagement')) {
+                activeLink = document.querySelector('.admin-nav-link[href="/Admin/AccountManagement"]');
+            }else if (currentPath.startsWith('/InventoryManagement/Inventory')) {
+                activeLink = document.querySelector('.admin-nav-link[href="/InventoryManagement/Inventory"]');
+            }
+
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+
+            // Auto-refresh navbar stats every 60 seconds
+            setInterval(() => {
+                if (window.location.pathname.startsWith('/OrderManagement')) {
+                    window.loadNavbarStats();
+                }
+            }, 60000);
+        });
+
+        // Admin security - confirm before leaving if there are unsaved changes
+        let adminUnsavedChanges = false;
+
+        window.addEventListener('beforeunload', function(e) {
+            if (adminUnsavedChanges) {
+                e.preventDefault();
+                e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+            }
+        });
+
+        // Mark form as having unsaved changes
+        document.addEventListener('DOMContentLoaded', function() {
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('change', function() {
+                    adminUnsavedChanges = true;
+                });
+
+                form.addEventListener('submit', function() {
+                    adminUnsavedChanges = false;
+                });
+            });
+        });
+    </script>
+</body>
+</html>

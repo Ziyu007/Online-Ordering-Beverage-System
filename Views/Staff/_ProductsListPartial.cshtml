@@ -1,0 +1,78 @@
+﻿@model List<Mini_Project.Models.Product>
+<div class="staff-products-grid-wrapper">
+    <div class="staff-products-grid">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var product in Model)
+            {
+                var badgeClass = product.Badge switch
+                {
+                    Mini_Project.Models.ProductBadge.BestSeller => "staff-badge-bestseller",
+                    Mini_Project.Models.ProductBadge.New => "staff-badge-new",
+                    Mini_Project.Models.ProductBadge.Limited => "staff-badge-limited",
+                    Mini_Project.Models.ProductBadge.Seasonal => "staff-badge-seasonal",
+                    _ => ""
+                };
+                var badgeText = product.Badge switch
+                {
+                    Mini_Project.Models.ProductBadge.BestSeller => "BESTSELLER",
+                    Mini_Project.Models.ProductBadge.New => "NEW",
+                    Mini_Project.Models.ProductBadge.Limited => "LIMITED",
+                    Mini_Project.Models.ProductBadge.Seasonal => "SEASONAL",
+                    Mini_Project.Models.ProductBadge.LowCaffeine => "LOW CAFFEINE",
+                    Mini_Project.Models.ProductBadge.MediumCaffeine => "MEDIUM CAFFEINE",
+                    Mini_Project.Models.ProductBadge.HighCaffeine => "HIGH CAFFEINE",
+                    _ => ""
+                };
+
+                // Build proper image path
+                var imagePath = string.IsNullOrEmpty(product.Image)
+                ? "/images/products/placeholder.jpg"
+                : (product.Image.StartsWith("/") ? product.Image : $"/images/products/{product.Image}");
+
+                <div class="staff-product-item">
+                    <div class="staff-product-box">
+                        <!-- Product Image -->
+                        <div class="staff-product-img-wrapper">
+                            <img src="@imagePath"
+                                 alt="@product.ProductName"
+                                 class="staff-product-img"
+                                 onerror="this.onerror=null; this.src='/images/logo.jpg';">
+                            @if (!string.IsNullOrEmpty(badgeText))
+                            {
+                                <span class="staff-product-badge @badgeClass">@badgeText</span>
+                            }
+                        </div>
+                        <!-- Product Info -->
+                        <div class="staff-product-details">
+                            <h3 class="staff-product-name">@product.ProductName</h3>
+                            <p class="staff-product-category">
+                                <i class="fas fa-tag"></i> @product.Category.CategoryName
+                            </p>
+                            <div class="staff-product-bottom">
+                                <div class="staff-product-price">
+                                    RM @product.Price.ToString("F2")
+                                </div>
+                                <div class="staff-product-controls">
+                                    <a href="/Staff/ProductDetails/@product.ProductID"
+                                       class="staff-product-view-btn"
+                                       title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="staff-no-products">
+                <i class="fas fa-box-open"></i>
+                <p>No products found</p>
+                <small>Try adjusting your search or filters</small>
+            </div>
+        }
+    </div>
+</div>

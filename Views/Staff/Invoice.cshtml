@@ -1,0 +1,908 @@
+﻿@model Mini_Project.Models.Order
+
+@using System.Linq
+
+@{
+    // Staff Invoice View
+    ViewData["Title"] = "Invoice";
+    Layout = null;
+
+    decimal subtotal = 0;
+    if (Model.OrderedItems != null && Model.OrderedItems.Any())
+    {
+        // Group items by GroupID and calculate subtotal properly
+        var groupedItems = Model.OrderedItems
+            .GroupBy(item => item.GroupID ?? item.OrderItemID)
+            .Select(g => new
+            {
+                GroupId = g.Key,
+                IsGroup = !string.IsNullOrEmpty(g.First().GroupID),
+                MainItem = g.First(),
+                Toppings = g.Skip(1).ToList()
+            })
+            .ToList();
+
+        foreach (var group in groupedItems)
+        {
+            // Add main item
+            subtotal += group.MainItem.Quantity * group.MainItem.UnitPrice;
+
+            // Add toppings if any
+            if (group.Toppings != null)
+            {
+                foreach (var topping in group.Toppings)
+                {
+                    subtotal += topping.Quantity * topping.UnitPrice;
+                }
+            }
+        }
+    }
+
+    // Calculate tax (6%)
+    decimal taxAmount = Math.Round(subtotal * 0.06m, 2);
+    decimal grandTotal = subtotal + taxAmount;
+
+    ViewBag.Subtotal = subtotal;
+    ViewBag.Tax = taxAmount;
+    ViewBag.GrandTotal = grandTotal;
+
+    // Get base URL for images
+    var baseUrl = ViewData["BaseUrl"] as string ?? "https://localhost:7152";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #@Model.OrderID - The Mystery Leaf</title>
+    <style>
+        /* Simple Brown Color Variables */
+        :root {
+            --brown-dark: #8B4513; /* Main brown */
+            --brown-medium: #A0522D; /* Medium brown */
+            --brown-light: #DEB887; /* Light brown */
+            --cream: #FFF8DC; /* Cream background */
+            --text-dark: #2D2215; /* Dark text */
+            --text-light: #5D4037; /* Light text */
+        }
+
+        /* Essential styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 10pt;
+            color: var(--text-dark);
+            background: #fff;
+            line-height: 1.4;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        .invoice-container {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10mm;
+            padding-bottom: 5mm;
+            border-bottom: 3pt solid var(--brown-dark);
+        }
+
+        .shop-info {
+            width: 40%;
+        }
+
+        .shop-name {
+            font-size: 18pt;
+            font-weight: bold;
+            color: var(--brown-dark);
+            margin-bottom: 3pt;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .shop-tagline {
+            font-size: 9pt;
+            color: var(--text-light);
+            font-style: italic;
+            margin-bottom: 5pt;
+        }
+
+        .shop-year {
+            font-size: 8pt;
+            color: var(--text-light);
+            margin-bottom: 5pt;
+        }
+
+        .logo {
+            max-width: 120px;
+            max-height: 60px;
+            margin-bottom: 5pt;
+        }
+
+        .title-section {
+            width: 60%;
+            text-align: right;
+        }
+
+        .invoice-title {
+            font-size: 28pt;
+            font-weight: bold;
+            color: var(--brown-dark);
+            margin-bottom: 3pt;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .invoice-subtitle {
+            font-size: 10pt;
+            color: var(--text-light);
+            margin-bottom: 2pt;
+        }
+
+        /* Info Sections - NO BORDERS */
+        .info-sections {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5mm;
+        }
+
+        .info-section {
+            width: 48%;
+        }
+
+        .section-title {
+            font-size: 11pt;
+            font-weight: bold;
+            margin-bottom: 5pt;
+            color: var(--brown-dark);
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4pt;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+
+        .info-value {
+            text-align: right;
+            color: var(--text-light);
+        }
+
+        /* Table */
+        .items-table-container {
+            margin: 8mm 0;
+        }
+
+        .table-title {
+            font-size: 11pt;
+            font-weight: bold;
+            margin-bottom: 5pt;
+            color: var(--brown-dark);
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            page-break-inside: avoid;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        thead {
+            display: table-header-group;
+            background-color: #8B4513 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        th {
+            background: #8B4513 !important;
+            background-color: #8B4513 !important;
+            color: white !important;
+            font-weight: bold;
+            text-align: left;
+            padding: 8pt 5pt;
+            border: 1pt solid #A0522D !important;
+            font-size: 10pt;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        td {
+            padding: 6pt 5pt;
+            border: 1pt solid var(--brown-light);
+            vertical-align: top;
+            font-size: 9pt;
+            word-wrap: break-word;
+        }
+
+        tr {
+            page-break-inside: avoid;
+        }
+
+        /* ALL PRODUCT ROWS - WHITE BACKGROUND */
+        tbody tr {
+            background: white !important;
+        }
+
+        /* MAIN PRODUCT ROW - ADD BOTTOM BORDER FOR SEPARATION */
+        .main-product-row {
+            border-bottom: 2pt solid rgba(139, 69, 19, 0.2);
+        }
+
+        /* REDESIGNED TOPPING SECTION */
+        .topping-container {
+            margin-top: 4pt;
+            padding: 6pt 8pt;
+            background: rgba(139, 90, 43, 0.08);
+            border-left: 3pt solid var(--brown-medium);
+            border-radius: 3pt;
+            margin-left: 8pt;
+        }
+
+        .topping-title {
+            font-size: 8pt;
+            font-weight: bold;
+            color: var(--brown-dark);
+            margin-bottom: 3pt;
+            display: flex;
+            align-items: center;
+            gap: 4pt;
+        }
+
+            .topping-title::before {
+                content: "➕";
+                font-size: 9pt;
+            }
+
+        .topping-item {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 8pt;
+            align-items: center;
+            padding: 4pt 6pt;
+            margin-bottom: 3pt;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 2pt;
+            border: 1pt solid rgba(160, 82, 45, 0.2);
+            font-size: 8pt;
+        }
+
+            .topping-item:last-child {
+                margin-bottom: 0;
+            }
+
+        .topping-name {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .topping-qty-price {
+            color: var(--text-light);
+            white-space: nowrap;
+        }
+
+        .topping-total {
+            font-weight: bold;
+            color: var(--brown-dark);
+            white-space: nowrap;
+        }
+
+        /* Customization badges */
+        .customization-badge {
+            display: inline-block;
+            background: rgba(222, 184, 135, 0.3);
+            color: var(--text-dark);
+            padding: 2pt 6pt;
+            border-radius: 3pt;
+            font-size: 8pt;
+            font-weight: 600;
+            margin: 1pt;
+            border: 1pt solid rgba(160, 82, 45, 0.2);
+        }
+
+        /* Column widths */
+        .col-product {
+            width: 35%;
+        }
+
+        .col-details {
+            width: 30%;
+        }
+
+        .col-qty {
+            width: 10%;
+        }
+
+        .col-price {
+            width: 12%;
+        }
+
+        .col-total {
+            width: 13%;
+        }
+
+        /* Totals - NO BORDERS */
+        .totals-section {
+            margin-top: 10mm;
+            margin-left: auto;
+            width: 40%;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5pt;
+            padding-bottom: 4pt;
+        }
+
+        .grand-total {
+            font-size: 13pt;
+            font-weight: bold;
+            padding-top: 5pt;
+            color: var(--brown-dark);
+        }
+
+        /* Footer with shop details */
+        .invoice-footer {
+            margin-top: 15mm;
+            padding-top: 8mm;
+            border-top: 2pt solid var(--brown-dark);
+            text-align: center;
+            font-size: 9pt;
+            color: var(--text-light);
+        }
+
+        .shop-footer-info {
+            margin-bottom: 6pt;
+            line-height: 1.5;
+        }
+
+        .shop-address {
+            font-style: italic;
+            margin: 4pt 0;
+        }
+
+        .shop-contact {
+            margin: 4pt 0;
+        }
+
+        .shop-tagline-footer {
+            font-size: 8pt;
+            font-style: italic;
+            margin: 6pt 0;
+            color: var(--brown-medium);
+        }
+
+        .copyright {
+            font-size: 8pt;
+            margin-top: 8pt;
+            color: var(--text-light);
+        }
+
+        .thank-you {
+            font-weight: bold;
+            margin-bottom: 6pt;
+            color: var(--brown-dark);
+            font-size: 12pt;
+        }
+
+        /* Utility */
+        .text-right {
+            text-align: right;
+        }
+
+        .text-bold {
+            font-weight: bold;
+            color: var(--brown-dark);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* Payment Info - NO BORDERS */
+        .payment-info {
+            margin-bottom: 8mm;
+        }
+
+        /* Print styles */
+        @@media print {
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 210mm;
+                height: 297mm;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
+            .invoice-container {
+                padding: 15mm !important;
+                margin: 0 !important;
+            }
+
+            thead {
+                display: table-header-group;
+                background-color: #8B4513 !important;
+            }
+
+            table {
+                page-break-inside: avoid;
+            }
+
+            tr {
+                page-break-inside: avoid;
+            }
+            /* Ensure colors print */
+            th {
+                background: #8B4513 !important;
+                background-color: #8B4513 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+            /* ALL ROWS WHITE FOR PRINT */
+            tbody tr {
+                background: white !important;
+            }
+
+            .topping-container {
+                background: rgba(139, 90, 43, 0.08) !important;
+            }
+
+            .topping-item {
+                background: rgba(255, 255, 255, 0.9) !important;
+            }
+
+            .customization-badge {
+                background: rgba(222, 184, 135, 0.3) !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+        }
+
+        /* Screen view */
+        @@media screen {
+            body {
+                background: #f8f4f0;
+                padding: 20px;
+            }
+
+            .invoice-container {
+                background: white;
+                border: 2pt solid var(--brown-dark);
+                box-shadow: 0 4px 15px rgba(139, 69, 19, 0.15);
+                border-radius: 6pt;
+            }
+
+            .no-print {
+                text-align: center;
+                margin-top: 15mm;
+                padding-top: 8mm;
+                border-top: 2pt dashed var(--brown-light);
+            }
+
+                .no-print button {
+                    background: var(--brown-dark);
+                    color: white;
+                    border: none;
+                    padding: 10px 25px;
+                    margin: 0 8px;
+                    cursor: pointer;
+                    border-radius: 4pt;
+                    font-family: 'Georgia', serif;
+                    font-size: 10pt;
+                    transition: all 0.3s;
+                }
+
+                    .no-print button:hover {
+                        background: var(--brown-medium);
+                        transform: translateY(-2px);
+                    }
+
+                    .no-print button:last-child {
+                        background: var(--text-light);
+                    }
+
+                        .no-print button:last-child:hover {
+                            background: var(--brown-light);
+                        }
+        }
+
+        /* Force background colors for all contexts */
+        @@media all {
+            th {
+                background: #8B4513 !important;
+                background-color: #8B4513 !important;
+                color: white !important;
+            }
+        }
+        @@media print {
+            .print-btn-container {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <!-- Header with Shop Info -->
+        <div class="invoice-header">
+            <div class="shop-info">
+                <img src="@baseUrl/images/logo.png" alt="The Mystery Leaf Logo" class="logo" onerror="this.style.display='none'">
+                <div class="shop-name">The Mystery Leaf</div>
+                <div class="shop-tagline">Enigmatic Coffee & Tea Purveyors</div>
+                <div class="shop-year">Est. 1897</div>
+            </div>
+            <div class="title-section">
+                <h1 class="invoice-title">INVOICE</h1>
+                <div class="invoice-subtitle">Order #@Model.OrderID</div>
+                <div class="invoice-subtitle">Date: @Model.OrderDate.ToString("dd MMMM yyyy")</div>
+                <div class="invoice-subtitle">
+                    Time: @Model.OrderTime.ToString(@"hh\:mm")
+                </div>
+            </div>
+        </div>
+
+        <!-- Order & Customer Info - NO BORDERS -->
+        <div class="info-sections">
+            <div class="info-section">
+                <div class="section-title">Order Information</div>
+                <div class="info-row">
+                    <span class="info-label">Order ID:</span>
+                    <span class="info-value">#@Model.OrderID</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Order Date:</span>
+                    <span class="info-value">@Model.OrderDate.ToString("dd MMM yyyy")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Order Time:</span>
+                    <span class="info-value">@Model.OrderTime.ToString(@"hh\:mm")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Pickup Time:</span>
+                    <span class="info-value">@(Model.PickUpTime ?? "ASAP")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Status:</span>
+                    <span class="info-value">@Model.OrderStatus</span>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Remarks))
+                {
+                    <div class="info-row">
+                        <span class="info-label">Remarks:</span>
+                        <span class="info-value">@Model.Remarks</span>
+                    </div>
+                }
+            </div>
+
+            <div class="info-section">
+                <div class="section-title">Customer Information</div>
+                <div class="info-row">
+                    <span class="info-label">Name:</span>
+                    <span class="info-value">@Model.Customer?.Name</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Phone:</span>
+                    <span class="info-value">@Model.Customer?.Phone</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">@Model.Customer?.Email</span>
+                </div>
+                @if (Model.Staff != null)
+                {
+                    <div class="info-row">
+                        <span class="info-label">Served By:</span>
+                        <span class="info-value">@Model.Staff.Name</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Payment Info - NO BORDERS -->
+        @if (Model.Payments != null && Model.Payments.Any(p => p.OrderID == Model.OrderID))
+        {
+            <div class="payment-info">
+                <div class="section-title">Payment Information</div>
+                @foreach (var payment in Model.Payments.Where(p => p.OrderID == Model.OrderID).Take(1))
+                {
+                    <div class="info-row">
+                        <span class="info-label">Payment ID:</span>
+                        <span class="info-value">@payment.PaymentID</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Status:</span>
+                        <span class="info-value">@payment.PaymentStatus</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Amount Paid:</span>
+                        <span class="info-value">RM @payment.AmountPaid.ToString("F2")</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Payment Date:</span>
+                        <span class="info-value">@payment.PaymentDate.ToString("dd MMM yyyy")</span>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- Items Table -->
+        <div class="items-table-container">
+            <div class="table-title">Order Items</div>
+            <table>
+                <thead>
+                    <tr style="background-color: #8B4513 !important;">
+                        <th class="col-product" style="background-color: #8B4513 !important; color: #FFFFFF !important; border: 1pt solid #A0522D !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Product</th>
+                        <th class="col-details" style="background-color: #8B4513 !important; color: #FFFFFF !important; border: 1pt solid #A0522D !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Customization</th>
+                        <th class="col-qty" style="background-color: #8B4513 !important; color: #FFFFFF !important; border: 1pt solid #A0522D !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Qty</th>
+                        <th class="col-price" style="background-color: #8B4513 !important; color: #FFFFFF !important; border: 1pt solid #A0522D !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Unit Price</th>
+                        <th class="col-total" style="background-color: #8B4513 !important; color: #FFFFFF !important; border: 1pt solid #A0522D !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.OrderedItems != null && Model.OrderedItems.Any())
+                    {
+                        var groupedItems = Model.OrderedItems
+                        .GroupBy(item => item.GroupID ?? item.OrderItemID)
+                        .Select(g => new
+                        {
+                            GroupId = g.Key,
+                            IsGroup = !string.IsNullOrEmpty(g.First().GroupID),
+                            MainItem = g.First(),
+                            Toppings = g.Skip(1).ToList()
+                        })
+                        .ToList();
+
+                        foreach (var group in groupedItems)
+                        {
+                            var mainItem = group.MainItem;
+                            var itemTotal = mainItem.Quantity * mainItem.UnitPrice;
+
+                            <!-- Main Product Row -->
+                            <tr class="main-product-row">
+                                <td class="col-product">
+                                    <div class="text-bold">@mainItem.Product?.ProductName</div>
+                                    @if (!string.IsNullOrEmpty(mainItem.Product?.Description))
+                                    {
+                                        <div style="font-size: 8pt; color: var(--text-light); font-style: italic; margin-top: 2pt;">
+                                            @mainItem.Product.Description
+                                        </div>
+                                    }
+
+                                    <!-- REDESIGNED TOPPING SECTION -->
+                                    @if (group.IsGroup && group.Toppings.Any())
+                                    {
+                                        <div class="topping-container">
+                                            <div class="topping-title">Added Toppings:</div>
+                                            @foreach (var topping in group.Toppings)
+                                            {
+                                                var toppingTotal = topping.Quantity * topping.UnitPrice;
+                                                <div class="topping-item">
+                                                    <span class="topping-name">@topping.Product?.ProductName</span>
+                                                    <span class="topping-qty-price">@topping.Quantity × RM @topping.UnitPrice.ToString("F2")</span>
+                                                    <span class="topping-total">RM @toppingTotal.ToString("F2")</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </td>
+                                <td class="col-details">
+                                    <div style="font-size: 8pt; color: var(--text-light);">
+                                        <div class="customization-badge">Size: @mainItem.Size</div>
+                                        <div class="customization-badge">Temp: @mainItem.Temperature</div>
+                                        <div class="customization-badge">Sugar: @GetSugarLevelText(mainItem.SugarLevel)</div>
+                                        <div class="customization-badge">Ice: @GetIceLevelText(mainItem.IceLevel)</div>
+                                    </div>
+                                </td>
+                                <td class="col-qty text-center">@mainItem.Quantity</td>
+                                <td class="col-price text-center">RM @mainItem.UnitPrice.ToString("F2")</td>
+                                <td class="col-total text-center text-bold">RM @itemTotal.ToString("F2")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center" style="padding: 15pt; color: var(--text-light); font-style: italic;">
+                                No items in this order
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals - NO BORDERS -->
+        <div class="totals-section">
+            <div class="total-row">
+                <span class="info-label">Subtotal:</span>
+                <span class="info-value">RM @ViewBag.Subtotal.ToString("F2")</span>
+            </div>
+            <div class="total-row">
+                <span class="info-label">Tax (6%):</span>
+                <span class="info-value">RM @ViewBag.Tax.ToString("F2")</span>
+            </div>
+            <div class="total-row grand-total">
+                <span class="info-label">Grand Total:</span>
+                <span class="info-value">RM @ViewBag.GrandTotal.ToString("F2")</span>
+            </div>
+        </div>
+
+        <!-- Footer with shop details -->
+        <div class="invoice-footer">
+            <div class="thank-you">Thank you for your order!</div>
+
+            <div class="shop-footer-info">
+                <div class="shop-contact">
+                    <strong>Email:</strong> enquiries@mysteryleaf.com
+                </div>
+                <div class="shop-contact">
+                    <strong>Phone:</strong> +60 12 222 56785
+                </div>
+                <div class="shop-address">
+                    47 Enigma Lane, London
+                </div>
+            </div>
+
+            <div class="shop-tagline-footer">
+                HIDDEN FLAVORS SINCE 1892
+            </div>
+
+            <div class="copyright">
+                © 2025 The Mystery Leaf - Purveyors of Enigmatic Coffee & Tea
+            </div>
+        </div>
+        <!-- Print Buttons -->
+        <div class="no-print">
+            <button onclick="window.print()">Print / Save as PDF</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Optional: Auto-print
+            // setTimeout(() => window.print(), 500);
+        });
+
+        function sendInvoiceEmail() {
+            const orderId = '@Model.OrderID';
+            const customerEmail = '@Model.Customer?.Email';
+            const customerName = '@Model.Customer?.Name';
+            const btn = document.getElementById('sendEmailBtn');
+
+            if (!customerEmail) {
+                alert('Customer email not found. Cannot send invoice.');
+                return;
+            }
+
+            // Show loading state
+            btn.innerHTML = '<span class="spinner"></span> Sending...';
+            btn.disabled = true;
+
+            // Add spinner CSS if not already added
+            if (!document.querySelector('#spinner-style')) {
+                const style = document.createElement('style');
+                style.id = 'spinner-style';
+                style.innerHTML = `
+                    .spinner {
+                        display: inline-block;
+                        width: 16px;
+                        height: 16px;
+                        border: 2px solid #f3f3f3;
+                        border-top: 2px solid #8B4513;
+                        border-radius: 50%;
+                        animation: spin 1s linear infinite;
+                        margin-right: 5px;
+                    }
+                    @@keyframes spin {
+                        0% { transform: rotate(0deg); }
+                        100% { transform: rotate(360deg); }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Call backend API to send email
+            fetch('/OrderManagement/SendInvoiceEmail', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    orderId: orderId,
+                    customerEmail: customerEmail,
+                    customerName: customerName
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✓ Invoice sent successfully to ' + customerEmail);
+                    btn.innerHTML = '✓ Sent!';
+                    btn.style.background = 'var(--text-light)';
+                    setTimeout(() => {
+                        btn.innerHTML = 'Send Invoice via Email';
+                        btn.style.background = '';
+                    }, 3000);
+                } else {
+                    alert('Error: ' + data.message);
+                    btn.innerHTML = 'Send Invoice via Email';
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to send email. Please try again.');
+                btn.innerHTML = 'Send Invoice via Email';
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
+
+@functions {
+    private string GetSugarLevelText(SugarLevel level)
+    {
+        return level switch
+        {
+            SugarLevel.L0 => "0%",
+            SugarLevel.L30 => "30%",
+            SugarLevel.L50 => "50%",
+            SugarLevel.L70 => "70%",
+            SugarLevel.L100 => "100%",
+            _ => "100%"
+        };
+    }
+
+    private string GetIceLevelText(IceLevel level)
+    {
+        return level switch
+        {
+            IceLevel.NoIce => "No Ice",
+            IceLevel.LessIce => "Less Ice",
+            IceLevel.HalfIce => "Half Ice",
+            IceLevel.Normal => "Normal",
+            _ => "Normal"
+        };
+    }
+}

@@ -1,0 +1,133 @@
+﻿@model List<Mini_Project.Models.Order>
+
+@{
+    var currentFilter = ViewBag.CurrentFilter ?? "all";
+}
+
+<!-- Recent Orders -->
+<div class="admin-card-body">
+    <div class="staff-order-list">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var order in Model)
+            {
+                var statusClass = order.OrderStatus switch
+                {
+                    Mini_Project.Models.OrderStatus.Pending => "status-pending",
+                    Mini_Project.Models.OrderStatus.Preparing => "status-preparing",
+                    Mini_Project.Models.OrderStatus.ReadyForPickup => "status-ready",
+                    Mini_Project.Models.OrderStatus.Completed => "status-completed",
+                    Mini_Project.Models.OrderStatus.Cancelled => "status-cancelled",
+                    _ => "status-pending"
+                };
+
+                var statusText = order.OrderStatus switch
+                {
+                    Mini_Project.Models.OrderStatus.Pending => "Pending",
+                    Mini_Project.Models.OrderStatus.Preparing => "Preparing",
+                    Mini_Project.Models.OrderStatus.ReadyForPickup => "Ready",
+                    Mini_Project.Models.OrderStatus.Completed => "Completed",
+                    Mini_Project.Models.OrderStatus.Cancelled => "Cancelled",
+                    _ => "Pending"
+                };
+
+                var canUpdate = order.OrderStatus != Mini_Project.Models.OrderStatus.Completed &&
+                order.OrderStatus != Mini_Project.Models.OrderStatus.Cancelled;
+
+                <div class="staff-order-item">
+                    <div class="staff-order-header">
+                        <div class="staff-order-info">
+                            <div class="staff-order-id">#@order.OrderID</div>
+                            <div class="staff-order-customer">@order.Customer.Name - @order.OrderDate.ToString("dd/MM/yy")</div>
+                        </div>
+                        <div class="staff-order-status">
+                            <span class="status-badge @statusClass">@statusText</span>
+                            @if (canUpdate)
+                            {
+                                <form method="post" class="update-status-form" data-order-id="@order.OrderID">
+                                    <input type="hidden" name="orderId" value="@order.OrderID" />
+                                    <input type="hidden" name="returnFilter" value="@currentFilter" />
+                                    <select name="newStatus" class="staff-status-select status-update-select">
+                                        @switch (order.OrderStatus)
+                                        {
+                                            case Mini_Project.Models.OrderStatus.Pending:
+                                                <option value="pending" selected>Pending</option>
+                                                <option value="preparing">→ Preparing</option> 
+                                                break;
+                                            case Mini_Project.Models.OrderStatus.Preparing:
+                                                <option value="preparing" selected>Preparing</option>
+                                                <option value="ready">→ Ready</option> 
+                                                break;
+                                            case Mini_Project.Models.OrderStatus.ReadyForPickup:
+                                                <option value="ready" selected>Ready</option>
+                                                <option value="completed">→ Completed</option> 
+                                                break;
+                                        }
+                                    </select>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                    <div class="staff-order-details">
+                        <div class="staff-order-items">
+                            @foreach (var item in order.OrderedItems)
+                            {
+                                <div class="staff-order-item-row">
+                                    <span>@item.Product.ProductName × @item.Quantity</span>
+                                    <span>$@item.FinalPrice.ToString("F2")</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="staff-order-total">
+                            <span>Total:</span>
+                            <span>$@order.TotalAmount.ToString("F2")</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="no-orders-message">
+                <i class="fas fa-inbox"></i>
+                <p>No orders found</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Stats Section Separator -->
+<div class="stats-section-divider"></div>
+
+<!-- Stats -->
+<div class="admin-stats-grid">
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="admin-stat-content">
+            <h3>@ViewBag.PendingOrders</h3>
+            <p>Pending Orders</p>
+        </div>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon">
+            <i class="fas fa-utensils"></i>
+        </div>
+        <div class="admin-stat-content">
+            <h3>@ViewBag.PreparingOrders</h3>
+            <p>Preparing</p>
+        </div>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="admin-stat-content">
+            <h3>@ViewBag.CompletedToday</h3>
+            <p>Completed Today</p>
+        </div>
+    </div>
+</div>

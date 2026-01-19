@@ -1,0 +1,859 @@
+﻿@model Mini_Project.Models.OrderManagementViewModel
+@using Mini_Project.Helpers
+@{
+    ViewData["Title"] = "Order Management";
+    Layout = "_AdminLayout";
+
+    // Store stats in ViewData for layout access
+    ViewData["PendingOrders"] = Model.Statistics.PendingOrders;
+
+    // Calculate Today's orders using the same logic as controller (UtcNow)
+    var today = DateTime.UtcNow.Date;  // Changed from DateTime.Now.Date
+    var todayOrders = Model.Orders.Count(o => o.OrderDate == today);
+    ViewData["TodayOrders"] = todayOrders;
+
+    // Default date range values (last 30 days)
+    var defaultStartDate = DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd");  // Changed from DateTime.Now
+    var defaultEndDate = DateTime.UtcNow.ToString("yyyy-MM-dd");  // Changed from DateTime.Now
+}
+
+<link rel="stylesheet" href="~/css/accountManagement.css">
+<link rel="stylesheet" href="~/css/OrderManagement.css">
+
+<div class="order-management-container">
+    <!-- ========== HEADER ========== -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h1 class="admin-page-title"><i class="fas fa-shopping-bag me-2"></i>Order Management</h1>
+            <p>Manage and track all beverage orders</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn-admin btn-admin-outline" onclick="refreshOrders()">
+                <i class="fas fa-sync me-2"></i>Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== ORDER STATISTICS ========== -->
+    <div class="order-stats-grid">
+        <div class="order-stat-card active" onclick="setActiveTab('all')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #6b7280, #374151);">
+                <i class="fas fa-list"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statAll">@Model.Statistics.TotalOrders</h3>
+                <span>All Orders</span>
+            </div>
+        </div>
+        <div class="order-stat-card" onclick="setActiveTab('pending')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statPending">@Model.Statistics.PendingOrders</h3>
+                <span>Pending</span>
+            </div>
+        </div>
+        <div class="order-stat-card" onclick="setActiveTab('preparing')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                <i class="fas fa-blender"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statPreparing">@Model.Statistics.PreparingOrders</h3>
+                <span>Preparing</span>
+            </div>
+        </div>
+        <div class="order-stat-card" onclick="setActiveTab('ready')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
+                <i class="fas fa-flag-checkered"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statReady">@Model.Statistics.ReadyOrders</h3>
+                <span>Ready</span>
+            </div>
+        </div>
+        <div class="order-stat-card" onclick="setActiveTab('completed')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #10b981, #047857);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statCompleted">@Model.Statistics.CompletedToday</h3>
+                <span>Completed</span>
+            </div>
+        </div>
+        <div class="order-stat-card" onclick="setActiveTab('cancelled')">
+            <div class="order-stat-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                <i class="fas fa-ban"></i>
+            </div>
+            <div class="order-stat-info">
+                <h3 id="statCancelled">@Model.Statistics.CancelledOrders</h3>
+                <span>Cancelled</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== REAL-TIME SEARCH FILTER ========== -->
+    <div class="order-filter-panel">
+        <div class="filter-grid">
+            <div class="realtime-search">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="form-control-admin" id="searchOrders" placeholder="Search orders, customers, or items...">
+            </div>
+
+            <!-- Date Range Filter -->
+            <div class="date-range-filter">
+                <div class="date-input-group">
+                    <i class="fas fa-calendar-alt date-icon"></i>
+                    <input type="date" class="form-control-admin date-input" id="startDate">
+                </div>
+                <span class="date-range-separator">to</span>
+                <div class="date-input-group">
+                    <i class="fas fa-calendar-alt date-icon"></i>
+                    <input type="date" class="form-control-admin date-input" id="endDate">
+                </div>
+            </div>
+
+            <button class="btn-admin btn-admin-outline" onclick="clearAllFilters()">
+                <i class="fas fa-times me-2"></i>Clear All
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== SHOPEE-STYLE TABS & TABLE CONTAINER ========== -->
+    <div class="shopee-table-container">
+        <!-- Tabs Section -->
+        <div class="shopee-tabs-container">
+            <div class="shopee-tabs">
+                <button class="shopee-tab active" data-tab="all" onclick="setActiveTab('all')">
+                    <span>All</span>
+                    <span class="tab-badge" id="tabBadgeAll">@Model.Statistics.TotalOrders</span>
+                </button>
+                <button class="shopee-tab" data-tab="pending" onclick="setActiveTab('pending')">
+                    <span>Pending</span>
+                    <span class="tab-badge" id="tabBadgePending">@Model.Statistics.PendingOrders</span>
+                </button>
+                <button class="shopee-tab" data-tab="preparing" onclick="setActiveTab('preparing')">
+                    <span>Preparing</span>
+                    <span class="tab-badge" id="tabBadgePreparing">@Model.Statistics.PreparingOrders</span>
+                </button>
+                <button class="shopee-tab" data-tab="ready" onclick="setActiveTab('ready')">
+                    <span>Ready for Pickup</span>
+                    <span class="tab-badge" id="tabBadgeReady">@Model.Statistics.ReadyOrders</span>
+                </button>
+                <button class="shopee-tab" data-tab="completed" onclick="setActiveTab('completed')">
+                    <span>Completed</span>
+                    <span class="tab-badge" id="tabBadgeCompleted">@Model.Statistics.CompletedOrders</span>
+                </button>
+                <button class="shopee-tab" data-tab="cancelled" onclick="setActiveTab('cancelled')">
+                    <span>Cancelled</span>
+                    <span class="tab-badge" id="tabBadgeCancelled">@Model.Statistics.CancelledOrders</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="orders-table-container">
+            <div class="table-container">
+                <div id="ordersTableContainer">
+                    @await Html.PartialAsync("_OrderManagementTablePartial", Model.Orders)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== PAGINATION ========== -->
+    <div class="pagination-container visible">
+        <div class="admin-pagination">
+            <span class="page-info" id="pageInfo">Showing 1-@Model.Orders.Count of @Model.Statistics.TotalOrders orders</span>
+            <button class="page-btn"><i class="fas fa-chevron-left"></i></button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="confirmation-modal" id="confirmationModal">
+    <div class="confirmation-content" id="confirmationContent">
+        <div class="confirmation-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h3 class="confirmation-title" id="confirmationTitle">Confirm Action</h3>
+        <p class="confirmation-message" id="confirmationMessage">Are you sure you want to proceed?</p>
+        <div class="confirmation-actions">
+            <button class="btn-admin btn-confirm" id="confirmAction">
+                <i class="fas fa-check me-2"></i>Confirm
+            </button>
+            <button class="btn-admin btn-cancel" onclick="hideConfirmation()">
+                <i class="fas fa-times me-2"></i>Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+    <script>
+        // Store current statistics for updating navbar
+        const currentStats = {
+            pendingOrders: @Model.Statistics.PendingOrders,
+            todayOrders: @todayOrders
+        };
+
+        // Current active tab and sort state
+        let currentTab = 'all';
+        let sortColumn = 'orderDate';
+        let sortDirection = 'desc';
+        let searchTimeout;
+        let dateChangeTimeout;
+
+        // Store filter state
+        let currentFilters = {
+            searchTerm: '',
+            startDate: '',
+            endDate: '',
+            status: 'all',
+            sortColumn: 'orderDate',
+            sortDirection: 'desc'
+        };
+
+        // Function to set today's date as default
+        function setTodayAsDefault() {
+            const today = new Date();
+            const todayFormatted = today.toISOString().split('T')[0];
+
+            // Set both start and end date to today by default
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+
+            startDateInput.value = todayFormatted;
+            endDateInput.value = todayFormatted;
+
+            // Update current filters
+            currentFilters.startDate = todayFormatted;
+            currentFilters.endDate = todayFormatted;
+
+            // Set max attribute for both to prevent future dates
+            const maxDate = todayFormatted;
+            startDateInput.setAttribute('max', maxDate);
+            endDateInput.setAttribute('max', maxDate);
+        }
+
+        // Function to set date restrictions
+        function setupDateRestrictions() {
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            const today = new Date().toISOString().split('T')[0];
+
+            // Set max to today to prevent future dates
+            startDateInput.setAttribute('max', today);
+            endDateInput.setAttribute('max', today);
+
+            // When start date changes
+            startDateInput.addEventListener('change', function() {
+                const startDate = this.value;
+
+                if (startDate) {
+                    // Set end date's minimum to the selected start date
+                    endDateInput.min = startDate;
+
+                    // If end date is before start date, auto-update it
+                    if (endDateInput.value && endDateInput.value < startDate) {
+                        endDateInput.value = startDate;
+                        currentFilters.endDate = startDate;
+                    }
+
+                    currentFilters.startDate = startDate;
+
+                    // Trigger real-time update with debounce
+                    clearTimeout(dateChangeTimeout);
+                    dateChangeTimeout = setTimeout(() => {
+                        loadOrders();
+                    }, 300); // Slightly longer delay for date changes
+                } else {
+                    // If start date is cleared, remove restriction
+                    endDateInput.removeAttribute('min');
+                }
+            });
+
+            // When end date changes
+            endDateInput.addEventListener('change', function() {
+                const endDate = this.value;
+
+                if (endDate) {
+                    // Set start date's maximum to the selected end date
+                    startDateInput.max = endDate;
+
+                    // If start date is after end date, auto-update it
+                    if (startDateInput.value && startDateInput.value > endDate) {
+                        startDateInput.value = endDate;
+                        currentFilters.startDate = endDate;
+                    }
+
+                    currentFilters.endDate = endDate;
+
+                    // Trigger real-time update with debounce
+                    clearTimeout(dateChangeTimeout);
+                    dateChangeTimeout = setTimeout(() => {
+                        loadOrders();
+                    }, 300);
+                } else {
+                    // If end date is cleared, remove restriction
+                    startDateInput.removeAttribute('max');
+                }
+            });
+
+            // Add input event for even more real-time feedback (as user types/selects)
+            startDateInput.addEventListener('input', function() {
+                clearTimeout(dateChangeTimeout);
+                dateChangeTimeout = setTimeout(() => {
+                    if (this.value) {
+                        endDateInput.min = this.value;
+                        currentFilters.startDate = this.value;
+                        loadOrders();
+                    }
+                }, 500);
+            });
+
+            endDateInput.addEventListener('input', function() {
+                clearTimeout(dateChangeTimeout);
+                dateChangeTimeout = setTimeout(() => {
+                    if (this.value) {
+                        startDateInput.max = this.value;
+                        currentFilters.endDate = this.value;
+                        loadOrders();
+                    }
+                }, 500);
+            });
+
+            // Set initial restrictions based on current values
+            if (startDateInput.value) {
+                endDateInput.min = startDateInput.value;
+            }
+            if (endDateInput.value) {
+                startDateInput.max = endDateInput.value;
+            }
+        }
+
+        // Real-time SignalR Connection
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/orderHub")
+            .configureLogging(signalR.LogLevel.Information)
+            .build();
+
+        // Listen for real-time order updates
+        connection.on("ReceiveOrderUpdate", (orderId, status, statusName, pickUpTime) => {
+            console.log(`Real-time update: Order ${orderId} -> ${statusName} (${status})`);
+
+            // Show notification
+            showCustomNotification(`Order ${orderId} status updated to ${statusName}`, 'info');
+
+            // Update local stats based on status change
+            if (statusName === 'Pending') {
+                currentStats.pendingOrders++;
+            } else if (statusName === 'Cancelled' || statusName === 'Completed') {
+                // If order was pending and got cancelled/completed
+                currentStats.pendingOrders = Math.max(0, currentStats.pendingOrders - 1);
+            }
+
+            // Update navbar stats
+            updateNavbarStats();
+
+            // Refresh the orders table
+            loadOrders();
+        });
+
+        // Start SignalR connection
+        async function startConnection() {
+            try {
+                await connection.start();
+                console.log("SignalR Connected for real-time updates");
+            } catch (err) {
+                console.error("SignalR Connection Error: ", err);
+                setTimeout(startConnection, 5000);
+            }
+        }
+
+        // Load orders with filters - optimized for real-time
+        function loadOrders() {
+            // Get current filter values
+            currentFilters.searchTerm = document.getElementById('searchOrders').value;
+            currentFilters.startDate = document.getElementById('startDate').value;
+            currentFilters.endDate = document.getElementById('endDate').value;
+            currentFilters.status = currentTab;
+            currentFilters.sortColumn = sortColumn;
+            currentFilters.sortDirection = sortDirection;
+
+            // Validate date range
+            const startDate = new Date(currentFilters.startDate);
+            const endDate = new Date(currentFilters.endDate);
+
+            if (currentFilters.startDate && currentFilters.endDate && startDate > endDate) {
+                showCustomNotification('Start date cannot be later than end date', 'error');
+                return;
+            }
+
+            // Build URL with all filters
+            let url = `/OrderManagement/SearchOrders?searchTerm=${encodeURIComponent(currentFilters.searchTerm)}&sortColumn=${currentFilters.sortColumn}&sortDirection=${currentFilters.sortDirection}`;
+
+            // Add date filters if they have values
+            if (currentFilters.startDate) {
+                url += `&startDate=${encodeURIComponent(currentFilters.startDate)}`;
+            }
+            if (currentFilters.endDate) {
+                url += `&endDate=${encodeURIComponent(currentFilters.endDate)}`;
+            }
+
+            // Add status filter if not "all"
+            if (currentTab !== 'all') {
+                const statusMap = {
+                    'pending': 'pending',
+                    'preparing': 'preparing',
+                    'ready': 'ready',
+                    'completed': 'completed',
+                    'cancelled': 'cancelled'
+                };
+                url += `&status=${encodeURIComponent(statusMap[currentTab])}`;
+            }
+
+            // Show loading indicator for better UX
+            const tableContainer = document.getElementById('ordersTableContainer');
+            const originalContent = tableContainer.innerHTML;
+            tableContainer.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Loading orders...</p>
+                </div>
+            `;
+
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.text();
+                })
+                .then(html => {
+                    document.getElementById('ordersTableContainer').innerHTML = html;
+                    updatePaginationInfo();
+                    attachSortListeners();
+                    updateSortIndicators();
+
+                    // Update statistics cards
+                    updateStatisticsCards();
+                })
+                .catch(error => {
+                    console.error('Error loading orders:', error);
+                    // Restore original content on error
+                    tableContainer.innerHTML = originalContent;
+                    showCustomNotification('Error loading orders. Please try again.', 'error');
+                });
+        }
+
+        // Function to update statistics cards based on filters
+        function updateStatisticsCards() {
+            // Build statistics URL with current filters
+            let statsUrl = `/OrderManagement/GetFilteredStatistics?`;
+
+            if (currentFilters.startDate) {
+                statsUrl += `startDate=${encodeURIComponent(currentFilters.startDate)}`;
+            }
+            if (currentFilters.endDate) {
+                if (statsUrl.includes('startDate=')) {
+                    statsUrl += `&endDate=${encodeURIComponent(currentFilters.endDate)}`;
+                } else {
+                    statsUrl += `endDate=${encodeURIComponent(currentFilters.endDate)}`;
+                }
+            }
+            if (currentTab !== 'all') {
+                const statusMap = {
+                    'pending': 'pending',
+                    'preparing': 'preparing',
+                    'ready': 'ready',
+                    'completed': 'completed',
+                    'cancelled': 'cancelled'
+                };
+                statsUrl += `&status=${encodeURIComponent(statusMap[currentTab])}`;
+            }
+
+            fetch(statsUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Update all statistics cards
+                        document.getElementById('statAll').textContent = data.totalOrders;
+                        document.getElementById('statPending').textContent = data.pendingOrders;
+                        document.getElementById('statPreparing').textContent = data.preparingOrders;
+                        document.getElementById('statReady').textContent = data.readyOrders;
+                        document.getElementById('statCompleted').textContent = data.completedToday;
+                        document.getElementById('statCancelled').textContent = data.cancelledOrders;
+
+                        // Update tab badges
+                        document.getElementById('tabBadgeAll').textContent = data.totalOrders;
+                        document.getElementById('tabBadgePending').textContent = data.pendingOrders;
+                        document.getElementById('tabBadgePreparing').textContent = data.preparingOrders;
+                        document.getElementById('tabBadgeReady').textContent = data.readyOrders;
+                        document.getElementById('tabBadgeCompleted').textContent = data.completedOrders;
+                        document.getElementById('tabBadgeCancelled').textContent = data.cancelledOrders;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating statistics:', error);
+                });
+        }
+
+        // Clear all filters (including clearing date inputs to empty)
+        function clearAllFilters() {
+            // Reset search
+            document.getElementById('searchOrders').value = '';
+
+            // Clear date inputs (set to empty)
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+
+            // Remove date restrictions
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            startDateInput.removeAttribute('min');
+            startDateInput.removeAttribute('max');
+            endDateInput.removeAttribute('min');
+            endDateInput.removeAttribute('max');
+
+            // Reset current filters
+            currentFilters.searchTerm = '';
+            currentFilters.startDate = '';
+            currentFilters.endDate = '';
+
+            // Reset to "all" tab
+            setActiveTab('all');
+
+            // Reload orders
+            loadOrders();
+            showCustomNotification('All filters cleared', 'info');
+        }
+
+        // Real-time search implementation
+        document.getElementById('searchOrders').addEventListener('input', function(e) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadOrders();
+            }, 500);
+        });
+
+        // Tab Management Functions
+        function setActiveTab(tab) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.shopee-tab').forEach(t => {
+                t.classList.remove('active');
+            });
+
+            // Remove active class from all stat cards
+            document.querySelectorAll('.order-stat-card').forEach(card => {
+                card.classList.remove('active');
+            });
+
+            // Add active class to clicked tab
+            const tabElement = document.querySelector(`.shopee-tab[data-tab="${tab}"]`);
+            if (tabElement) {
+                tabElement.classList.add('active');
+            }
+
+            // Add active class to corresponding stat card
+            const statCard = document.querySelector(`.order-stat-card[onclick="setActiveTab('${tab}')"]`);
+            if (statCard) {
+                statCard.classList.add('active');
+            }
+
+            currentTab = tab;
+            loadOrders();
+        }
+
+        // Sort table function
+        function sortTable(column) {
+            // Update sort direction
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'desc';
+            }
+
+            // Update sort indicators
+            updateSortIndicators();
+
+            // Reload orders with sorting
+            loadOrders();
+        }
+
+        function updateSortIndicators() {
+            // Remove all sort classes from headers
+            document.querySelectorAll('[data-sort]').forEach(header => {
+                header.classList.remove('sort-asc', 'sort-desc');
+            });
+
+            // Add sort classes to current column
+            const currentHeader = document.querySelector(`[data-sort="${sortColumn}"]`);
+            if (currentHeader) {
+                currentHeader.classList.add(sortDirection === 'asc' ? 'sort-asc' : 'sort-desc');
+            }
+        }
+
+        function refreshOrders() {
+            loadOrders();
+            // Also refresh navbar stats
+            loadNavbarStats();
+            showCustomNotification('Orders refreshed successfully', 'success');
+        }
+
+        function updatePaginationInfo() {
+            const rows = document.querySelectorAll('.order-table tbody tr');
+            const orderCount = rows.length - (rows.length > 0 && rows[0].querySelector('.admin-empty-state') ? 1 : 0);
+            const totalCount = document.getElementById('statAll')?.textContent || '0';
+            document.getElementById('pageInfo').textContent = `Showing ${orderCount} of ${totalCount} orders`;
+        }
+
+        // Status update functions
+        let currentOrderId = '';
+        let currentNewStatus = '';
+
+        function showConfirmation(orderId, newStatus, title, message) {
+            currentOrderId = orderId;
+            currentNewStatus = newStatus;
+
+            document.getElementById('confirmationTitle').textContent = title;
+            document.getElementById('confirmationMessage').textContent = message;
+            document.getElementById('confirmationModal').classList.add('active');
+
+            // Update icon based on action type
+            const icon = document.querySelector('.confirmation-icon i');
+            if (newStatus === 'Cancelled') {
+                icon.className = 'fas fa-exclamation-circle';
+                document.getElementById('confirmationContent').className = 'confirmation-content confirmation-danger';
+            } else if (newStatus === 'Completed') {
+                icon.className = 'fas fa-check-circle';
+                document.getElementById('confirmationContent').className = 'confirmation-content confirmation-success';
+            } else {
+                icon.className = 'fas fa-exclamation-triangle';
+                document.getElementById('confirmationContent').className = 'confirmation-content confirmation-warning';
+            }
+        }
+
+        function hideConfirmation() {
+            document.getElementById('confirmationModal').classList.remove('active');
+            currentOrderId = '';
+            currentNewStatus = '';
+        }
+
+        // Handle confirm action
+        document.getElementById('confirmAction').addEventListener('click', function() {
+            if (currentOrderId && currentNewStatus) {
+                updateOrderStatus(currentOrderId, currentNewStatus);
+                hideConfirmation();
+            }
+        });
+
+        function updateOrderStatus(orderId, newStatus) {
+            console.log(`Updating order ${orderId} to status: ${newStatus}`);
+
+            // Map the status to the correct string value for the API
+            const statusMap = {
+                'Preparing': 'Preparing',
+                'ReadyForPickup': 'ReadyForPickup',
+                'Completed': 'Completed',
+                'Cancelled': 'Cancelled'
+            };
+
+            const apiStatus = statusMap[newStatus];
+
+            if (!apiStatus) {
+                showCustomNotification('Invalid status provided', 'error');
+                return;
+            }
+
+            fetch('/OrderManagement/UpdateStatus', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    orderId: orderId,
+                    newStatus: apiStatus
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response received:', data);
+                if (data.success) {
+                    showCustomNotification(data.message, 'success');
+                    // Update local stats immediately
+                    if (newStatus === 'Cancelled') {
+                        currentStats.pendingOrders = Math.max(0, currentStats.pendingOrders - 1);
+                    } else if (newStatus === 'Completed') {
+                        currentStats.pendingOrders = Math.max(0, currentStats.pendingOrders - 1);
+                    }
+                    updateNavbarStats();
+
+                    // Refresh statistics after status update
+                    updateStatisticsCards();
+                } else {
+                    showCustomNotification(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating order status:', error);
+                showCustomNotification('Error updating order status. Please try again.', 'error');
+            });
+        }
+
+        // Function to update navbar stats
+        function updateNavbarStats() {
+            // Update the navbar display with current stats
+            const todayOrdersElement = document.getElementById('todayOrdersStat');
+            const pendingOrdersElement = document.getElementById('pendingOrdersStat');
+
+            if (todayOrdersElement) {
+                todayOrdersElement.textContent = currentStats.todayOrders;
+            }
+
+            if (pendingOrdersElement) {
+                pendingOrdersElement.textContent = currentStats.pendingOrders;
+            }
+
+            // Also update the orders badge
+            const ordersBadge = document.querySelector('.admin-nav-link[href="/OrderManagement/OrderManagement"] .admin-badge');
+            if (ordersBadge) {
+                ordersBadge.textContent = currentStats.pendingOrders;
+            }
+        }
+
+        // Function to load navbar stats via AJAX
+        function loadNavbarStats() {
+            fetch('/OrderManagement/GetNavbarStats')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update local stats
+                        currentStats.pendingOrders = data.pendingOrders;
+                        currentStats.todayOrders = data.todayOrders;
+
+                        // Update UI
+                        updateNavbarStats();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading navbar stats:', error);
+                });
+        }
+
+               function showCustomNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `custom-notification notification-${type}`;
+
+            const icons = {
+                'success': 'check-circle',
+                'error': 'times-circle',
+                'warning': 'exclamation-triangle',
+                'info': 'info-circle'
+            };
+
+            notification.innerHTML = `
+                <i class="fas fa-${icons[type]}"></i>
+                <span>${message}</span>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Position notification in stack
+            positionNotificationStack();
+
+            // Show notification with slide animation
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+
+            // Remove notification after delay
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    notification.remove();
+                    // Recalculate position for remaining notifications
+                    positionNotificationStack();
+                }, 300);
+            }, 4000);
+        }
+
+        // New function to stack notifications
+        function positionNotificationStack() {
+            const allNotifications = document.querySelectorAll('.custom-notification');
+            let topPosition = 20;
+
+            allNotifications.forEach(notification => {
+                // Reset transform first
+                notification.style.transform = 'translateX(0)';
+                notification.style.top = topPosition + 'px';
+
+                // Calculate next position
+                const notificationHeight = notification.offsetHeight;
+                topPosition += notificationHeight + 10; // 10px margin between notifications
+            });
+        }
+
+        // View order details (navigate to details page)
+        function viewOrderDetails(orderId) {
+            window.location.href = `/OrderManagement/Details?id=${encodeURIComponent(orderId)}`;
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today as default date
+            setTodayAsDefault();
+
+            // Set up date restrictions
+            setupDateRestrictions();
+
+            // Start SignalR connection
+            startConnection();
+
+            // Handle connection closed
+            connection.onclose(async () => {
+                console.log("SignalR disconnected. Reconnecting...");
+                await startConnection();
+            });
+
+            updateSortIndicators();
+            attachSortListeners();
+            updateNavbarStats();
+
+            // Close modal when clicking outside
+            document.getElementById('confirmationModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hideConfirmation();
+                }
+            });
+
+            // Load initial data
+            loadOrders();
+        });
+
+        function attachSortListeners() {
+            // Attach click events to sortable headers
+            document.querySelectorAll('[data-sort]').forEach(header => {
+                header.addEventListener('click', () => {
+                    sortTable(header.getAttribute('data-sort'));
+                });
+            });
+        }
+    </script>
+}

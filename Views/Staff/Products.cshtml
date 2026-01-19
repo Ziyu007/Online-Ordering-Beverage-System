@@ -1,0 +1,288 @@
+﻿@model List<Mini_Project.Models.Product>
+
+@{
+	ViewData["Title"] = "Product Management";
+	Layout = "~/Views/Shared/_StaffLayout.cshtml";
+
+	// Get all categories for filter
+	var categories = Model
+		.Select(p => p.Category)
+		.Where(c => c != null)
+		.GroupBy(c => c.CategoryID)
+		.Select(g => g.First())
+		.OrderBy(c => c.CategoryName)
+		.ToList();
+}
+
+<link rel="stylesheet" href="~/css/staffProducts.css?v=1.0.1">
+<link rel="stylesheet" href="~/css/accountManagement.css">
+ 
+<div class="staff-products-wrapper">
+	<!-- Page Header -->
+	<div class="d-flex justify-content-between align-items-center flex-wrap mb-4" style="margin-top:40px;">
+		<div>
+			<h1 class="admin-page-title"><i class="fas fa-box-open"></i> Product Management</h1>
+			<p>View product information, check stock levels</p>
+		</div>
+	</div>
+
+	<!-- Stats Section -->
+	<div class="staff-products-stats">
+		<div class="staff-stat-item">
+			<div class="staff-stat-icon">
+				<i class="fas fa-box"></i>
+			</div>
+			<div class="staff-stat-info">
+				<h3 id="staffStatTotal">@ViewBag.TotalProducts</h3>
+				<p>Total Products</p>
+			</div>
+		</div>
+
+		<div class="staff-stat-item">
+			<div class="staff-stat-icon">
+				<i class="fas fa-check-circle"></i>
+			</div>
+			<div class="staff-stat-info">
+				<h3 id="staffStatAvailable">@ViewBag.AvailableProducts</h3>
+				<p>Available</p>
+			</div>
+		</div>
+
+		<div class="staff-stat-item">
+			<div class="staff-stat-icon">
+				<i class="fas fa-exclamation-triangle"></i>
+			</div>
+			<div class="staff-stat-info">
+				<h3 id="staffStatOutOfStock">@ViewBag.OutOfStockProducts</h3>
+				<p>Out of Stock</p>
+			</div>
+		</div>
+
+		<div class="staff-stat-item">
+			<div class="staff-stat-icon">
+				<i class="fas fa-star"></i>
+			</div>
+			<div class="staff-stat-info">
+				<h3 id="staffStatBestSeller">@ViewBag.BestSellerProducts</h3>
+				<p>Best Sellers</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Search and Filter Section -->
+	<div class="staff-products-controls">
+		<div class="staff-products-search">
+			<label>
+				Search:
+			</label>
+			<div class="staff-search-wrapper">
+				<i class="fas fa-search"></i>
+				<input type="text"
+					   id="staffSearchInput"
+					   class="staff-search-input"
+					   placeholder="Search products by name or category..."
+					   autocomplete="off" />
+				<span id="staffSearchClear" class="staff-search-clear" style="display: none;">
+					<i class="fas fa-times"></i>
+				</span>
+			</div>
+
+		</div>
+
+		<div class="staff-products-filter">
+			<!-- Status Filter -->
+			<div class="filter-group">
+				<label for="staffStatusFilter">
+					Status:
+				</label>
+				<select id="staffStatusFilter" class="staff-filter-select">
+					<option value="all">All Products</option>
+					<option value="Available">Available</option>
+					<option value="OutOfStock">Out of Stock</option>
+				</select>
+			</div>
+
+			<!-- Category Filter -->
+			<div class="filter-group">
+				<label for="staffCategoryFilter">
+					Category:
+				</label>
+				<select id="staffCategoryFilter" class="staff-filter-select">
+					<option value="all">All Categories</option>
+					@foreach (var category in categories)
+					{
+						<option value="@category.CategoryID">@category.CategoryName</option>
+					}
+				</select>
+			</div>
+
+			<!-- Badge Filter - NEW -->
+			<div class="filter-group">
+				<label for="staffBadgeFilter">
+					Badge:
+				</label>
+				<select id="staffBadgeFilter" class="staff-filter-select">
+					<option value="all">All Badges</option>
+					<option value="None">No Badge</option>
+					<option value="BestSeller">Best Seller</option>
+					<option value="New">New</option>
+					<option value="Limited">Limited</option>
+					<option value="Seasonal">Seasonal</option>
+					<option value="LowCaffeine">Low Caffeine</option>
+					<option value="MediumCaffeine">Medium Caffeine</option>
+					<option value="HighCaffeine">High Caffeine</option>
+				</select>
+			</div>
+			<div class="filter-group">
+				<button class="btn-admin btn-admin-outline" onclick="clearAllProductFilters()">
+					<i class="fas fa-times me-2"></i>Clear All
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Products List Container -->
+	<div class="staff-products-main-card">
+		<div class="staff-products-card-header">
+			<h3><i class="fas fa-list"></i> Products</h3>
+		</div>
+		<div class="staff-products-card-body">
+			<div id="staffProductsContainer">
+				@await Html.PartialAsync("_ProductsListPartial", Model)
+			</div>
+		</div>
+	</div>
+</div>
+@section Scripts {
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script>
+		// Define these functions OUTSIDE of $(document).ready() so they're globally accessible
+		function clearAllProductFilters() {
+			// Clear search input
+			$('#staffSearchInput').val('');
+			$('#staffSearchClear').hide();
+
+			// Reset all filter selects to "all"
+			$('#staffStatusFilter').val('all');
+			$('#staffCategoryFilter').val('all');
+			$('#staffBadgeFilter').val('all');
+
+			// Reload products
+			loadProducts();
+
+			// Show notification
+			showProductNotification('All filters cleared', 'success');
+		}
+
+		function showProductNotification(message, type = 'info') {
+			const notification = document.createElement('div');
+			notification.className = `product-notification notification-${type}`;
+
+			const icons = {
+				'success': 'check-circle',
+				'error': 'times-circle',
+				'warning': 'exclamation-triangle',
+				'info': 'info-circle'
+			};
+
+			notification.innerHTML = `
+				<i class="fas fa-${icons[type]}"></i>
+				<span>${message}</span>
+			`;
+
+			document.body.appendChild(notification);
+
+			// Show notification
+			setTimeout(() => {
+				notification.classList.add('show');
+			}, 100);
+
+			// Remove notification after delay
+			setTimeout(() => {
+				notification.classList.remove('show');
+				setTimeout(() => {
+					notification.remove();
+				}, 300);
+			}, 3000);
+		}
+
+		function loadProducts() {
+			var searchTerm = $('#staffSearchInput').val();
+			var status = $('#staffStatusFilter').val();
+			var categoryId = $('#staffCategoryFilter').val();
+			var badge = $('#staffBadgeFilter').val();
+
+			$.ajax({
+				url: '/Staff/GetProducts',
+				type: 'GET',
+				data: {
+					searchTerm: searchTerm,
+					status: status,
+					categoryId: categoryId,
+					badge: badge
+				},
+				beforeSend: function() {
+					$('#staffProductsContainer').html('<div style="text-align:center; padding:40px;"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading products...</p></div>');
+				},
+				success: function(response) {
+					$('#staffProductsContainer').html(response.productsHtml);
+					$('#staffProductsCount').text('Showing ' + response.count + ' products');
+
+					// Update stats
+					$('#staffStatTotal').text(response.totalProducts);
+					$('#staffStatAvailable').text(response.availableProducts);
+					$('#staffStatOutOfStock').text(response.outOfStockProducts);
+					$('#staffStatBestSeller').text(response.bestSellerProducts);
+				},
+				error: function() {
+					$('#staffProductsContainer').html('<div class="alert alert-danger">Error loading products. Please try again.</div>');
+				}
+			});
+		}
+
+		// NOW put the event listeners inside $(document).ready()
+		$(document).ready(function() {
+			let searchTimeout;
+
+			// Real-time search
+			$('#staffSearchInput').on('input', function() {
+				clearTimeout(searchTimeout);
+				var searchTerm = $(this).val();
+
+				// Show/hide clear button
+				if (searchTerm.length > 0) {
+					$('#staffSearchClear').show();
+				} else {
+					$('#staffSearchClear').hide();
+				}
+
+				// Debounce search
+				searchTimeout = setTimeout(function() {
+					loadProducts();
+				}, 300);
+			});
+
+			// Clear search
+			$('#staffSearchClear').on('click', function() {
+				$('#staffSearchInput').val('');
+				$(this).hide();
+				loadProducts();
+			});
+
+			// Status filter change
+			$('#staffStatusFilter').on('change', function() {
+				loadProducts();
+			});
+
+			// Category filter change
+			$('#staffCategoryFilter').on('change', function() {
+				loadProducts();
+			});
+
+			// Badge filter change
+			$('#staffBadgeFilter').on('change', function() {
+				loadProducts();
+			});
+		});
+	</script>
+}

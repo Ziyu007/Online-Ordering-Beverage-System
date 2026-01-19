@@ -1,0 +1,1482 @@
+﻿@model Mini_Project.ViewModels.EditProductViewModel
+@using Mini_Project.Models
+
+@{
+    // Get user info from session
+    var userRole = Context.Session.GetString("UserRole") ?? "";
+    var userPermissions = Context.Session.GetString("UserPermissions") ?? "";
+
+    // Determine layout based on user role and permissions
+    if (userRole == "Staff" && userPermissions.Contains("ProductManagement"))
+    {
+        // Staff with product management permission sees staff layout
+        Layout = "~/Views/Shared/_StaffLayout.cshtml";
+    }
+    else if (userRole == "Administrator")
+    {
+        // Admin sees admin layout
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (userRole == "Staff")
+    {
+        // Staff without product management permission - redirect
+        Layout = "~/Views/Shared/_StaffLayout.cshtml";
+        <script>
+            alert('You do not have permission to edit products.');
+            window.location.href = '/Staff/Dashboard';
+        </script>
+        return;
+    }
+    else
+    {
+        // Not logged in or other roles - redirect to login
+        <script>
+            window.location.href = '/Account/Login?returnUrl=@Context.Request.Path';
+        </script>
+        return;
+    }
+
+    ViewData["Title"] = "Edit Product";
+    ViewData["ActivePage"] = "products";
+
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var badges = ViewBag.Badges as Array ?? Enum.GetValues(typeof(ProductBadge));
+}
+
+<!-- Load Product Management CSS -->
+<link rel="stylesheet" href="~/css/ProductManagement.css" asp-append-version="true" />
+
+<div class="admin-main-content">
+    <div class="admin-container">
+
+        <!-- PAGE HEADER -->
+        <div class="admin-page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1.5rem;">
+            <div style="flex: 1; min-width: 0;">
+                <div class="admin-page-title-section">
+                    <h1 class="admin-page-title">
+                        <i class="fas fa-edit"></i>
+                        Edit Product
+                    </h1>
+                    <p class="admin-page-subtitle">
+                        Refine product details, update its image, and maintain accurate information.
+                    </p>
+                </div>
+            </div>
+
+            <div class="admin-page-actions" style="flex-shrink: 0;">
+                <a href="@Url.Action("Products", "ProductManagement")" class="btn-product-add" style="background: linear-gradient(135deg, #ffc600 0%, #ffaa00 100%); color: #3A2D1F; border: 2px solid #8b5a2b; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease;">
+                    <i class="fas fa-arrow-left"></i> Back to Products
+                </a>
+            </div>
+        </div>
+
+        <!-- MAIN CARD -->
+        <div class="admin-card create-product-card">
+            <div class="admin-card-header premium-header">
+                <h3><i class="fas fa-coffee"></i> Product Details</h3>
+            </div>
+
+            <div class="admin-card-body">
+                <form asp-action="EditProduct" asp-route-id="@Model.ProductID" method="post" enctype="multipart/form-data" class="create-product-form" id="editProductForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ProductID" />
+                    <input type="hidden" asp-for="Image" id="currentImagePath" value="@Model.Image" />
+
+                    <div class="create-product-grid">
+
+                        <!-- LEFT SIDE: IMAGE UPLOAD -->
+                        <div class="create-product-left">
+                            <div class="image-upload-section">
+                                <label class="admin-form-label">
+                                    <i class="fas fa-image"></i> Product Image
+                                </label>
+
+                                <div id="imageUploadBox" class="product-upload-box" style="cursor: pointer;">
+                                    @if (!string.IsNullOrEmpty(Model.Image))
+                                    {
+                                        <div id="previewWrapper" class="product-upload-preview-wrapper">
+                                            <img id="previewImage" class="product-upload-preview-image" src="@Model.Image"
+                                                 onerror="this.src='/images/products/default-product.png'" />
+                                            <div class="product-upload-overlay">
+                                                <div class="product-upload-action-buttons">
+                                                    <button type="button" class="product-upload-action-btn edit-btn" id="openCropEditorBtn">
+                                                        <i class="fas fa-pencil-alt"></i> Edit
+                                                    </button>
+                                                    <button type="button" class="product-upload-action-btn delete-btn" id="deleteImageBtn">
+                                                        <i class="fas fa-trash"></i> Remove
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div id="emptyState" class="product-upload-placeholder" style="display:none;">
+                                            <div class="product-upload-icon">
+                                                <i class="fas fa-cloud-upload-alt"></i>
+                                            </div>
+                                            <p class="product-upload-text">No image uploaded</p>
+                                            <p class="product-upload-subtext">
+                                                Click or drag & drop to upload
+                                            </p>
+                                            <p class="product-upload-subtext" style="font-size: 0.8rem; margin-top: 5px;">
+                                                Supports JPG, JPEG, PNG (Max 5MB)
+                                            </p>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div id="emptyState" class="product-upload-placeholder">
+                                            <div class="product-upload-icon">
+                                                <i class="fas fa-cloud-upload-alt"></i>
+                                            </div>
+                                            <p class="product-upload-text">No image uploaded</p>
+                                            <p class="product-upload-subtext">
+                                                Click or drag & drop to upload
+                                            </p>
+                                            <p class="product-upload-subtext" style="font-size: 0.8rem; margin-top: 5px;">
+                                                Supports JPG, JPEG, PNG (Max 5MB)
+                                            </p>
+                                        </div>
+
+                                        <div id="previewWrapper" class="product-upload-preview-wrapper" style="display:none;">
+                                            <img id="previewImage" class="product-upload-preview-image" />
+                                            <div class="product-upload-overlay">
+                                                <div class="product-upload-action-buttons">
+                                                    <button type="button" class="product-upload-action-btn edit-btn" id="openCropEditorBtn">
+                                                        <i class="fas fa-pencil-alt"></i> Edit
+                                                    </button>
+                                                    <button type="button" class="product-upload-action-btn delete-btn" id="deleteImageBtn">
+                                                        <i class="fas fa-trash"></i> Remove
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <!-- Drag & drop overlay -->
+                                    <div id="dragDropOverlay" class="product-upload-drag-overlay" style="display: none;">
+                                        <div class="product-upload-drag-content">
+                                            <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                                            <p>Drop image here</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <input id="imageInput" type="file" name="imageFile" accept=".jpg,.jpeg,.png" hidden />
+
+                                <button type="button" id="chooseImageBtn" class="btn-gold full-btn mt-2">
+                                    <i class="fas fa-file-upload"></i> Change Image
+                                </button>
+
+                                <small class="admin-form-text">
+                                    JPG / PNG only • Max 5MB • Current image will be used if no new image selected.
+                                </small>
+
+                                <button type="button" id="previewToggleBtn" class="btn-admin-secondary btn-admin-with-icon full-btn mt-3">
+                                    <i class="fas fa-eye"></i> Show Live Preview
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT SIDE: FORM FIELDS -->
+                        <div class="create-product-right">
+                            <div class="form-fields-grid">
+                                <!-- Row 1: Name & Price -->
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label class="admin-form-label"><i class="fas fa-signature"></i> Product Name *</label>
+                                        <input asp-for="ProductName" id="inputProductName" class="admin-form-control" placeholder="Enter product name" />
+                                        <span asp-validation-for="ProductName" class="text-admin-danger"></span>
+                                    </div>
+
+                                    <div class="form-field">
+                                        <label class="admin-form-label"><i class="fas fa-tag"></i> Price (RM) *</label>
+                                        <input asp-for="Price" id="inputProductPrice" type="number" step="0.01" class="admin-form-control" placeholder="0.00" />
+                                        <span asp-validation-for="Price" class="text-admin-danger"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Row 2: Category & Stock -->
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label class="admin-form-label"><i class="fas fa-tags"></i> Category *</label>
+                                        <select asp-for="CategoryID" id="categorySelect" class="admin-form-control" required>
+                                            <option value="">Select category</option>
+                                            @foreach (var c in categories)
+                                            {
+                                                if (c.CategoryID == Model.CategoryID)
+                                                {
+                                                    <option value="@c.CategoryID" selected="selected">
+                                                        @c.CategoryName
+                                                    </option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@c.CategoryID">
+                                                        @c.CategoryName
+                                                    </option>
+                                                }
+                                            }
+                                        </select>
+                                        <span asp-validation-for="CategoryID" class="text-admin-danger"></span>
+                                    </div>
+
+                                    <div class="form-field">
+                                        <label class="admin-form-label"><i class="fas fa-box"></i> Stock Quantity *</label>
+                                        <input asp-for="StockQuantity" id="inputStockQuantity" type="number" class="admin-form-control" placeholder="0" required min="0" readonly />
+                                        <span asp-validation-for="StockQuantity" class="text-admin-danger"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Row 3: Badge -->
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label class="admin-form-label"><i class="fas fa-star"></i> Product Badge</label>
+                                        <select asp-for="Badge" id="badgeSelect" class="admin-form-control">
+                                            <option value="">No Badge</option>
+                                            @foreach (var b in badges)
+                                            {
+                                                var badgeValue = (ProductBadge)b;
+                                                if (badgeValue == Model.Badge)
+                                                {
+                                                    <option value="@badgeValue" selected="selected">
+                                                        @badgeValue
+                                                    </option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@badgeValue">
+                                                        @badgeValue
+                                                    </option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Row 4: Description -->
+                                <div class="form-row-full">
+                                    <div class="form-field">
+                                        <label class="admin-form-label"><i class="fas fa-align-left"></i> Description</label>
+                                        <textarea asp-for="Description" id="inputProductDesc" rows="3"
+                                                  class="admin-form-control"
+                                                  maxlength="500"
+                                                  placeholder="Write a customer-facing description...">@Model.Description</textarea>
+                                        <div class="character-counter">
+                                            <span id="descCounter">@(Model.Description?.Length ?? 0)</span>/500 characters
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Row 5: Recipe -->
+                                <div class="form-row-full">
+                                    <div class="form-field">
+                                        <label class="admin-form-label">
+                                            <i class="fas fa-utensils"></i> Recipe (Barista Instructions) *
+                                        </label>
+                                        <textarea asp-for="Recipe" id="inputRecipe"
+                                                  class="admin-form-control"
+                                                  rows="4"
+                                                  maxlength="500"
+                                                  placeholder="Internal preparation steps for staff only. Example: &quot;16oz cup • 2 shots espresso • 150ml steamed milk • 10ml vanilla syrup • top with foam&quot;">@Model.Recipe</textarea>
+                                        <div class="character-counter mt-1">
+                                            <span id="recipeCounter">@(Model.Recipe?.Length ?? 0)</span>/500 characters
+                                        </div>
+                                        <small class="admin-form-text mt-1">
+                                            Internal use only. Not visible to customers.
+                                        </small>
+                                        <span asp-validation-for="Recipe" class="text-admin-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- FORM ACTIONS -->
+                            <div class="create-product-actions">
+                                <a href="@Url.Action("Products")" class="btn-admin-secondary btn-admin-with-icon">
+                                    <i class="fas fa-times"></i> <span>Cancel</span>
+                                </a>
+                                <button type="submit" class="btn-gold btn-admin-with-icon" id="submitBtn">
+                                    <i class="fas fa-save"></i> <span>Update Product</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notifications Container -->
+<div id="adminToastContainer" class="admin-toast-container"></div>
+
+<!-- CUSTOM CANVAS CROP MODAL -->
+<div id="canvasCropModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; overflow-y: auto;">
+    <div style="background: #f8f1e6; margin: 150px auto 50px; width: 90%; max-width: 800px; border-radius: 15px; border: 3px solid #8b5a2b;">
+        <!-- Header -->
+        <div style="background: #3A2D1F; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #ffc600; border-radius: 12px 12px 0 0;">
+            <h3 style="margin: 0; color: white; font-family: 'Playfair Display', serif; font-size: 1.5rem;">
+                <i class="fas fa-crop-alt"></i> Edit Image
+            </h3>
+            <button id="closeCanvasCropBtn" style="background: none; border: none; color: #ffc600; font-size: 1.5rem; cursor: pointer; padding: 0.5rem; border-radius: 50%; width: 45px; height: 45px;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div style="padding: 1.5rem; max-height: 70vh; overflow-y: auto;">
+            <!-- Canvas Preview with CROP BOX -->
+            <div id="canvasWrapper" style="background: #f8f9fa; border: 2px solid #d7c19a; border-radius: 10px; padding: 1rem; margin-bottom: 1.5rem; text-align: center; min-height: 300px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                <div style="position: relative; display: inline-block;">
+
+                    <canvas id="editCanvas" style="max-width: 100%; max-height: 300px; border: 1px solid #ccc; display: block; position: relative; z-index: 0; background-color: transparent;"></canvas>
+
+                    <!-- CROP BOX OVERLAY -->
+                    <div id="cropBox" style="position: absolute; border: 3px solid #ffc600; background: transparent; cursor: move; display: block; z-index: 2; box-sizing: border-box;">
+                        <!-- RESIZE HANDLES -->
+                        <div class="handle nw" style="position: absolute; top: -8px; left: -8px; width: 16px; height: 16px; background: #ffc600; border: 2px solid white; border-radius: 50%; cursor: nw-resize; z-index: 3;"></div>
+                        <div class="handle ne" style="position: absolute; top: -8px; right: -8px; width: 16px; height: 16px; background: #ffc600; border: 2px solid white; border-radius: 50%; cursor: ne-resize; z-index: 3;"></div>
+                        <div class="handle sw" style="position: absolute; bottom: -8px; left: -8px; width: 16px; height: 16px; background: #ffc600; border: 2px solid white; border-radius: 50%; cursor: sw-resize; z-index: 3;"></div>
+                        <div class="handle se" style="position: absolute; bottom: -8px; right: -8px; width: 16px; height: 16px; background: #ffc600; border: 2px solid white; border-radius: 50%; cursor: se-resize; z-index: 3;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div style="background: rgba(139,90,43,0.08); padding: 1.5rem; border-radius: 10px; border: 2px solid rgba(139,90,43,0.2);">
+                <!-- Zoom -->
+                <div style="margin-bottom: 1.25rem;">
+                    <label style="display: block; font-weight: 600; color: #3A2D1F; margin-bottom: 0.5rem; font-family: 'Playfair Display', serif;">
+                        <i class="fas fa-search-plus" style="color: #ffc600;"></i> Zoom: <span id="zoomValue">100%</span>
+                    </label>
+                    <input type="range" id="canvasZoom" min="50" max="200" step="10" value="100" style="width: 100%; height: 8px; border-radius: 5px; cursor: pointer;" />
+                </div>
+
+                <!-- Rotate & Flip -->
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button id="rotateLeftBtn" type="button" style="flex: 1; min-width: 120px; padding: 0.7rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: 2px solid #8b5a2b; background: white; color: #3A2D1F; font-family: 'Source Serif Pro', serif;">
+                        <i class="fas fa-undo"></i> Rotate Left
+                    </button>
+                    <button id="rotateRightBtn" type="button" style="flex: 1; min-width: 120px; padding: 0.7rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: 2px solid #8b5a2b; background: white; color: #3A2D1F; font-family: 'Source Serif Pro', serif;">
+                        <i class="fas fa-redo"></i> Rotate Right
+                    </button>
+                    <button id="flipHBtn" type="button" style="flex: 1; min-width: 120px; padding: 0.7rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: 2px solid #8b5a2b; background: white; color: #3A2D1F; font-family: 'Source Serif Pro', serif;">
+                        <i class="fas fa-arrows-alt-h"></i> Flip H
+                    </button>
+                    <button id="flipVBtn" type="button" style="flex: 1; min-width: 120px; padding: 0.7rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: 2px solid #8b5a2b; background: white; color: #3A2D1F; font-family: 'Source Serif Pro', serif;">
+                        <i class="fas fa-arrows-alt-v"></i> Flip V
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
+                <button id="cancelCanvasCropBtn" type="button" style="padding: 0.8rem 2rem; border-radius: 10px; font-weight: 700; cursor: pointer; border: 2px solid #8b5a2b; background: linear-gradient(135deg, #8b5a2b, #5A3E23); color: white; min-width: 150px; font-family: 'Playfair Display', serif;">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button id="applyCanvasCropBtn" type="button" style="padding: 0.8rem 2rem; border-radius: 10px; font-weight: 700; cursor: pointer; border: 2px solid #ffc600; background: linear-gradient(135deg, #ffc600, #ffaa00); color: #3A2D1F; min-width: 150px; font-family: 'Playfair Display', serif;">
+                    <i class="fas fa-check"></i> Apply Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LIVE PREVIEW MODAL -->
+<div id="livePreviewModal" class="preview-modal" style="display: none;">
+    <div class="preview-modal-overlay"></div>
+    <div class="preview-modal-content">
+        <div class="preview-modal-header">
+            <h3><i class="fas fa-eye"></i> Live Product Preview</h3>
+            <button type="button" class="preview-close-btn" id="closePreviewBtn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="preview-modal-body">
+            <div class="preview-modal-card">
+                <!-- Two Column Layout -->
+                <div class="preview-modal-grid">
+                    <!-- Left Column: Image Only -->
+                    <div class="preview-modal-left">
+                        <div class="preview-modal-image-container">
+                            <img id="modal-preview-image"
+                                 src="@Model.Image"
+                                 alt="Preview"
+                                 class="preview-modal-image"
+                                 style="@(string.IsNullOrEmpty(Model.Image) ? "display: none;" : "")"
+                                 onerror="this.src='/images/products/default-product.png'" />
+                            <div id="noImagePreview" class="preview-modal-no-image" style="@(string.IsNullOrEmpty(Model.Image) ? "display: flex;" : "display: none;")">
+                                <i class="fas fa-image"></i>
+                                <p>No image uploaded</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Everything below image -->
+                    <div class="preview-modal-right">
+                        <!-- Title -->
+                        <div class="preview-title-row">
+                            <h4 id="modal-preview-title" class="preview-modal-title">@Model.ProductName</h4>
+                        </div>
+
+                        <!-- Price Badge -->
+                        <div class="preview-price-row">
+                            <div class="price-frame-content">
+                                <span id="modal-preview-price" class="price-amount">RM @Model.Price.ToString("F2")</span>
+                            </div>
+                        </div>
+
+                        <!-- Category, Stock, Badge - Same Line -->
+                        <div class="preview-info-row">
+                            <div class="preview-info-item">
+                                <span class="preview-info-label"><i class="fas fa-tags"></i> Category</span>
+                                <span id="modal-preview-category" class="preview-info-value">@(Model.CategoryName ?? "Not selected")</span>
+                            </div>
+                            <div class="preview-info-item">
+                                <span class="preview-info-label"><i class="fas fa-box"></i> Stock</span>
+                                <span id="modal-preview-stock" class="preview-info-value">@Model.StockQuantity units</span>
+                            </div>
+                            <div class="preview-info-item">
+                                <span class="preview-info-label"><i class="fas fa-star"></i> Badge</span>
+                                <span id="modal-preview-badge" class="preview-info-value">@Model.Badge</span>
+                            </div>
+                        </div>
+
+                        <!-- Description Section -->
+                        <div class="preview-section">
+                            <div class="preview-section-header">
+                                <h5><i class="fas fa-align-left"></i> Description</h5>
+                            </div>
+                            <div class="preview-section-content">
+                                <p id="modal-preview-desc" class="preview-section-text">@(Model.Description ?? "No description provided")</p>
+                            </div>
+                        </div>
+
+                        <!-- Recipe Instructions Section -->
+                        <div class="preview-section">
+                            <div class="preview-section-header">
+                                <h5><i class="fas fa-utensils"></i> Recipe Instructions</h5>
+                            </div>
+                            <div class="preview-section-content">
+                                <p id="modal-preview-recipe" class="preview-section-text recipe-text">@(Model.Recipe ?? "No recipe instructions provided")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="preview-modal-footer">
+            <button type="button" class="btn-admin-secondary" id="closePreviewBtn2">
+                <i class="fas fa-times"></i> Close Preview
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScripts")
+
+    <script>
+        // ========== TOAST NOTIFICATION SYSTEM - FIXED POSITIONING ==========
+        function showToast(type, title, message, duration = 5000) {
+            const container = document.getElementById('adminToastContainer');
+            if (!container) {
+                console.warn('Toast container not found');
+                return;
+            }
+
+            const toastId = 'toast-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+
+            let icon;
+            let toastClass;
+
+            switch(type) {
+                case 'success':
+                    icon = '<i class="fas fa-check-circle"></i>';
+                    toastClass = 'admin-toast-success';
+                    break;
+                case 'error':
+                    icon = '<i class="fas fa-exclamation-circle"></i>';
+                    toastClass = 'admin-toast-error';
+                    duration = 8000;
+                    break;
+                case 'warning':
+                    icon = '<i class="fas fa-exclamation-triangle"></i>';
+                    toastClass = 'admin-toast-warning';
+                    break;
+                case 'info':
+                    icon = '<i class="fas fa-info-circle"></i>';
+                    toastClass = 'admin-toast-info';
+                    break;
+                default:
+                    icon = '<i class="fas fa-bell"></i>';
+                    toastClass = 'admin-toast-info';
+            }
+
+            // Create toast element
+            const toastHTML = `
+                <div id="${toastId}" class="admin-toast">
+                    <div class="admin-toast-icon">
+                        ${icon}
+                    </div>
+                    <div class="admin-toast-content">
+                        <h4 class="admin-toast-title">${title}</h4>
+                        <p class="admin-toast-message">${message}</p>
+                    </div>
+                    <button type="button" class="admin-toast-close" onclick="removeToast('${toastId}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="admin-toast-progress">
+                        <div class="admin-toast-progress-bar"></div>
+                    </div>
+                </div>
+            `;
+
+            // Add the class after creating the element
+            setTimeout(() => {
+                const toastEl = document.getElementById(toastId);
+                if (toastEl) {
+                    toastEl.classList.add(toastClass);
+                    toastEl.classList.add('show');
+                }
+            }, 10);
+
+            container.insertAdjacentHTML('afterbegin', toastHTML);
+
+            // Auto remove after duration
+            if (duration > 0) {
+                setTimeout(() => {
+                    removeToast(toastId);
+                }, duration);
+            }
+
+            return toastId;
+        }
+
+        function removeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (!toast) return;
+
+            toast.style.animation = 'slideOutRight 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards';
+
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, 300);
+        }
+
+        // Helper functions
+        function showSuccessToast(message, title = 'Success') {
+            return showToast('success', title, message);
+        }
+
+        function showErrorToast(message, title = 'Error') {
+            return showToast('error', title, message, 8000);
+        }
+
+        function showWarningToast(message, title = 'Warning') {
+            return showToast('warning', title, message, 6000);
+        }
+
+        function showInfoToast(message, title = 'Info') {
+            return showToast('info', title, message, 5000);
+        }
+
+        // ========== CUSTOM CANVAS EDITOR VARIABLES ==========
+        let imageData = "@Model.Image";
+        let editImage = new Image();
+        let rotation = 0;
+        let zoom = 1;
+        let flipH = 1;
+        let flipV = 1;
+        let isSubmitting = false;
+
+        const previewWrapper = document.getElementById("previewWrapper");
+        const previewImage = document.getElementById("previewImage");
+        const emptyState = document.getElementById("emptyState");
+        const imageInput = document.getElementById("imageInput");
+        const livePreviewImage = document.getElementById("modal-preview-image");
+        const canvasCropModal = document.getElementById("canvasCropModal");
+        const editCanvas = document.getElementById("editCanvas");
+        const ctx = editCanvas.getContext("2d");
+        const cropBox = document.getElementById("cropBox");
+        const deleteImageBtn = document.getElementById("deleteImageBtn");
+        const imageUploadBox = document.getElementById("imageUploadBox");
+        const noImagePreview = document.getElementById("noImagePreview");
+
+        // Crop box state
+        let cropState = {
+            x: 50,
+            y: 50,
+            width: 200,
+            height: 200,
+            isDragging: false,
+            isResizing: false,
+            resizeHandle: null,
+            startX: 0,
+            startY: 0
+        };
+
+        // ========== CLICK TO UPLOAD FUNCTIONALITY ==========
+        function initClickToUpload() {
+            if (!imageUploadBox) return;
+
+            // Make the entire image container clickable
+            imageUploadBox.addEventListener('click', function(e) {
+                // Don't trigger if clicking on buttons inside
+                if (e.target.closest('.product-upload-action-btn') ||
+                    e.target.closest('#chooseImageBtn')) {
+                    return;
+                }
+
+                // Trigger file input click
+                imageInput.click();
+            });
+
+            // Also make the empty state clickable
+            if (emptyState) {
+                emptyState.style.cursor = 'pointer';
+            }
+        }
+
+        // ========== DELETE IMAGE FUNCTIONALITY ==========
+        function initDeleteImageButton() {
+            if (!deleteImageBtn) return;
+
+            deleteImageBtn.addEventListener('click', function(e) {
+                e.stopPropagation(); // Prevent triggering container click
+                if (confirm('Are you sure you want to remove this image? A default image will be used instead.')) {
+                    removeExistingImage();
+                }
+            });
+        }
+
+        function removeExistingImage() {
+            // Clear image data
+            imageData = '/images/products/default-product.png';
+
+            // Show empty state and hide preview
+            if (emptyState) {
+                emptyState.style.display = "block";
+            }
+            if (previewWrapper) {
+                previewWrapper.style.display = "none";
+            }
+
+            // Clear file input
+            imageInput.value = "";
+
+            // Update preview image to default
+            if (previewImage) {
+                previewImage.src = '/images/products/default-product.png';
+            }
+
+            // Update preview in modal
+            const modalPreviewImage = document.getElementById("modal-preview-image");
+            if (modalPreviewImage) {
+                modalPreviewImage.src = '/images/products/default-product.png';
+                modalPreviewImage.style.display = "block";
+                modalPreviewImage.classList.add('loaded');
+            }
+            if (noImagePreview) {
+                noImagePreview.style.display = "none";
+            }
+
+            // Show success message
+            showInfoToast('Image removed. Default image will be used.', 'Image Removed');
+        }
+
+        // ========== DRAG & DROP FUNCTIONALITY ==========
+        function initDragAndDrop() {
+            const dragDropOverlay = document.getElementById('dragDropOverlay');
+
+            if (!imageUploadBox || !dragDropOverlay) return;
+
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                imageUploadBox.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            // Highlight drop area when item is dragged over
+            ['dragenter', 'dragover'].forEach(eventName => {
+                imageUploadBox.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                imageUploadBox.addEventListener(eventName, unhighlight, false);
+            });
+
+            // Handle dropped files
+            imageUploadBox.addEventListener('drop', handleDrop, false);
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            function highlight(e) {
+                imageUploadBox.classList.add('drag-over');
+                dragDropOverlay.style.display = 'flex';
+                if (emptyState) emptyState.style.opacity = '0.3';
+                if (previewWrapper) previewWrapper.style.opacity = '0.3';
+            }
+
+            function unhighlight(e) {
+                imageUploadBox.classList.remove('drag-over');
+                dragDropOverlay.style.display = 'none';
+                if (emptyState) emptyState.style.opacity = '1';
+                if (previewWrapper) previewWrapper.style.opacity = '1';
+            }
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+
+                if (files.length > 0) {
+                    // Handle the first file only
+                    handleDroppedFile(files[0]);
+                }
+            }
+        }
+
+        function handleDroppedFile(file) {
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+
+            if (!allowedTypes.includes(file.type)) {
+                showErrorToast('Only JPG, JPEG, and PNG files allowed.');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                showErrorToast('Image must be less than 5MB.');
+                return;
+            }
+
+            // Create a FileList object to simulate file input
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            imageInput.files = dataTransfer.files;
+
+            // Process the image
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                imageData = ev.target.result;
+
+                // Show preview and hide empty state
+                if (previewWrapper) {
+                    previewWrapper.style.display = "block";
+                    previewWrapper.style.opacity = "1";
+                }
+                if (emptyState) {
+                    emptyState.style.display = "none";
+                }
+                if (previewImage) {
+                    previewImage.src = imageData;
+                }
+
+                // Update live preview image
+                const modalPreviewImage = document.getElementById("modal-preview-image");
+                if (modalPreviewImage) {
+                    modalPreviewImage.src = imageData;
+                    modalPreviewImage.style.display = "block";
+                    modalPreviewImage.classList.add('loaded');
+                    if (noImagePreview) noImagePreview.style.display = "none";
+
+                    // Reset styles for proper display
+                    modalPreviewImage.style.width = '100%';
+                    modalPreviewImage.style.height = '100%';
+                    modalPreviewImage.style.objectFit = 'contain';
+                    modalPreviewImage.style.objectPosition = 'center';
+
+                    // Ensure image fits container properly
+                    modalPreviewImage.onload = function() {
+                        this.style.width = '100%';
+                        this.style.height = '100%';
+                        this.style.objectFit = 'contain';
+                        this.style.objectPosition = 'center';
+
+                        // Add fade in effect
+                        this.style.opacity = '0';
+                        setTimeout(() => {
+                            this.style.opacity = '1';
+                            this.style.transition = 'opacity 0.3s ease';
+                        }, 10);
+                    };
+
+                    // If image is already loaded, trigger onload manually
+                    if (modalPreviewImage.complete) {
+                        modalPreviewImage.onload();
+                    }
+                }
+
+                showInfoToast('Image uploaded successfully via drag & drop!', 'Image Uploaded');
+            };
+            reader.onerror = () => {
+                showErrorToast('Error reading image file. Please try again.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ========== CHARACTER COUNTERS ==========
+        function initCharCounters() {
+            ['inputProductDesc', 'inputRecipe'].forEach(id => {
+                const textarea = document.getElementById(id);
+                const counter = document.getElementById(id === 'inputProductDesc' ? 'descCounter' : 'recipeCounter');
+                if (textarea && counter) {
+                    counter.textContent = textarea.value.length;
+                    textarea.addEventListener("input", function() {
+                        const len = this.value.length;
+                        counter.textContent = len;
+                        counter.parentElement.classList.remove("warning", "danger");
+                        if (len > 450) counter.parentElement.classList.add("warning");
+                        if (len > 490) counter.parentElement.classList.add("danger");
+                    });
+                }
+            });
+        }
+
+        // ========== IMAGE UPLOAD ==========
+        document.getElementById("chooseImageBtn").onclick = () => imageInput.click();
+
+        imageInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+            if (!allowedTypes.includes(file.type)) {
+                showErrorToast('Only JPG, JPEG, and PNG files allowed.');
+                imageInput.value = "";
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                showErrorToast('Image must be less than 5MB.');
+                imageInput.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                imageData = ev.target.result;
+
+                // Show preview and hide empty state
+                if (previewWrapper) {
+                    previewWrapper.style.display = "block";
+                }
+                if (emptyState) {
+                    emptyState.style.display = "none";
+                }
+                if (previewImage) {
+                    previewImage.src = imageData;
+                }
+
+                // Update live preview image
+                const modalPreviewImage = document.getElementById("modal-preview-image");
+                if (modalPreviewImage) {
+                    modalPreviewImage.src = imageData;
+                    modalPreviewImage.style.display = "block";
+                    modalPreviewImage.classList.add('loaded');
+                    if (noImagePreview) noImagePreview.style.display = "none";
+
+                    // Reset styles for proper display
+                    modalPreviewImage.style.width = '100%';
+                    modalPreviewImage.style.height = '100%';
+                    modalPreviewImage.style.objectFit = 'contain';
+                    modalPreviewImage.style.objectPosition = 'center';
+
+                    // Ensure image fits container properly
+                    modalPreviewImage.onload = function() {
+                        this.style.width = '100%';
+                        this.style.height = '100%';
+                        this.style.objectFit = 'contain';
+                        this.style.objectPosition = 'center';
+
+                        // Add fade in effect
+                        this.style.opacity = '0';
+                        setTimeout(() => {
+                            this.style.opacity = '1';
+                            this.style.transition = 'opacity 0.3s ease';
+                        }, 10);
+                    };
+
+                    // If image is already loaded, trigger onload manually
+                    if (modalPreviewImage.complete) {
+                        modalPreviewImage.onload();
+                    }
+                }
+
+                showInfoToast('Image uploaded successfully!', 'Image Uploaded');
+            };
+            reader.onerror = () => {
+                showErrorToast('Error reading image file. Please try again.');
+            };
+            reader.readAsDataURL(file);
+        });
+
+               // ========== OPEN CANVAS EDITOR ==========
+        document.getElementById("openCropEditorBtn").addEventListener("click", (e) => {
+            e.stopPropagation(); // Prevent triggering container click
+
+            if (!imageData || imageData === '/images/products/default-product.png') {
+                showErrorToast('Please upload an image first.', 'No Image');
+                return;
+            }
+
+            // Reset transformations
+            rotation = 0;
+            zoom = 1;
+            flipH = 1;
+            flipV = 1;
+            delete cropBox.dataset.initialized; // Reset crop box
+            document.getElementById("canvasZoom").value = 100;
+            document.getElementById("zoomValue").textContent = "100%";
+
+            editImage.src = imageData;
+            editImage.onload = () => {
+                drawCanvas();
+                canvasCropModal.style.display = "block";
+                document.body.classList.add('modal-open'); // Add this line
+                document.body.style.overflow = "hidden";
+            };
+        });
+
+             // ========== DRAW CANVAS ==========
+        function drawCanvas() {
+            const maxWidth = 700;
+            const maxHeight = 400;
+
+            let width = editImage.width;
+            let height = editImage.height;
+
+            // Scale to fit
+            const scale = Math.min(maxWidth / width, maxHeight / height, 1);
+            width *= scale * zoom;
+            height *= scale * zoom;
+
+            // Set canvas size based on rotation
+            if (rotation % 180 === 0) {
+                editCanvas.width = width;
+                editCanvas.height = height;
+            } else {
+                editCanvas.width = height;
+                editCanvas.height = width;
+            }
+
+            // **IMPORTANT: Clear canvas with transparent background**
+            ctx.clearRect(0, 0, editCanvas.width, editCanvas.height);
+
+            // Save current state
+            ctx.save();
+
+            // Apply transformations to main canvas
+            ctx.translate(editCanvas.width / 2, editCanvas.height / 2);
+            ctx.rotate((rotation * Math.PI) / 180);
+            ctx.scale(flipH, flipV);
+
+            // Draw transformed image (centered) - preserve transparency
+            ctx.drawImage(editImage, -width / 2, -height / 2, width, height);
+
+            // Restore state
+            ctx.restore();
+
+            // Update crop box to fit canvas
+            updateCropBox();
+        }
+
+        // ========== UPDATE CROP BOX POSITION ==========
+        function updateCropBox() {
+            const canvasRect = editCanvas.getBoundingClientRect();
+
+            // Initialize crop box to 80% of canvas
+            if (!cropBox.dataset.initialized) {
+                cropState.width = editCanvas.width * 0.8;
+                cropState.height = editCanvas.height * 0.8;
+                cropState.x = (editCanvas.width - cropState.width) / 2;
+                cropState.y = (editCanvas.height - cropState.height) / 2;
+                cropBox.dataset.initialized = "true";
+            }
+
+            // Constrain crop box within canvas
+            cropState.x = Math.max(0, Math.min(cropState.x, editCanvas.width - cropState.width));
+            cropState.y = Math.max(0, Math.min(cropState.y, editCanvas.height - cropState.height));
+
+            cropBox.style.left = cropState.x + "px";
+            cropBox.style.top = cropState.y + "px";
+            cropBox.style.width = cropState.width + "px";
+            cropBox.style.height = cropState.height + "px";
+
+        }
+
+        // ========== CROP BOX DRAG & RESIZE ==========
+        if (cropBox) {
+            cropBox.addEventListener("mousedown", function(e) {
+                if (e.target.classList.contains("handle")) {
+                    // Resize
+                    cropState.isResizing = true;
+                    cropState.resizeHandle = e.target.classList[1]; // nw, ne, sw, se
+                } else {
+                    // Drag
+                    cropState.isDragging = true;
+                }
+
+                cropState.startX = e.clientX;
+                cropState.startY = e.clientY;
+                e.preventDefault();
+            });
+        }
+
+        document.addEventListener("mousemove", function(e) {
+            if (!cropState.isDragging && !cropState.isResizing) return;
+
+            const deltaX = e.clientX - cropState.startX;
+            const deltaY = e.clientY - cropState.startY;
+
+            if (cropState.isDragging) {
+                // Move crop box
+                cropState.x += deltaX;
+                cropState.y += deltaY;
+            } else if (cropState.isResizing) {
+                // Resize crop box
+                const handle = cropState.resizeHandle;
+
+                if (handle.includes("n")) {
+                    cropState.y += deltaY;
+                    cropState.height -= deltaY;
+                }
+                if (handle.includes("s")) {
+                    cropState.height += deltaY;
+                }
+                if (handle.includes("w")) {
+                    cropState.x += deltaX;
+                    cropState.width -= deltaX;
+                }
+                if (handle.includes("e")) {
+                    cropState.width += deltaX;
+                }
+
+                // Minimum size
+                cropState.width = Math.max(50, cropState.width);
+                cropState.height = Math.max(50, cropState.height);
+            }
+
+            cropState.startX = e.clientX;
+            cropState.startY = e.clientY;
+            updateCropBox();
+        });
+
+        document.addEventListener("mouseup", function() {
+            cropState.isDragging = false;
+            cropState.isResizing = false;
+        });
+
+        // ========== CONTROLS ==========
+        document.getElementById("canvasZoom").addEventListener("input", function() {
+            zoom = this.value / 100;
+            document.getElementById("zoomValue").textContent = this.value + "%";
+            drawCanvas();
+        });
+
+        document.getElementById("rotateLeftBtn").addEventListener("click", () => {
+            rotation -= 90;
+            drawCanvas();
+        });
+
+        document.getElementById("rotateRightBtn").addEventListener("click", () => {
+            rotation += 90;
+            drawCanvas();
+        });
+
+        document.getElementById("flipHBtn").addEventListener("click", () => {
+            flipH *= -1;
+            drawCanvas();
+        });
+
+        document.getElementById("flipVBtn").addEventListener("click", () => {
+            flipV *= -1;
+            drawCanvas();
+        });
+
+                    // ========== APPLY CHANGES WITH CROP ==========
+        document.getElementById("applyCanvasCropBtn").addEventListener("click", () => {
+            // Create a new canvas for the cropped result
+            const cropCanvas = document.createElement('canvas');
+            const cropCtx = cropCanvas.getContext('2d');
+
+            // Set output size to cropped dimensions
+            cropCanvas.width = cropState.width;
+            cropCanvas.height = cropState.height;
+
+            // **IMPORTANT: Clear with transparent background (not white)**
+            cropCtx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+
+            // Draw the cropped portion - preserves transparency
+            cropCtx.drawImage(
+                editCanvas,
+                cropState.x, cropState.y, cropState.width, cropState.height,
+                0, 0, cropState.width, cropState.height
+            );
+
+            // Check file type to preserve format
+            const originalFile = imageInput.files[0];
+            const isPNG = originalFile && originalFile.type === 'image/png';
+
+            // **CRITICAL: Always use PNG format to preserve transparency**
+            // Use PNG for all images to maintain transparency, even if original was JPG
+            const mimeType = 'image/png'; // Always use PNG to preserve transparency
+            const finalData = cropCanvas.toDataURL(mimeType);
+
+            imageData = finalData;
+            if (previewImage) {
+                previewImage.src = finalData;
+            }
+
+            // Update modal preview image
+            const modalPreviewImage = document.getElementById("modal-preview-image");
+            if (modalPreviewImage) {
+                modalPreviewImage.src = finalData;
+                modalPreviewImage.style.display = "block";
+                modalPreviewImage.classList.add('loaded');
+                if (noImagePreview) noImagePreview.style.display = "none";
+
+                // Reset styles for proper display
+                modalPreviewImage.style.width = '100%';
+                modalPreviewImage.style.height = '100%';
+                modalPreviewImage.style.objectFit = 'contain';
+                modalPreviewImage.style.objectPosition = 'center';
+            }
+
+            // Update file input - always save as PNG to preserve transparency
+            fetch(finalData)
+                .then(r => r.blob())
+                .then(blob => {
+                    const fileName = originalFile ? originalFile.name : "cropped.png";
+                    const fileExtension = '.png'; // Always use PNG
+                    const fileType = 'image/png'; // Always use PNG
+
+                    // Create file with PNG format
+                    const file = new File([blob],
+                        fileName.replace(/\.[^/.]+$/, "") + fileExtension,
+                        { type: fileType }
+                    );
+
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    imageInput.files = dt.files;
+                })
+                .catch(error => {
+                    console.error('Error creating blob:', error);
+                    showErrorToast('Error processing image. Please try again.');
+                });
+
+            showSuccessToast('Image cropped and saved successfully!', 'Image Edited');
+            closeCanvasCrop();
+        });
+
+                // ========== CLOSE CANVAS EDITOR ==========
+        function closeCanvasCrop() {
+            canvasCropModal.style.display = "none";
+            document.body.classList.remove('modal-open'); // Add this line
+            document.body.style.overflow = "";
+        }
+
+        document.getElementById("closeCanvasCropBtn").addEventListener("click", closeCanvasCrop);
+        document.getElementById("cancelCanvasCropBtn").addEventListener("click", closeCanvasCrop);
+
+        canvasCropModal.addEventListener("click", (e) => {
+            if (e.target === canvasCropModal) closeCanvasCrop();
+        });
+
+                document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && canvasCropModal.style.display === "block") {
+                closeCanvasCrop();
+            }
+        });
+
+        // ========== LIVE PREVIEW BUTTON EVENT LISTENER ==========
+        const previewToggleBtn = document.getElementById('previewToggleBtn');
+        const previewModal = document.getElementById('livePreviewModal');
+
+        if (previewToggleBtn) {
+            previewToggleBtn.addEventListener('click', function() {
+                updateModalPreview();
+                previewModal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            });
+        }
+
+        function closePreviewModal() {
+            previewModal.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        // Close modal with close buttons
+        const closePreviewBtn = document.getElementById('closePreviewBtn');
+        const closePreviewBtn2 = document.getElementById('closePreviewBtn2');
+
+        if (closePreviewBtn) {
+            closePreviewBtn.addEventListener('click', closePreviewModal);
+        }
+
+        if (closePreviewBtn2) {
+            closePreviewBtn2.addEventListener('click', closePreviewModal);
+        }
+
+        // Close modal when clicking outside
+        previewModal.addEventListener('click', (e) => {
+            if (e.target.classList.contains('preview-modal-overlay')) {
+                closePreviewModal();
+            }
+        });
+
+        // Close with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && previewModal.style.display === 'block') {
+                closePreviewModal();
+            }
+        });
+
+        function updateModalPreview() {
+            const productName = document.getElementById("inputProductName")?.value || "@Model.ProductName";
+            const price = document.getElementById("inputProductPrice")?.value || "@Model.Price";
+            const categorySelect = document.getElementById("categorySelect");
+            const category = categorySelect ? categorySelect.options[categorySelect.selectedIndex].text : "@Model.CategoryName";
+            const badgeSelect = document.getElementById("badgeSelect");
+            const badge = badgeSelect ? badgeSelect.options[badgeSelect.selectedIndex].text : "@Model.Badge";
+            const stock = document.getElementById("inputStockQuantity")?.value || "@Model.StockQuantity";
+            const description = document.getElementById("inputProductDesc")?.value || "@Model.Description";
+            const recipe = document.getElementById("inputRecipe")?.value || "@Model.Recipe";
+
+            // Update modal content
+            document.getElementById("modal-preview-title").textContent = productName;
+            document.getElementById("modal-preview-price").textContent = `RM ${parseFloat(price || 0).toFixed(2)}`;
+            document.getElementById("modal-preview-category").textContent = category;
+            document.getElementById("modal-preview-badge").textContent = badge;
+            document.getElementById("modal-preview-stock").textContent = `${stock} units`;
+            document.getElementById("modal-preview-desc").textContent = description || "No description provided";
+            document.getElementById("modal-preview-recipe").textContent = recipe || "No recipe instructions provided";
+
+            // Update image
+            const modalPreviewImage = document.getElementById("modal-preview-image");
+            if (imageData && imageData !== '/images/products/default-product.png') {
+                modalPreviewImage.src = imageData;
+                modalPreviewImage.style.display = "block";
+                modalPreviewImage.classList.add('loaded');
+                if (noImagePreview) noImagePreview.style.display = "none";
+
+                // Ensure image fits container properly
+                modalPreviewImage.onload = function() {
+                    this.style.width = '100%';
+                    this.style.height = '100%';
+                    this.style.objectFit = 'contain';
+                    this.style.objectPosition = 'center';
+
+                    // Add fade in effect
+                    this.style.opacity = '0';
+                    setTimeout(() => {
+                        this.style.opacity = '1';
+                        this.style.transition = 'opacity 0.3s ease';
+                    }, 10);
+                };
+
+                // If image is already loaded, trigger onload manually
+                if (modalPreviewImage.complete) {
+                    modalPreviewImage.onload();
+                }
+            } else {
+                modalPreviewImage.style.display = "none";
+                modalPreviewImage.classList.remove('loaded');
+                if (noImagePreview) noImagePreview.style.display = "flex";
+            }
+        }
+
+        // ========== FORM FIELD VALIDATION ==========
+        function validateFormField(field) {
+            const value = field.value.trim();
+            const isRequired = field.hasAttribute('required');
+            const isNumber = field.type === 'number';
+
+            if (isRequired && !value) {
+                field.classList.add('is-invalid');
+                field.classList.remove('is-valid');
+                return false;
+            }
+
+            if (isNumber && value && parseFloat(value) <= 0) {
+                field.classList.add('is-invalid');
+                field.classList.remove('is-valid');
+                return false;
+            }
+
+            if (value) {
+                field.classList.remove('is-invalid');
+                field.classList.add('is-valid');
+            } else {
+                field.classList.remove('is-invalid', 'is-valid');
+            }
+
+            return true;
+        }
+
+        // ========== FORM VALIDATION ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharCounters();
+            initDragAndDrop();
+            initDeleteImageButton();
+            initClickToUpload();
+
+            // Setup real-time validation
+            const formFields = [
+                'inputProductName',
+                'inputProductPrice',
+                'categorySelect',
+                'inputRecipe'
+            ];
+
+            formFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field) {
+                    field.addEventListener('input', () => validateFormField(field));
+                    field.addEventListener('blur', () => validateFormField(field));
+                    // Initial validation
+                    validateFormField(field);
+                }
+            });
+
+            // Update preview when form fields change
+            ['inputProductName', 'inputProductPrice', 'inputProductDesc', 'inputRecipe', 'inputStockQuantity'].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', updateModalPreview);
+                }
+            });
+
+            const categorySelect = document.getElementById("categorySelect");
+            if (categorySelect) {
+                categorySelect.addEventListener('change', updateModalPreview);
+            }
+
+            const badgeSelect = document.getElementById("badgeSelect");
+            if (badgeSelect) {
+                badgeSelect.addEventListener('change', updateModalPreview);
+            }
+
+            document.getElementById('editProductForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                if (isSubmitting) {
+                    console.log('Already submitting, blocking duplicate');
+                    return false;
+                }
+
+                const errors = [];
+
+                // Validate required fields
+                const productName = document.getElementById("inputProductName")?.value?.trim();
+                const price = document.getElementById("inputProductPrice")?.value;
+                const category = document.getElementById("categorySelect")?.value;
+                const recipe = document.getElementById("inputRecipe")?.value?.trim();
+                const stock = document.getElementById("inputStockQuantity")?.value;
+
+                if (!productName) {
+                    errors.push("Product Name is required.");
+                    document.getElementById("inputProductName").classList.add('is-invalid');
+                }
+
+                if (!price || parseFloat(price) <= 0) {
+                    errors.push("Price must be greater than 0.");
+                    document.getElementById("inputProductPrice").classList.add('is-invalid');
+                }
+
+                if (!category) {
+                    errors.push("Category is required.");
+                    document.getElementById("categorySelect").classList.add('is-invalid');
+                }
+
+                if (!recipe) {
+                    errors.push("Recipe instructions are required.");
+                    document.getElementById("inputRecipe").classList.add('is-invalid');
+                }
+
+                if (!stock || parseInt(stock) < 0) {
+                    errors.push("Stock must be 0 or greater.");
+                    document.getElementById("inputStockQuantity").classList.add('is-invalid');
+                }
+
+                // Check description length
+                const description = document.getElementById("inputProductDesc")?.value;
+                if (description && description.length > 500) {
+                    errors.push("Description cannot exceed 500 characters.");
+                }
+
+                // Check recipe length
+                if (recipe && recipe.length > 500) {
+                    errors.push("Recipe instructions cannot exceed 500 characters.");
+                }
+
+                // If there are errors, show toast and prevent submission
+                if (errors.length > 0) {
+                    showErrorToast(errors.join(" "), "Validation Error");
+
+                    // Scroll to first error
+                    const firstErrorField = document.querySelector('.is-invalid');
+                    if (firstErrorField) {
+                        firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        firstErrorField.focus();
+                    }
+                    return false;
+                }
+
+                // All validations passed - submit form
+                isSubmitting = true;
+                const submitBtn = document.getElementById('submitBtn');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Updating Product...</span>';
+                }
+
+                showInfoToast('Updating product...', 'Processing');
+
+                // Submit the form after a short delay
+                setTimeout(() => {
+                    e.target.submit();
+                }, 500);
+            });
+
+            // Initialize toasts from TempData
+            function initializeToastsFromTempData() {
+                const successMessage = '@Html.Raw(TempData["Success"])';
+                if (successMessage && successMessage.trim() !== '') {
+                    setTimeout(() => {
+                        showSuccessToast(successMessage);
+                    }, 500);
+                }
+
+                const errorMessage = '@Html.Raw(TempData["FormErrors"])';
+                if (errorMessage && errorMessage.trim() !== '') {
+                    setTimeout(() => {
+                        showErrorToast(errorMessage);
+                    }, 500);
+                }
+
+                const oldErrorMessage = '@Html.Raw(TempData["ErrorMessage"])';
+                if (oldErrorMessage && oldErrorMessage.trim() !== '') {
+                    setTimeout(() => {
+                        showErrorToast(oldErrorMessage);
+                    }, 500);
+                }
+            }
+
+            initializeToastsFromTempData();
+
+            // Focus on product name field
+            const productNameInput = document.getElementById("inputProductName");
+            if (productNameInput) {
+                setTimeout(() => {
+                    productNameInput.focus();
+                    productNameInput.select();
+                }, 100);
+            }
+        });
+    </script>
+}

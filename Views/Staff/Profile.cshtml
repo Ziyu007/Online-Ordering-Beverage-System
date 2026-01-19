@@ -1,0 +1,1799 @@
+﻿@model Mini_Project.Models.Staff
+@{
+    ViewData["Title"] = "Staff Profile";
+    Layout = "_StaffLayout";
+}
+
+<!-- Cropper.js CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+
+<style>
+    /* ========================================
+           STAFF PROFILE PAGE - VICTORIAN THEME
+           Matching Admin Profile Design
+           ======================================== */
+
+    /* Use same variables from admin profile */
+    :root {
+        --paper-brown: #573000;
+        --paper-dark: #3d2200;
+        --paper-darker: #2a1800;
+        --paper-accent: #8b5a2b;
+        --cream: #e8d5b5;
+        --light-cream: #f5ebd8;
+        --gold: #ffc600;
+        --dark-gold: #b8941f;
+        --text-light: #e8d5b5;
+        --text-dark: #2a1800;
+        --vintage-border: #8b5a2b;
+        --staff-success: #28a745;
+        --staff-warning: #ffc107;
+    }
+
+    /* ========== MAIN CONTAINER ========== */
+    .profile-container-modern {
+        background: var(--paper-brown);
+        background-image: url("https://www.transparenttextures.com/patterns/bedge-grunge.png");
+        background-attachment: fixed;
+        min-height: calc(100vh - 125px);
+        padding: 25px 0 20px;
+        font-family: 'Source Serif Pro', serif;
+    }
+
+        .profile-container-modern .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+            .profile-container-modern .container.py-5 {
+                padding-top: 2rem !important;
+                padding-bottom: 2rem !important;
+            }
+
+        /* ========== LAYOUT STRUCTURE ========== */
+        .profile-container-modern .row.g-4 {
+            display: flex;
+            flex-wrap: nowrap;
+            margin: 0 -15px;
+            align-items: flex-start;
+        }
+
+        .profile-container-modern .col-lg-3 {
+            flex: 0 0 25%;
+            max-width: 25%;
+            padding: 0 15px;
+            position: sticky;
+            top: 145px;
+            align-self: flex-start;
+        }
+
+        .profile-container-modern .col-lg-9 {
+            flex: 0 0 75%;
+            max-width: 75%;
+            padding: 0 15px;
+        }
+
+    /* ========== LEFT SIDEBAR ========== */
+    .profile-sidebar-modern {
+        background: linear-gradient(135deg, var(--cream) 0%, #d4b78c 100%);
+        border-radius: 12px;
+        padding: 1.5rem 1.25rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        border: 3px solid var(--vintage-border);
+        overflow: hidden;
+        text-align: center;
+        position: relative;
+    }
+
+        .profile-sidebar-modern::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+    /* Avatar Section */
+    .profile-avatar-wrapper {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+        margin: 0 auto 15px;
+        width: 100%;
+    }
+
+    .profile-avatar-modern {
+        width: 90px;
+        height: 90px;
+        background: linear-gradient(135deg, var(--paper-accent) 0%, var(--paper-dark) 100%);
+        border: 3px solid var(--gold);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        font-size: 2.5rem;
+        color: var(--cream);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        position: relative;
+        z-index: 1;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .profile-avatar-wrapper:hover .profile-avatar-modern {
+        transform: scale(1.05);
+        border-color: var(--dark-gold);
+        box-shadow: 0 8px 25px rgba(255, 198, 0, 0.4);
+    }
+
+    .avatar-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    #avatarIcon {
+        font-size: 2.5rem;
+        color: var(--cream);
+    }
+
+    .avatar-edit-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(139, 90, 43, 0.9), transparent);
+        padding: 6px 0 4px;
+        border-radius: 0 0 45px 45px;
+        text-align: center;
+        opacity: 0;
+        transition: all 0.3s ease;
+        z-index: 2;
+    }
+
+        .avatar-edit-overlay i {
+            color: var(--gold);
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .avatar-edit-overlay span {
+            color: white;
+            font-size: 0.7rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+
+    .profile-avatar-wrapper:hover .avatar-edit-overlay {
+        opacity: 1;
+    }
+
+    /* User Info */
+    .profile-username {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0.75rem 0 0.5rem 0;
+        position: relative;
+        z-index: 1;
+        line-height: 1.3;
+    }
+
+    .profile-role-badge {
+        display: inline-block;
+        height: 30px;
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        color: var(--text-dark);
+        padding: 0.35rem 0.85rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        font-family: 'Playfair Display', serif;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        position: relative;
+        z-index: 1;
+        margin-bottom: 20px;
+    }
+
+    .staff-badge {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+    }
+
+    /* Sidebar Menu */
+    .profile-menu {
+        margin-top: 1.5rem;
+        position: relative;
+        z-index: 1;
+        padding-top: 15px;
+        border-top: 2px dashed var(--vintage-border);
+    }
+
+    .profile-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0.85rem 0.75rem;
+        color: var(--text-dark);
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        margin-bottom: 0.4rem;
+        font-size: 0.95rem;
+        font-family: 'Source Serif Pro', serif;
+    }
+
+        .profile-menu-item i {
+            font-size: 1rem;
+            width: 22px;
+            text-align: center;
+            color: var(--paper-accent);
+        }
+
+        .profile-menu-item:hover {
+            background: rgba(139, 90, 43, 0.15);
+            color: var(--paper-dark);
+            transform: translateX(5px);
+        }
+
+        .profile-menu-item.active {
+            background: rgba(139, 90, 43, 0.2);
+            color: var(--paper-dark);
+            border-left: 4px solid var(--gold);
+            font-weight: 600;
+        }
+
+    /* ========== PROFILE CARDS ========== */
+    .profile-card-modern {
+        background: linear-gradient(135deg, var(--cream) 0%, #d4b78c 100%);
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        border: 3px solid var(--vintage-border);
+        position: relative;
+        margin-bottom: 1.25rem;
+    }
+
+        .profile-card-modern::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+    .profile-card-header {
+        background: transparent;
+        padding: 1.5rem 1.5rem 1rem;
+        border-bottom: 3px solid var(--vintage-border);
+        position: relative;
+        z-index: 1;
+    }
+
+        .profile-card-header h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: var(--text-dark);
+            margin: 0 0 6px 0;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .profile-card-header h4 i {
+                color: var(--paper-accent);
+            }
+
+        .profile-card-header p {
+            color: #6b4423;
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+    .profile-card-body {
+        padding: 1.5rem;
+        background: transparent;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ========== FORM STYLES ========== */
+    .modern-profile-form .row {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 -10px;
+    }
+
+    .form-group-profile {
+        margin-bottom: 1rem;
+    }
+
+    .modern-profile-form .col-md-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+        padding: 0 10px;
+    }
+
+    .modern-profile-form .col-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding: 0 10px;
+    }
+
+    .form-label-profile {
+        font-size: 0.9rem;
+        color: #6b4423;
+        font-weight: 600;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .form-label-profile i {
+            color: var(--paper-dark);
+            font-size: 0.95rem;
+        }
+
+    .form-control-profile {
+        width: 100%;
+        padding: 10px 14px;
+        border: 2px solid var(--vintage-border);
+        border-radius: 6px;
+        font-size: 0.95rem;
+        font-family: 'Source Serif Pro', serif;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--text-dark);
+        height: 44px;
+    }
+
+        .form-control-profile:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 4px 12px rgba(255, 198, 0, 0.2);
+            background: white;
+        }
+
+        .form-control-profile.disabled-input {
+            background: rgba(139, 90, 43, 0.1);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+    .form-hint {
+        font-size: 0.8rem;
+        color: #6b4423;
+        margin-top: 4px;
+        display: block;
+        line-height: 1.4;
+    }
+
+    /* Password Input */
+    .password-input-wrapper {
+        position: relative;
+    }
+
+    .password-toggle-btn {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--paper-accent);
+        cursor: pointer;
+        font-size: 1rem;
+        padding: 0.4rem;
+        transition: color 0.3s ease;
+        z-index: 10;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+    }
+
+        .password-toggle-btn:hover {
+            color: var(--gold);
+            background: rgba(139, 90, 43, 0.1);
+        }
+
+    /* Status Badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 6px;
+    }
+
+        .status-badge.status-active {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .status-badge.status-inactive {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .status-badge i {
+            font-size: 1rem;
+        }
+
+    /* ========== BUTTONS ========== */
+    .profile-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        padding-top: 1.5rem;
+        margin-top: 1.5rem;
+        border-top: 2px dashed var(--vintage-border);
+    }
+
+    .btn-profile-primary,
+    .btn-profile-secondary,
+    .btn-profile-warning {
+        padding: 10px 24px;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-family: 'Source Serif Pro', serif;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+    }
+
+    .btn-profile-primary {
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        color: var(--text-dark);
+        border: 2px solid var(--dark-gold);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+        .btn-profile-primary:hover {
+            background: var(--dark-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+    .btn-profile-secondary {
+        background: transparent;
+        color: var(--text-dark);
+        border: 2px solid var(--vintage-border);
+    }
+
+        .btn-profile-secondary:hover {
+            background: rgba(139, 90, 43, 0.1);
+            border-color: var(--paper-dark);
+            transform: translateY(-2px);
+        }
+
+    .btn-profile-warning {
+        background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+        color: var(--text-dark);
+        border: 2px solid #ff9800;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+        .btn-profile-warning:hover {
+            background: #ff9800;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+    /* ========== AVATAR MODAL ========== */
+    .avatar-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(5px);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+        .avatar-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+    .avatar-modal {
+        background: linear-gradient(135deg, var(--cream) 0%, #d4b78c 100%);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        border: 3px solid var(--vintage-border);
+        position: relative;
+        transform: scale(0.9) translateY(20px);
+        transition: transform 0.3s ease;
+    }
+
+    .avatar-modal-overlay.active .avatar-modal {
+        transform: scale(1) translateY(0);
+    }
+
+    .avatar-modal::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+    /* Modal Header */
+    .avatar-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 3px solid var(--vintage-border);
+        background: linear-gradient(135deg, var(--paper-dark) 0%, var(--paper-darker) 100%);
+        position: relative;
+        z-index: 1;
+    }
+
+        .avatar-modal-header h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+    .avatar-modal-close {
+        background: none;
+        border: none;
+        color: var(--text-light);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 5px;
+        transition: all 0.3s ease;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+        .avatar-modal-close:hover {
+            color: var(--gold);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+    /* Modal Body */
+    .avatar-modal-body {
+        padding: 1.5rem;
+        max-height: 60vh;
+        overflow-y: auto;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Dropzone */
+    .avatar-dropzone {
+        border: 3px dashed var(--vintage-border);
+        border-radius: 12px;
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.5);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+        .avatar-dropzone:hover,
+        .avatar-dropzone.dragover {
+            border-color: var(--gold);
+            background: rgba(255, 198, 0, 0.1);
+        }
+
+    .dropzone-content i {
+        font-size: 3.5rem;
+        color: var(--paper-accent);
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .avatar-dropzone.dragover .dropzone-content i {
+        color: var(--gold);
+        animation: bounce 0.5s ease infinite;
+    }
+
+    @@keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .dropzone-content h5 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .dropzone-content p {
+        color: var(--text-dark);
+        opacity: 0.7;
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+
+    .btn-browse {
+        display: inline-flex;
+        align-items: center;
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        color: var(--text-dark);
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        gap: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+        .btn-browse:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+
+    .file-hint {
+        font-size: 0.85rem;
+        color: var(--paper-accent);
+        margin-top: 1rem;
+        font-style: italic;
+    }
+
+    /* Crop Section */
+    .crop-container {
+        width: 100%;
+        height: 300px;
+        background: #1a1a1a;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+        border: 2px solid var(--vintage-border);
+    }
+
+        .crop-container img {
+            max-width: 100%;
+            display: block;
+        }
+
+    .crop-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(139, 90, 43, 0.1);
+        border-radius: 8px;
+        border: 2px solid var(--vintage-border);
+    }
+
+    .crop-control-group {
+        flex: 1;
+        min-width: 120px;
+    }
+
+        .crop-control-group label {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+            .crop-control-group label i {
+                color: var(--paper-accent);
+            }
+
+    /* Zoom Slider */
+    #zoomRange {
+        width: 100%;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--vintage-border);
+        outline: none;
+        -webkit-appearance: none;
+    }
+
+        #zoomRange::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        #zoomRange::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            border: none;
+        }
+
+    /* Rotate & Flip Buttons */
+    .rotate-buttons,
+    .flip-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-rotate,
+    .btn-flip {
+        flex: 1;
+        padding: 0.6rem;
+        background: linear-gradient(135deg, var(--paper-accent) 0%, var(--paper-dark) 100%);
+        color: var(--cream);
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+        .btn-rotate:hover,
+        .btn-flip:hover {
+            background: var(--gold);
+            color: var(--text-dark);
+            transform: translateY(-2px);
+        }
+
+    /* Preview Section */
+    .avatar-preview-section {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px dashed var(--vintage-border);
+        text-align: center;
+    }
+
+        .avatar-preview-section h5 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+    .preview-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .preview-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 4px solid var(--gold);
+        overflow: hidden;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        background: var(--paper-darker);
+    }
+
+        .preview-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .preview-container p {
+        font-size: 0.85rem;
+        color: var(--text-dark);
+        opacity: 0.7;
+        font-style: italic;
+    }
+
+    /* Modal Footer */
+    .avatar-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        padding: 1.25rem 1.5rem;
+        border-top: 3px solid var(--vintage-border);
+        background: rgba(139, 90, 43, 0.1);
+        position: relative;
+        z-index: 1;
+    }
+
+    .btn-modal-primary,
+    .btn-modal-secondary {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        font-family: 'Playfair Display', serif;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        border: none;
+        gap: 0.5rem;
+        min-height: 44px;
+    }
+
+    .btn-modal-primary {
+        background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+        color: var(--text-dark);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+        .btn-modal-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-modal-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+    .btn-modal-secondary {
+        background: transparent;
+        color: var(--text-dark);
+        border: 2px solid var(--vintage-border);
+    }
+
+        .btn-modal-secondary:hover {
+            background: rgba(139, 90, 43, 0.1);
+        }
+
+    /* Toast Notification */
+    .avatar-toast {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        font-family: 'Playfair Display', serif;
+        font-weight: 600;
+        z-index: 10000;
+        opacity: 0;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .avatar-toast i {
+            font-size: 1.2rem;
+        }
+
+        .avatar-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+    /* ========== RESPONSIVE ========== */
+    @@media (max-width: 992px) {
+        .profile-container-modern .row.g-4 {
+            flex-wrap: wrap;
+        }
+
+        .profile-container-modern .col-lg-3,
+        .profile-container-modern .col-lg-9 {
+            flex: 0 0 100%;
+            max-width: 100%;
+            position: static;
+        }
+
+        .profile-container-modern .col-lg-3 {
+            margin-bottom: 1.5rem;
+        }
+
+        .modern-profile-form .col-md-6 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .profile-container-modern .container {
+            padding: 0 20px;
+        }
+
+        .profile-actions {
+            flex-direction: column;
+        }
+
+        .btn-profile-primary,
+        .btn-profile-secondary,
+        .btn-profile-warning {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .crop-container {
+            height: 250px;
+        }
+    }
+</style>
+
+<div class="profile-container-modern">
+    <div class="container py-5">
+        <div class="row g-4">
+            <!-- Sidebar -->
+            <div class="col-lg-3">
+                <div class="profile-sidebar-modern">
+                    <div class="text-center mb-4">
+                        <!-- Clickable Avatar Wrapper -->
+                        <div class="profile-avatar-wrapper" id="avatarWrapper" title="Click to change profile picture">
+                            <div class="profile-avatar-modern" id="profileAvatar">
+                                <img src="" alt="Profile" class="avatar-image" id="avatarImage" style="display: none;" />
+                                <i class="fas fa-user-circle" id="avatarIcon"></i>
+                            </div>
+                            <div class="avatar-edit-overlay">
+                                <i class="fas fa-camera"></i>
+                                <span>Change</span>
+                            </div>
+                        </div>
+                        <h4 class="profile-username mt-3">@Model.Name</h4>
+                        <span class="profile-role-badge staff-badge">@Model.Role</span>
+                    </div>
+
+                    <div class="profile-menu">
+                        <a href="#profile-info" class="profile-menu-item active">
+                            <i class="fas fa-user"></i>
+                            <span>Profile Information</span>
+                        </a>
+                        <a href="@Url.Action("Dashboard", "Staff")" class="profile-menu-item">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="@Url.Action("OrderManagement", "Staff")" class="profile-menu-item">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>Manage Orders</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <!-- Profile Information Card -->
+                <div class="profile-card-modern" id="profile-info">
+                    <div class="profile-card-header">
+                        <h4><i class="fas fa-user-edit"></i> Profile Information</h4>
+                        <p>Update your personal details and information</p>
+                    </div>
+                    <div class="profile-card-body">
+                        <form asp-action="UpdateStaffProfile" method="post" class="modern-profile-form">
+                            <input type="hidden" asp-for="UserID" />
+                            <input type="hidden" asp-for="Role" />
+                            <input type="hidden" asp-for="StaffStatus" />
+
+                            <div class="row g-3">
+                                <!-- User ID (Disabled) -->
+                                <div class="col-md-6">
+                                    <div class="form-group-profile">
+                                        <label class="form-label-profile">
+                                            <i class="fas fa-id-badge"></i> Staff ID
+                                        </label>
+                                        <input type="text"
+                                               class="form-control-profile disabled-input"
+                                               value="@Model.UserID"
+                                               disabled />
+                                        <small class="form-hint">Staff ID cannot be changed</small>
+                                    </div>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="col-md-6">
+                                    <div class="form-group-profile">
+                                        <label asp-for="Email" class="form-label-profile">
+                                            <i class="fas fa-envelope"></i> Email Address <span class="text-danger">*</span>
+                                        </label>
+                                        <input asp-for="Email"
+                                               class="form-control-profile"
+                                               type="email"
+                                               placeholder="your@email.com" />
+                                        <span asp-validation-for="Email" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Full Name -->
+                                <div class="col-12">
+                                    <div class="form-group-profile">
+                                        <label asp-for="Name" class="form-label-profile">
+                                            <i class="fas fa-user"></i> Full Name <span class="text-danger">*</span>
+                                        </label>
+                                        <input asp-for="Name"
+                                               class="form-control-profile"
+                                               placeholder="Enter your full name" />
+                                        <span asp-validation-for="Name" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Phone Number -->
+                                <div class="col-md-6">
+                                    <div class="form-group-profile">
+                                        <label asp-for="Phone" class="form-label-profile">
+                                            <i class="fas fa-phone"></i> Phone Number <span class="text-danger">*</span>
+                                        </label>
+                                        <input asp-for="Phone"
+                                               class="form-control-profile"
+                                               placeholder="+60 123-456-789" />
+                                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <!-- User Role -->
+                                <div class="col-md-6">
+                                    <div class="form-group-profile">
+                                        <label class="form-label-profile">
+                                            <i class="fas fa-user-tag"></i> User Role
+                                        </label>
+                                        <input type="text"
+                                               class="form-control-profile disabled-input"
+                                               value="@Model.Role"
+                                               disabled />
+                                    </div>
+                                </div>
+
+                                <!-- Staff Status -->
+                                <div class="col-md-6">
+                                    <div class="form-group-profile">
+                                        <label class="form-label-profile">
+                                            <i class="fas fa-toggle-on"></i> Employment Status
+                                        </label>
+                                        <div class="status-badge @(Model.StaffStatus == Mini_Project.Models.StaffStatus.Active ? "status-active" : "status-inactive")">
+                                            <i class="fas @(Model.StaffStatus == Mini_Project.Models.StaffStatus.Active ? "fa-check-circle" : "fa-times-circle")"></i>
+                                            @Model.StaffStatus
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Account Type -->
+                                <div class="col-md-6">
+                                    <div class="form-group-profile">
+                                        <label class="form-label-profile">
+                                            <i class="fas fa-shield-alt"></i> Account Type
+                                        </label>
+                                        <div class="status-badge status-active">
+                                            <i class="fas fa-briefcase"></i>
+                                            Staff Member
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="profile-actions">
+                                <a asp-controller="Staff" asp-action="Dashboard" class="btn-profile-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn-profile-primary">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Change Password Card -->
+                <div class="profile-card-modern mt-4">
+                    <div class="profile-card-header">
+                        <h4><i class="fas fa-key"></i> Change Password</h4>
+                        <p>Update your password to keep your account secure</p>
+                    </div>
+                    <div class="profile-card-body">
+                        <form id="changePasswordForm">
+                            <div class="row g-3">
+                                <!-- Current Password -->
+                                <div class="col-12">
+                                    <div class="form-group-profile">
+                                        <label class="form-label-profile">
+                                            <i class="fas fa-lock"></i> Current Password <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="password-input-wrapper">
+                                            <input type="password"
+                                                   class="form-control-profile"
+                                                   id="currentPassword"
+                                                   placeholder="Enter current password" />
+                                            <button type="button" class="password-toggle-btn" onclick="togglePasswordField('currentPassword', 'toggleIcon1')">
+                                                <i class="fas fa-eye" id="toggleIcon1"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- New Password -->
+                                <div class="col-md-6">
+                                    <div class="form-group-profile">
+                                        <label class="form-label-profile">
+                                            <i class="fas fa-lock"></i> New Password <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="password-input-wrapper">
+                                            <input type="password"
+                                                   class="form-control-profile"
+                                                   id="newPassword"
+                                                   placeholder="Enter new password" />
+                                            <button type="button" class="password-toggle-btn" onclick="togglePasswordField('newPassword', 'toggleIcon2')">
+                                                <i class="fas fa-eye" id="toggleIcon2"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Confirm Password -->
+                                <div class="col-md-6">
+                                    <div class="form-group-profile">
+                                        <label class="form-label-profile">
+                                            <i class="fas fa-lock"></i> Confirm New Password <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="password-input-wrapper">
+                                            <input type="password"
+                                                   class="form-control-profile"
+                                                   id="confirmPassword"
+                                                   placeholder="Confirm new password" />
+                                            <button type="button" class="password-toggle-btn" onclick="togglePasswordField('confirmPassword', 'toggleIcon3')">
+                                                <i class="fas fa-eye" id="toggleIcon3"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Button -->
+                            <div class="profile-actions">
+                                <button type="submit" class="btn-profile-warning">
+                                    <i class="fas fa-key"></i> Update Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== AVATAR UPLOAD MODAL ========== -->
+<div class="avatar-modal-overlay" id="avatarModal">
+    <div class="avatar-modal">
+        <!-- Modal Header -->
+        <div class="avatar-modal-header">
+            <h4><i class="fas fa-user-circle me-2"></i>Change Profile Picture</h4>
+            <button type="button" class="avatar-modal-close" id="closeModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="avatar-modal-body">
+            <!-- Upload Section (shown first) -->
+            <div class="avatar-upload-section" id="uploadSection">
+                <div class="avatar-dropzone" id="dropzone">
+                    <div class="dropzone-content">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h5>Drag & Drop your photo here</h5>
+                        <p>or</p>
+                        <label for="fileInput" class="btn-browse">
+                            <i class="fas fa-folder-open me-2"></i>Browse Files
+                        </label>
+                        <input type="file" id="fileInput" accept="image/*" hidden />
+                        <p class="file-hint">Supports: JPG, PNG, GIF (Max 5MB)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crop Section (shown after upload) -->
+            <div class="avatar-crop-section" id="cropSection" style="display: none;">
+                <div class="crop-container">
+                    <img id="cropImage" src="" alt="Crop Preview" />
+                </div>
+
+                <!-- Crop Controls -->
+                <div class="crop-controls">
+                    <div class="crop-control-group">
+                        <label><i class="fas fa-search-plus"></i> Zoom</label>
+                        <input type="range" id="zoomRange" min="0.1" max="3" step="0.1" value="1" />
+                    </div>
+                    <div class="crop-control-group">
+                        <label><i class="fas fa-sync-alt"></i> Rotate</label>
+                        <div class="rotate-buttons">
+                            <button type="button" class="btn-rotate" id="rotateLeft" title="Rotate Left">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                            <button type="button" class="btn-rotate" id="rotateRight" title="Rotate Right">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="crop-control-group">
+                        <label><i class="fas fa-arrows-alt"></i> Flip</label>
+                        <div class="flip-buttons">
+                            <button type="button" class="btn-flip" id="flipH" title="Flip Horizontal">
+                                <i class="fas fa-arrows-alt-h"></i>
+                            </button>
+                            <button type="button" class="btn-flip" id="flipV" title="Flip Vertical">
+                                <i class="fas fa-arrows-alt-v"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="avatar-preview-section" id="previewSection" style="display: none;">
+                <h5><i class="fas fa-eye me-2"></i>Preview</h5>
+                <div class="preview-container">
+                    <div class="preview-circle">
+                        <img id="previewImage" src="" alt="Preview" />
+                    </div>
+                    <p>This is how your profile picture will look</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="avatar-modal-footer">
+            <button type="button" class="btn-modal-secondary" id="cancelBtn">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <button type="button" class="btn-modal-secondary" id="backBtn" style="display: none;">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button type="button" class="btn-modal-primary" id="saveBtn" style="display: none;">
+                <i class="fas fa-check"></i> Save Photo
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+
+    <!-- Cropper.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+
+    <script>
+        // ========== VARIABLES ==========
+        let cropper = null;
+        let currentFile = null;
+        const avatarWrapper = document.getElementById('avatarWrapper');
+        const avatarModal = document.getElementById('avatarModal');
+        const closeModal = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const backBtn = document.getElementById('backBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const fileInput = document.getElementById('fileInput');
+        const dropzone = document.getElementById('dropzone');
+        const uploadSection = document.getElementById('uploadSection');
+        const cropSection = document.getElementById('cropSection');
+        const previewSection = document.getElementById('previewSection');
+        const cropImage = document.getElementById('cropImage');
+        const previewImage = document.getElementById('previewImage');
+        const avatarImage = document.getElementById('avatarImage');
+        const avatarIcon = document.getElementById('avatarIcon');
+        const zoomRange = document.getElementById('zoomRange');
+
+        // Use staff-specific localStorage key
+        const storageKey = 'staffProfileAvatar_@Model.UserID';
+
+        // ========== LOAD SAVED AVATAR ON PAGE LOAD ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedAvatar();
+        });
+            function loadSavedAvatar() {
+                // First try to load from server (ViewData)
+                const serverAvatar = '@(ViewData["UserAvatar"]?.ToString() ?? "")';
+
+                console.log('Loading avatar - Server path:', serverAvatar);
+
+                if (serverAvatar && serverAvatar !== '') {
+                    // Server has a profile picture
+                    avatarImage.src = serverAvatar;
+                    avatarImage.style.display = 'block';
+                    avatarIcon.style.display = 'none';
+
+                    // Also save to localStorage for offline use
+                    localStorage.setItem('profileAvatar_@Model.UserID', serverAvatar);
+                    console.log('Loaded avatar from server:', serverAvatar);
+                } else {
+                    // Fallback to localStorage (user-specific key)
+                    const savedAvatar = localStorage.getItem('profileAvatar_@Model.UserID');
+                    if (savedAvatar) {
+                        avatarImage.src = savedAvatar;
+                        avatarImage.style.display = 'block';
+                        avatarIcon.style.display = 'none';
+                        console.log('✓ Loaded avatar from localStorage');
+                    } else {
+                        console.log('No avatar found, showing default icon');
+                    }
+                }
+            }
+
+        // ========== MODAL CONTROLS ==========
+        avatarWrapper.addEventListener('click', function() {
+            openModal();
+        });
+
+        closeModal.addEventListener('click', closeModalHandler);
+        cancelBtn.addEventListener('click', closeModalHandler);
+
+        // Close on overlay click
+        avatarModal.addEventListener('click', function(e) {
+            if (e.target === avatarModal) {
+                closeModalHandler();
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && avatarModal.classList.contains('active')) {
+                closeModalHandler();
+            }
+        });
+
+        function openModal() {
+            avatarModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            resetModal();
+        }
+
+        function closeModalHandler() {
+            avatarModal.classList.remove('active');
+            document.body.style.overflow = '';
+            resetModal();
+        }
+
+        function resetModal() {
+            uploadSection.style.display = 'block';
+            cropSection.style.display = 'none';
+            previewSection.style.display = 'none';
+            backBtn.style.display = 'none';
+            saveBtn.style.display = 'none';
+            cancelBtn.style.display = 'inline-flex';
+            fileInput.value = '';
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+        }
+
+        // ========== FILE UPLOAD ==========
+        fileInput.addEventListener('change', function(e) {
+            handleFile(e.target.files[0]);
+        });
+
+        // Drag & Drop
+        dropzone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            handleFile(file);
+        });
+
+        function handleFile(file) {
+            if (!file) return;
+
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file (JPG, PNG, GIF)');
+                return;
+            }
+
+            // Validate file size (5MB max)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File size must be less than 5MB');
+                return;
+            }
+
+            currentFile = file;
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                showCropSection(e.target.result);
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        // ========== CROP SECTION ==========
+        function showCropSection(imageSrc) {
+            uploadSection.style.display = 'none';
+            cropSection.style.display = 'block';
+            previewSection.style.display = 'block';
+            backBtn.style.display = 'inline-flex';
+            saveBtn.style.display = 'inline-flex';
+            cancelBtn.style.display = 'none';
+
+            cropImage.src = imageSrc;
+
+            // Initialize Cropper
+            if (cropper) {
+                cropper.destroy();
+            }
+
+            cropper = new Cropper(cropImage, {
+                aspectRatio: 1,
+                viewMode: 1,
+                dragMode: 'move',
+                autoCropArea: 0.9,
+                restore: false,
+                guides: true,
+                center: true,
+                highlight: false,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                toggleDragModeOnDblclick: false,
+                ready: function() {
+                    updatePreview();
+                },
+                crop: function() {
+                    updatePreview();
+                }
+            });
+        }
+
+        // Zoom control
+        zoomRange.addEventListener('input', function() {
+            if (cropper) {
+                cropper.zoomTo(parseFloat(this.value));
+            }
+        });
+
+        // Rotate controls
+        document.getElementById('rotateLeft').addEventListener('click', function() {
+            if (cropper) cropper.rotate(-90);
+        });
+
+        document.getElementById('rotateRight').addEventListener('click', function() {
+            if (cropper) cropper.rotate(90);
+        });
+
+        // Flip controls
+        let scaleX = 1;
+        let scaleY = 1;
+
+        document.getElementById('flipH').addEventListener('click', function() {
+            if (cropper) {
+                scaleX = -scaleX;
+                cropper.scaleX(scaleX);
+            }
+        });
+
+        document.getElementById('flipV').addEventListener('click', function() {
+            if (cropper) {
+                scaleY = -scaleY;
+                cropper.scaleY(scaleY);
+            }
+        });
+
+        // Back button
+        backBtn.addEventListener('click', function() {
+            resetModal();
+        });
+
+        // ========== PREVIEW ==========
+        function updatePreview() {
+            if (cropper) {
+                const canvas = cropper.getCroppedCanvas({
+                    width: 200,
+                    height: 200,
+                    imageSmoothingEnabled: true,
+                    imageSmoothingQuality: 'high'
+                });
+
+                if (canvas) {
+                    previewImage.src = canvas.toDataURL('image/jpeg', 0.9);
+                }
+            }
+        }
+
+                // ========== SAVE PHOTO ==========
+        saveBtn.addEventListener('click', function() {  // CHANGED FROM saveBtnAvatar
+            if (!cropper) return;
+
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            const canvas = cropper.getCroppedCanvas({
+                width: 300,
+                height: 300,
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high'
+            });
+
+            const imageData = canvas.toDataURL('image/jpeg', 0.9);
+            const userId = '@Model.UserID';
+
+            // Save to localStorage immediately (for instant feedback)
+            localStorage.setItem(`profileAvatar_${userId}`, imageData);
+            localStorage.setItem('profileAvatar', imageData); // Generic key
+
+            // Update avatar display
+            avatarImage.src = imageData;
+            avatarImage.style.display = 'block';
+            avatarIcon.style.display = 'none';
+
+            // Send to server - CORRECT ENDPOINT FOR STAFF
+            fetch('/Staff/UploadProfilePicture', {  // Changed from /Account to /Staff
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ imageData: imageData })
+            })
+            .then(response => response.json())
+            .then(data => {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-check"></i> Save Photo';
+
+                if (data.success) {
+                    console.log('✓ Avatar uploaded to server:', data.imageUrl);
+
+                    // Update with server URL (permanent storage)
+                    if (data.imageUrl) {
+                        avatarImage.src = data.imageUrl;
+                        localStorage.setItem(`profileAvatar_${userId}`, data.imageUrl);
+                        localStorage.setItem('profileAvatar', data.imageUrl);
+                    }
+
+                    // Dispatch event to update navbar
+                    window.dispatchEvent(new Event('avatarUpdated'));
+
+                    closeModalHandler();
+                    showSuccessMessage('Profile picture updated successfully!');
+
+                    // Reload page after 1.5 seconds
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    console.error('Server save failed:', data.message);
+                    closeModalHandler();
+                    showSuccessMessage('Profile picture saved locally');
+                }
+            })
+            .catch(error => {
+                console.error('Upload error:', error);
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-check"></i> Save Photo';
+                closeModalHandler();
+                showSuccessMessage('Profile picture saved locally');
+            });
+        });
+
+        function saveToServer(imageData) {
+            // Send to server via AJAX
+            fetch('/Staff/UploadProfilePicture', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({ imageData: imageData })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Avatar saved to server:', data);
+            })
+            .catch(error => {
+                console.log('Server save skipped (using localStorage):', error);
+            });
+        }
+
+        function showSuccessMessage() {
+            // Create toast notification
+            const toast = document.createElement('div');
+            toast.className = 'avatar-toast';
+            toast.innerHTML = '<i class="fas fa-check-circle"></i> Profile picture updated successfully!';
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ========== PASSWORD TOGGLE ==========
+        function togglePasswordField(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+                // ========== CHANGE PASSWORD FORM ==========
+        document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Validation
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showPasswordMessage('Please fill in all password fields', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showPasswordMessage('New password and confirmation do not match', 'error');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showPasswordMessage('New password must be at least 6 characters long', 'error');
+                return;
+            }
+
+            if (newPassword === currentPassword) {
+                showPasswordMessage('New password must be different from current password', 'error');
+                return;
+            }
+
+            // Disable submit button
+            const submitBtn = this.querySelector('.btn-profile-warning');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+
+            try {
+                const response = await fetch('@Url.Action("ChangePassword", "Staff")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword,
+                        newPassword: newPassword,
+                        confirmPassword: confirmPassword
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showPasswordMessage(data.message, 'success');
+                    // Reset form after successful change
+                    this.reset();
+
+                    // Hide password fields after 2 seconds
+                    setTimeout(() => {
+                        document.querySelectorAll('.password-input-wrapper input').forEach(input => {
+                            input.type = 'password';
+                        });
+                        document.querySelectorAll('.password-toggle-btn i').forEach(icon => {
+                            icon.classList.remove('fa-eye-slash');
+                            icon.classList.add('fa-eye');
+                        });
+                    }, 2000);
+                } else {
+                    showPasswordMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showPasswordMessage('An error occurred. Please try again.', 'error');
+            } finally {
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        // Helper function to show password change messages
+        function showPasswordMessage(message, type) {
+            const toast = document.createElement('div');
+            toast.className = 'avatar-toast';
+
+            if (type === 'success') {
+                toast.style.background = 'linear-gradient(135deg, #10b981 0%, #047857 100%)';
+                toast.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            } else {
+                toast.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+                toast.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+            }
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+}

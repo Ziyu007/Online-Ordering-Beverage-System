@@ -1,0 +1,195 @@
+﻿﻿
+@model List<Mini_Project.Models.Order>
+@using Mini_Project.Helpers
+
+<table class="order-table">
+    <thead>
+        <tr>
+            <th data-sort="orderID">
+                Order ID <span class="sort-indicator"></span>
+            </th>
+            <th data-sort="customerName">
+                Customer <span class="sort-indicator"></span>
+            </th>
+            <th>Items</th>
+            <th data-sort="totalAmount">
+                Total <span class="sort-indicator"></span>
+            </th>
+            <th data-sort="orderStatus">
+                Status <span class="sort-indicator"></span>
+            </th>
+            <th data-sort="orderDate">
+                Order Time <span class="sort-indicator"></span>
+            </th>
+            <th data-sort="pickUpTime">
+                Pick Up Time <span class="sort-indicator"></span>
+            </th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model)
+        {
+            <tr data-order-id="@order.OrderID">
+                <td><strong>#@order.OrderID</strong></td>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                            @if (!string.IsNullOrEmpty(order.Customer?.Profile))
+                            {
+                                <img src="@ImageHelper.ConvertToWebPath(order.Customer.Profile)"
+                                     alt="@order.Customer.Name"
+                                     class="avatar avatar-small" style="width:70px;height:70px;"
+                                     onerror="this.src='/images/default-avatar.png'; this.onerror=null;">
+                            }
+                            else
+                            {
+                                <div class="default-avatar default-avatar-small">
+                                    @GetInitials(order.Customer?.Name ?? "U")
+                                </div>
+                            }
+                        <div>
+                            <div class="fw-bold">@order.Customer?.Name</div>
+                            <small class="text-muted">@order.Customer?.Phone</small>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="order-items-list">
+                        @if (order.OrderedItems != null && order.OrderedItems.Any())
+                        {
+                            @foreach (var item in order.OrderedItems.Take(2))
+                            {
+                                <div class="order-item">
+                                    <span class="order-item-name">@item.Product?.ProductName</span>
+                                    <span class="order-item-quantity">x @item.Quantity</span>
+                                </div>
+                            }
+                            @if (order.OrderedItems.Count > 2)
+                            {
+                                <div class="order-more-items">
+                                    +@(order.OrderedItems.Count - 2) more items
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-muted">No items</div>
+                        }
+                    </div>
+                </td>
+                <td><strong>RM @order.TotalAmount.ToString("F2")</strong></td>
+                <td>
+                    @{
+                        var statusClass = "";
+                        var statusText = "";
+                        switch (order.OrderStatus)
+                        {
+                            case OrderStatus.Pending:
+                                statusClass = "status-pending";
+                                statusText = "Pending";
+                                break;
+                            case OrderStatus.Preparing:
+                                statusClass = "status-preparing";
+                                statusText = "Preparing";
+                                break;
+                            case OrderStatus.ReadyForPickup:
+                                statusClass = "status-ready";
+                                statusText = "Ready";
+                                break;
+                            case OrderStatus.Completed:
+                                statusClass = "status-completed";
+                                statusText = "Completed";
+                                break;
+                            case OrderStatus.Cancelled:
+                                statusClass = "status-cancelled";
+                                statusText = "Cancelled";
+                                break;
+                            default:
+                                statusClass = "status-pending";
+                                statusText = order.OrderStatus.ToString();
+                                break;
+                        }
+                    }
+                    <span class="order-status-badge @statusClass">@statusText</span>
+                </td>
+                <td>
+                    <div class="order-time">
+                        <div>@order.OrderDate.ToString("MMM dd, yyyy")</div>
+                        <small class="text-muted">@order.OrderTime.ToString(@"hh\:mm")</small>
+                    </div>
+                </td>
+                <td>
+                    <span class="pickup-time">@(order.PickUpTime ?? "ASAP")</span>
+                </td>
+                <td>
+                    <div class="order-actions">
+                        <button class="btn-order-action btn-order-view" onclick="viewOrderDetails('@order.OrderID')">
+                            <i class="fas fa-eye"></i>
+                            <span>View</span>
+                        </button>
+                        @if (order.OrderStatus == OrderStatus.Pending)
+                        {
+                            <button class="btn-order-action btn-order-confirm"
+                                    onclick="showConfirmation('@order.OrderID', 'Preparing', 'Confirm Order', 'Are you sure you want to confirm this order and start preparation?')">
+                                <i class="fas fa-check"></i>
+                                <span>Confirm</span>
+                            </button>
+                        }
+                        else if (order.OrderStatus == OrderStatus.Preparing)
+                        {
+                            <button class="btn-order-action btn-order-ready"
+                                    onclick="showConfirmation('@order.OrderID', 'ReadyForPickup', 'Mark as Ready', 'Is this order ready for customer pickup?')">
+                                <i class="fas fa-flag"></i>
+                                <span>Ready</span>
+                            </button>
+                        }
+                        else if (order.OrderStatus == OrderStatus.ReadyForPickup)
+                        {
+                            <button class="btn-order-action btn-order-complete"
+                                    onclick="showConfirmation('@order.OrderID', 'Completed', 'Complete Order', 'Confirm that the customer has picked up this order?')">
+                                <i class="fas fa-check-double"></i>
+                                <span>Complete</span>
+                            </button>
+                        }
+                        @if (order.OrderStatus == OrderStatus.Pending || order.OrderStatus == OrderStatus.Preparing)
+                        {
+                            <button class="btn-order-action btn-order-cancel"
+                                    onclick="showConfirmation('@order.OrderID', 'Cancelled', 'Cancel Order', 'Are you sure you want to cancel this order? This action cannot be undone.')">
+                                <i class="fas fa-times"></i>
+                                <span>Cancel</span>
+                            </button>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="9" class="text-center py-4">
+                    <div class="admin-empty-state">
+                        <i class="fas fa-shopping-bag"></i>
+                        <h4>No Orders Found</h4>
+                        <p>No orders match your current filters.</p>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@functions {
+    private string GetInitials(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+            return "U";
+
+        var names = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (names.Length >= 2)
+            return $"{names[0][0]}{names[1][0]}".ToUpper();
+        else if (names.Length == 1)
+            return names[0].Length >= 2 ? names[0].Substring(0, 2).ToUpper() : names[0].ToUpper();
+        else
+            return "U";
+    }
+}

@@ -1,0 +1,1949 @@
+﻿@model Mini_Project.ViewModels.ProductIndexVM
+@using Mini_Project.Models
+
+@{
+    // Get user info from session
+    var userRole = Context.Session.GetString("UserRole") ?? "";
+    var userPermissions = Context.Session.GetString("UserPermissions") ?? "";
+
+    // Determine layout based on user role and permissions
+    if (userRole == "Staff" && userPermissions.Contains("ProductManagement"))
+    {
+        // Staff with product management permission sees staff layout
+        Layout = "~/Views/Shared/_StaffLayout.cshtml";
+    }
+    else if (userRole == "Administrator")
+    {
+        // Admin sees admin layout
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (userRole == "Staff")
+    {
+        // Staff without product management permission - redirect
+        Layout = "~/Views/Shared/_StaffLayout.cshtml";
+        // You might want to add a permission denied message here
+        <script>
+            alert('You do not have permission to access Product Management.');
+            window.location.href = '/Staff/Dashboard';
+        </script>
+    }
+    else
+    {
+        // Not logged in or other roles - redirect to login
+        <script>
+            window.location.href = '/Account/Login?returnUrl=@Context.Request.Path';
+        </script>
+        return;
+    }
+
+    ViewData["Title"] = "Product Management";
+    ViewData["ActivePage"] = "products";
+
+    // Rest of your existing code...
+    var totalPages = (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize);
+    if (totalPages == 0) totalPages = 1;
+}
+
+<link href="~/css/ProductManagement.css" rel="stylesheet" />
+
+<style>
+    /* ========== TOAST NOTIFICATIONS ========== */
+    .admin-toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 99999;
+        max-width: 400px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .admin-toast {
+        background: white;
+        border-radius: 8px;
+        padding: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        border-left: 4px solid;
+        transform: translateX(120%);
+        opacity: 0;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .admin-toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+    .admin-toast-success {
+        border-left-color: #10b981;
+        background: linear-gradient(90deg, #f0fdf4 0%, white 100%);
+    }
+
+    .admin-toast-error {
+        border-left-color: #ef4444;
+        background: linear-gradient(90deg, #fef2f2 0%, white 100%);
+    }
+
+    .admin-toast-warning {
+        border-left-color: #f59e0b;
+        background: linear-gradient(90deg, #fef3c7 0%, white 100%);
+    }
+
+    .admin-toast-info {
+        border-left-color: #3b82f6;
+        background: linear-gradient(90deg, #eff6ff 0%, white 100%);
+    }
+
+    .admin-toast-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+    }
+
+    .admin-toast-success .admin-toast-icon {
+        background: #10b981;
+        color: white;
+    }
+
+    .admin-toast-error .admin-toast-icon {
+        background: #ef4444;
+        color: white;
+    }
+
+    .admin-toast-warning .admin-toast-icon {
+        background: #f59e0b;
+        color: white;
+    }
+
+    .admin-toast-info .admin-toast-icon {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .admin-toast-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .admin-toast-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin: 0 0 4px 0;
+        color: #1f2937;
+    }
+
+    .admin-toast-success .admin-toast-title {
+        color: #065f46;
+    }
+
+    .admin-toast-error .admin-toast-title {
+        color: #991b1b;
+    }
+
+    .admin-toast-warning .admin-toast-title {
+        color: #92400e;
+    }
+
+    .admin-toast-info .admin-toast-title {
+        color: #1e40af;
+    }
+
+    .admin-toast-message {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .admin-toast-close {
+        background: none;
+        border: none;
+        color: #9ca3af;
+        cursor: pointer;
+        font-size: 1rem;
+        padding: 0;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: color 0.2s ease;
+    }
+
+        .admin-toast-close:hover {
+            color: #4b5563;
+        }
+
+    .admin-toast-progress {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .admin-toast-progress-bar {
+        height: 100%;
+        width: 100%;
+        transform-origin: left;
+        animation: progressBar 5s linear forwards;
+    }
+
+    .admin-toast-success .admin-toast-progress-bar {
+        background: #10b981;
+    }
+
+    .admin-toast-error .admin-toast-progress-bar {
+        background: #ef4444;
+    }
+
+    .admin-toast-warning .admin-toast-progress-bar {
+        background: #f59e0b;
+    }
+
+    .admin-toast-info .admin-toast-progress-bar {
+        background: #3b82f6;
+    }
+
+    @@keyframes progressBar {
+        from {
+            transform: scaleX(1);
+        }
+
+        to {
+            transform: scaleX(0);
+        }
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .admin-toast-container {
+            left: 20px;
+            right: 20px;
+            max-width: none;
+        }
+
+        .admin-toast {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="admin-main-content">
+    <div class="product-management-container">
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="admin-page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-top:-120px;">
+            <div style="flex: 1; min-width: 0;">
+                <div class="admin-page-title-section">
+                    <h1 class="admin-page-title">
+                        <i class="fas fa-boxes"></i> Product Management
+                    </h1>
+                    <p class="admin-page-subtitle">
+                        Manage your product inventory, pricing, and availability
+                    </p>
+                </div>
+            </div>
+
+            <div class="admin-page-actions" style="flex-shrink: 0;">
+                <a href="/ProductManagement/CreateProduct" class="btn-product-add" style="background: linear-gradient(135deg, #ffc600 0%, #ffaa00 100%); color: #3A2D1F; border: 2px solid #8b5a2b; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease;">
+                    <i class="fas fa-plus"></i> Add New Product
+                </a>
+            </div>
+        </div>
+
+        <!-- ========== STATISTICS CARDS ========== -->
+        <div class="product-stats-grid" id="productStatsContainer">
+            <div class="product-stat-card" id="statTotalProducts">
+                <div class="product-stat-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <div class="product-stat-content">
+                    <h3>@Model.TotalCount</h3>
+                    <p>Total Products</p>
+                </div>
+            </div>
+            <div class="product-stat-card" id="statAvailableProducts">
+                <div class="product-stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #047857 100%);">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="product-stat-content">
+                    <h3 id="availableCount">0</h3>
+                    <p>Available</p>
+                </div>
+            </div>
+            <div class="product-stat-card" id="statOutOfStock">
+                <div class="product-stat-icon" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="product-stat-content">
+                    <h3 id="outOfStockCount">0</h3>
+                    <p>Out of Stock</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEARCH ERROR DISPLAY -->
+        <div id="searchError" class="alert alert-danger alert-dismissible fade show" style="display: none;">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span id="searchErrorMessage"></span>
+            <button type="button" class="btn-close" onclick="document.getElementById('searchError').style.display='none'"></button>
+        </div>
+
+        <!-- ========== LIST VIEW ========== -->
+        <div id="listView" class="view-content @(Model.ViewMode == "list" ? "active" : "")">
+            <div class="products-table-container">
+                <!-- Filter Section Inside Table Container -->
+                <div class="table-filter-section">
+                    <form id="productFilterForm" method="get" asp-controller="ProductManagement" asp-action="Products">
+                        <input type="hidden" name="viewMode" id="viewModeInput" value="@Model.ViewMode" />
+                        <div class="filter-row">
+                            <div class="filter-medium">
+                                <label class="admin-form-label">
+                                    <i class="fas fa-search me-2"></i>Search Products
+                                </label>
+                                <input type="text"
+                                       class="admin-form-control"
+                                       name="search"
+                                       id="searchInput"
+                                       placeholder="Search by name or description..."
+                                       value="@Model.SearchTerm">
+                            </div>
+                            <div class="filter-small">
+                                <label class="admin-form-label">
+                                    <i class="fas fa-tag me-2"></i>Category
+                                </label>
+                                <select class="admin-form-control" name="category" id="categorySelect">
+                                    <option value="all">All Categories</option>
+                                    @if (ViewBag.Categories != null)
+                                    {
+                                        foreach (var category in ViewBag.Categories as List<Category>)
+                                        {
+                                            if (Model.CategoryId == category.CategoryID)
+                                            {
+                                                <option value="@category.CategoryID" selected="selected">
+                                                    @category.CategoryName
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@category.CategoryID">
+                                                    @category.CategoryName
+                                                </option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="filter-small">
+                                <label class="admin-form-label">
+                                    <i class="fas fa-box me-2"></i>Stock Level
+                                </label>
+                                <select class="admin-form-control" name="stock" id="stockSelect">
+                                    <option value="all">All Stock</option>
+                                    <option value="available" selected="@(Model.StockFilter == "available" ? "selected" : null)">Available</option>
+                                    <option value="out" selected="@(Model.StockFilter == "out" ? "selected" : null)">Out of Stock</option>
+                                </select>
+                            </div>
+
+                            <!-- Per Page Dropdown -->
+                            <div class="filter-small-select">
+                                <label class="admin-form-label">
+                                    <i class="fas fa-list-ol me-2"></i>Per Page
+                                </label>
+                                <select class="admin-form-control" name="pageSize" id="pageSizeSelect">
+                                    @{
+                                        int[] pageSizes = { 10, 20, 50, 100 };
+                                        foreach (var size in pageSizes)
+                                        {
+                                            if (Model.PageSize == size)
+                                            {
+                                                <option value="@size" selected="selected">@size</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@size">@size</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Apply & Reset Buttons -->
+                            <div class="admin-filter-actions">
+                                <button type="button" id="applyFiltersBtn" class="btn-apply-filters">
+                                    <i class="fas fa-sliders-h"></i> Apply
+                                </button>
+                                <button type="button" id="resetFiltersBtn" class="btn-apply-filters">
+                                    <i class="fas fa-undo"></i> Reset
+                                </button>
+                            </div>
+
+                            <!-- Single View Toggle Button -->
+                            <div class="view-toggle-container">
+                                <button type="button" id="viewToggle" class="view-toggle-single"
+                                        data-current-view="@Model.ViewMode">
+                                    <span class="view-toggle-icon">
+                                        <i class="@(Model.ViewMode == "list" ? "fas fa-list" : "fas fa-th-large")"></i>
+                                    </span>
+                                    <span class="view-toggle-text">
+                                        @(Model.ViewMode == "list" ? "List View" : "Grid View")
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="admin-table-wrapper">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Badge</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            @if (Model.Items != null && Model.Items.Any())
+                            {
+                                foreach (var product in Model.Items)
+                                {
+                                    var highlightClass = ViewBag.HighlightId != null && ViewBag.HighlightId == product.ProductID ? "product-row-highlighted" : "";
+
+                                    <tr class="@highlightClass" data-product-id="@product.ProductID">
+                                        <td class="text-center">
+                                            <div class="avatar avatar-table default-avatar default-avatar-table">
+                                                <img src="@product.Image"
+                                                     alt="@product.ProductName"
+                                                     onerror="this.src='/images/products/default-product.png'"
+                                                     class="avatar-table"
+                                                     style="width: 100px; height: 100px; object-fit: contain;">
+                                            </div>
+                                        </td>
+                                        <td class="product-info-cell">
+                                            <strong>@product.ProductName</strong>
+                                            <div class="admin-table-sub-text" id="desc-@product.ProductID" data-full-desc="@product.Description">
+                                                @if (!string.IsNullOrEmpty(product.Description))
+                                                {
+                                                    var desc = product.Description.Length > 60 ? product.Description.Substring(0, 60) + "..." : product.Description;
+                                                    @desc
+                                                    @if (product.Description.Length > 60)
+                                                    {
+                                                        <span class="product-info-expand">
+                                                            <button type="button" class="btn-read-more" onclick="toggleDescription('@product.ProductID')">
+                                                                <i class="fas fa-chevron-down"></i> Read More
+                                                            </button>
+                                                        </span>
+                                                    }
+                                                }
+                                            </div>
+                                            <small class="text-muted">ID: @product.ProductID</small>
+                                        </td>
+                                        <td>
+                                            @if (product.Category != null)
+                                            {
+                                                <span class="badge-category">
+                                                    <i class="fas fa-tag me-2"></i>@product.Category.CategoryName
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Uncategorized</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <strong class="product-price-rm">@product.Price.ToString("N2")</strong>
+                                        </td>
+                                        <td>
+                                            <div class="stock-indicator">
+                                                @if (product.StockQuantity == 0)
+                                                {
+                                                    <span class="stock-dot stock-dot-out"></span>
+                                                    <span class="text-danger">0</span>
+                                                }
+                                                else if (product.StockQuantity < 10)
+                                                {
+                                                    <span class="stock-dot stock-dot-low"></span>
+                                                    <span class="text-warning">@product.StockQuantity</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="stock-dot stock-dot-healthy"></span>
+                                                    <span class="text-success">@product.StockQuantity</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @if (product.ProductStatus == ProductStatus.Available)
+                                            {
+                                                <span class="product-status-badge product-status-available">
+                                                    <i class="fas fa-check-circle me-2"></i>Available
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="product-status-badge product-status-outofstock">
+                                                    <i class="fas fa-times-circle me-2"></i>Out of Stock
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @{
+                                                string badgeHtml = "";
+                                                switch (product.Badge)
+                                                {
+                                                    case ProductBadge.BestSeller:
+                                                        badgeHtml = "<span class='badge popular'><i class='fas fa-crown me-2'></i>Best Seller</span>";
+                                                        break;
+                                                    case ProductBadge.New:
+                                                        badgeHtml = "<span class='badge new'><i class='fas fa-star me-2'></i>New</span>";
+                                                        break;
+                                                    case ProductBadge.Limited:
+                                                        badgeHtml = "<span class='badge limited'><i class='fas fa-exclamation me-2'></i>Limited</span>";
+                                                        break;
+                                                    case ProductBadge.Seasonal:
+                                                        badgeHtml = "<span class='badge seasonal'><i class='fas fa-leaf me-2'></i>Seasonal</span>";
+                                                        break;
+                                                    case ProductBadge.LowCaffeine:
+                                                        badgeHtml = "<span class='badge low-caffeine'><i class='fas fa-battery-quarter me-2'></i>Low Caffeine</span>";
+                                                        break;
+                                                    case ProductBadge.MediumCaffeine:
+                                                        badgeHtml = "<span class='badge medium-caffeine'><i class='fas fa-battery-half me-2'></i>Medium Caffeine</span>";
+                                                        break;
+                                                    case ProductBadge.HighCaffeine:
+                                                        badgeHtml = "<span class='badge high-caffeine'><i class='fas fa-battery-full me-2'></i>High Caffeine</span>";
+                                                        break;
+                                                    default:
+                                                        badgeHtml = "<span class='text-muted'>-</span>";
+                                                        break;
+                                                }
+                                            }
+                                            @Html.Raw(badgeHtml)
+                                        </td>
+                                        <td>
+                                            <div class="table-action-buttons">
+                                                <a href="/ProductManagement/EditProduct/@product.ProductID"
+                                                   class="btn-action btn-edit btn-action-sm">
+                                                    <i class="fas fa-edit me-1"></i> Edit
+                                                </a>
+                                                <button type="button"
+                                                        class="btn-action btn-view btn-action-sm view-product-btn"
+                                                        data-product-id="@product.ProductID"
+                                                        data-product-name="@product.ProductName"
+                                                        data-product-price="@product.Price"
+                                                        data-product-category="@(product.Category != null ? product.Category.CategoryName : "Uncategorized")"
+                                                        data-product-badge="@product.Badge"
+                                                        data-product-desc="@product.Description"
+                                                        data-product-image="@product.Image"
+                                                        data-product-stock="@product.StockQuantity"
+                                                        data-product-recipe="@product.Recipe">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8">
+                                        <div class="products-table-empty-state">
+                                            <i class="far fa-circle products-table-empty-icon"></i>
+                                            <div class="products-table-empty-content">
+                                                <h4 class="products-table-empty-title">
+                                                    @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                                                    {
+                                                        <span>No products found for "<strong>@Model.SearchTerm</strong>"</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>No Products Found</span>
+                                                    }
+                                                </h4>
+                                                <p class="products-table-empty-message">
+                                                    @if (!string.IsNullOrEmpty(Model.SearchTerm) || Model.CategoryId != "all" || Model.StockFilter != "all")
+                                                    {
+                                                        <span>Try adjusting your search filters</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>Try adding new products to get started</span>
+                                                    }
+                                                </p>
+                                                <div class="d-flex justify-content-center gap-2">
+                                                    <a href="/ProductManagement/CreateProduct" class="btn-admin-with-icon">
+                                                        <i class="fas fa-plus me-1"></i> Add New Product
+                                                    </a>
+                                                    @if (!string.IsNullOrEmpty(Model.SearchTerm) || Model.CategoryId != "all" || Model.StockFilter != "all")
+                                                    {
+                                                        <a href="/ProductManagement/Products" class="btn-admin-secondary">
+                                                            <i class="fas fa-undo me-2"></i> Clear Filters
+                                                        </a>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <!-- ========== PAGINATION FOR LIST VIEW ========== -->
+                    <div class="products-pagination">
+                        <span id="pageInfo">Page @Model.Page of @totalPages</span>
+
+                        <div class="products-pagination-btns">
+                            <button class="btn-gold pagination-btn"
+                                    onclick="changePage(@(Model.Page - 1), 'list')"
+                                    @(Model.Page <= 1 ? "disabled" : "")>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+
+                            <button class="btn-gold pagination-btn"
+                                    onclick="changePage(@(Model.Page + 1), 'list')"
+                                    @(Model.Page >= totalPages ? "disabled" : "")>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== GRID VIEW ========== -->
+        <div id="gridView" class="view-content @(Model.ViewMode == "grid" ? "active" : "")">
+            <div class="products-table-container">
+                <!-- Filter Section Inside Table Container -->
+                <div class="table-filter-section">
+                    <form id="productFilterFormGrid" method="get" asp-controller="ProductManagement" asp-action="Products">
+                        <input type="hidden" name="viewMode" id="viewModeInputGrid" value="@Model.ViewMode" />
+
+                        <div class="filter-row">
+                            <div class="filter-medium">
+                                <label class="admin-form-label">
+                                    <i class="fas fa-search me-2"></i>Search Products
+                                </label>
+                                <input type="text"
+                                       class="admin-form-control"
+                                       name="search"
+                                       id="searchInputGrid"
+                                       placeholder="Search by name or description..."
+                                       value="@Model.SearchTerm">
+                            </div>
+                            <div class="filter-small">
+                                <label class="admin-form-label">
+                                    <i class="fas fa-tag me-2"></i>Category
+                                </label>
+                                <select class="admin-form-control" name="category" id="categorySelectGrid">
+                                    <option value="all">All Categories</option>
+                                    @if (ViewBag.Categories != null)
+                                    {
+                                        foreach (var category in ViewBag.Categories as List<Category>)
+                                        {
+                                            if (Model.CategoryId == category.CategoryID)
+                                            {
+                                                <option value="@category.CategoryID" selected="selected">
+                                                    @category.CategoryName
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@category.CategoryID">
+                                                    @category.CategoryName
+                                                </option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="filter-small">
+                                <label class="admin-form-label">
+                                    <i class="fas fa-box me-2"></i>Stock Level
+                                </label>
+                                <select class="admin-form-control" name="stock" id="stockSelectGrid">
+                                    <option value="all">All Stock</option>
+                                    <option value="available" selected="@(Model.StockFilter == "available" ? "selected" : null)">Available</option>
+                                    <option value="out" selected="@(Model.StockFilter == "out" ? "selected" : null)">Out of Stock</option>
+                                </select>
+                            </div>
+
+                            <!-- Per Page Dropdown -->
+                            <div class="filter-small-select">
+                                <label class="admin-form-label">
+                                    <i class="fas fa-list-ol me-2"></i>Per Page
+                                </label>
+                                <select class="admin-form-control" name="pageSize" id="pageSizeSelectGrid">
+                                    @{
+                                        int[] pageSizes = { 10, 20, 50, 100 };
+                                        foreach (var size in pageSizes)
+                                        {
+                                            if (Model.PageSize == size)
+                                            {
+                                                <option value="@size" selected="selected">@size</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@size">@size</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Apply & Reset Buttons -->
+                            <div class="admin-filter-actions">
+                                <button type="button" id="applyFiltersBtnGrid" class="btn-apply-filters">
+                                    <i class="fas fa-sliders-h"></i> Apply
+                                </button>
+                                <button type="button" id="resetFiltersBtnGrid" class="btn-apply-filters">
+                                    <i class="fas fa-undo"></i> Reset
+                                </button>
+                            </div>
+
+                            <!-- Single View Toggle Button -->
+                            <div class="view-toggle-container">
+                                <button type="button" id="viewToggleGrid" class="view-toggle-single"
+                                        data-current-view="@Model.ViewMode">
+                                    <span class="view-toggle-icon">
+                                        <i class="@(Model.ViewMode == "list" ? "fas fa-list" : "fas fa-th-large")"></i>
+                                    </span>
+                                    <span class="view-toggle-text">
+                                        @(Model.ViewMode == "list" ? "List View" : "Grid View")
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="admin-table-wrapper">
+                    <div class="products-grid" id="productsGridContainer">
+                        @if (Model.Items != null && Model.Items.Any())
+                        {
+                            foreach (var product in Model.Items)
+                            {
+                                // Determine product badge
+                                string productBadge = "";
+                                string badgeClass = "";
+                                string badgeIcon = "";
+                                switch (product.Badge)
+                                {
+                                    case ProductBadge.BestSeller:
+                                        productBadge = "Best Seller";
+                                        badgeClass = "badge popular";
+                                        badgeIcon = "fas fa-crown";
+                                        break;
+                                    case ProductBadge.New:
+                                        productBadge = "New";
+                                        badgeClass = "badge new";
+                                        badgeIcon = "fas fa-star";
+                                        break;
+                                    case ProductBadge.Limited:
+                                        productBadge = "Limited";
+                                        badgeClass = "badge limited";
+                                        badgeIcon = "fas fa-exclamation";
+                                        break;
+                                    case ProductBadge.Seasonal:
+                                        productBadge = "Seasonal";
+                                        badgeClass = "badge seasonal";
+                                        badgeIcon = "fas fa-leaf";
+                                        break;
+                                    case ProductBadge.LowCaffeine:
+                                        productBadge = "Low Caffeine";
+                                        badgeClass = "badge low-caffeine";
+                                        badgeIcon = "fas fa-battery-quarter";
+                                        break;
+                                    case ProductBadge.MediumCaffeine:
+                                        productBadge = "Medium Caffeine";
+                                        badgeClass = "badge medium-caffeine";
+                                        badgeIcon = "fas fa-battery-half";
+                                        break;
+                                    case ProductBadge.HighCaffeine:
+                                        productBadge = "High Caffeine";
+                                        badgeClass = "badge high-caffeine";
+                                        badgeIcon = "fas fa-battery-full";
+                                        break;
+                                    default:
+                                        productBadge = "";
+                                        badgeClass = "";
+                                        badgeIcon = "";
+                                        break;
+                                }
+
+                                // Determine stock dot color
+                                string stockDotClass = "";
+                                if (product.StockQuantity == 0)
+                                {
+                                    stockDotClass = "stock-dot-out";
+                                }
+                                else if (product.StockQuantity < 10)
+                                {
+                                    stockDotClass = "stock-dot-low";
+                                }
+                                else
+                                {
+                                    stockDotClass = "stock-dot-healthy";
+                                }
+
+                                string categoryName = product.Category != null ? product.Category.CategoryName : "Uncategorized";
+                                string description = product.Description ?? "";
+                                string shortDescription = description.Length > 80 ? description.Substring(0, 80) + "..." : description;
+                                string highlightClass = ViewBag.HighlightId != null && ViewBag.HighlightId == product.ProductID ? "product-row-highlighted" : "";
+                                string newClass = product.Badge == ProductBadge.New ? "product-card-new" : "";
+
+                                <div class="product-card @newClass @highlightClass" data-product-id="@product.ProductID">
+                                    <div class="product-card-header">
+                                        <div class="product-image-container">
+                                            <img src="@product.Image"
+                                                 alt="@product.ProductName"
+                                                 class="product-image"
+                                                 onerror="this.src='/images/products/default-product.png'">
+                                        </div>
+
+                                        @if (!string.IsNullOrEmpty(productBadge))
+                                        {
+                                            <div class="@badgeClass">
+                                                @if (!string.IsNullOrEmpty(badgeIcon))
+                                                {
+                                                    <i class="@badgeIcon me-2"></i>
+                                                }
+                                                @productBadge
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="product-card-body">
+                                        <h4 class="product-name">@product.ProductName</h4>
+
+                                        <div class="product-category">
+                                            <i class="fas fa-tag me-1"></i>
+                                            <span>@categoryName</span>
+                                        </div>
+
+                                        <div class="product-details">
+                                            <div class="product-detail">
+                                                <i class="fas fa-barcode me-1"></i>
+                                                <span>ID: @product.ProductID</span>
+                                            </div>
+                                            <div class="product-detail">
+                                                <i class="fas fa-box me-1"></i>
+                                                <span>Stock: @product.StockQuantity units</span>
+                                            </div>
+                                            @if (!string.IsNullOrEmpty(shortDescription))
+                                            {
+                                                <div class="product-detail">
+                                                    <i class="fas fa-align-left me-1"></i>
+                                                    <span title="@description">@shortDescription</span>
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <div class="product-price product-price-rm">
+                                            @product.Price.ToString("N2")
+                                        </div>
+
+                                        <div class="product-stock">
+                                            <div class="stock-info">
+                                                <span class="stock-dot-card @stockDotClass"></span>
+                                                <span class="stock-quantity">@product.StockQuantity in stock</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="product-card-footer">
+                                        <a href="/ProductManagement/EditProduct/@product.ProductID" class="btn-action-card btn-edit-card">
+                                            <i class="fas fa-edit me-1"></i>
+                                            Edit
+                                        </a>
+                                        <button type="button"
+                                                class="btn-action-card btn-view-card view-product-btn"
+                                                data-product-id="@product.ProductID"
+                                                data-product-name="@product.ProductName"
+                                                data-product-price="@product.Price"
+                                                data-product-category="@categoryName"
+                                                data-product-badge="@product.Badge"
+                                                data-product-desc="@product.Description"
+                                                data-product-image="@product.Image"
+                                                data-product-stock="@product.StockQuantity"
+                                                data-product-recipe="@product.Recipe">
+                                            <i class="fas fa-eye me-1"></i>
+                                            View
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="products-grid-empty">
+                                <i class="far fa-circle products-grid-empty-icon"></i>
+                                <div class="products-grid-empty-content">
+                                    <h4 class="products-grid-empty-title">
+                                        @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                                        {
+                                            <span>No products found for "<strong>@Model.SearchTerm</strong>"</span>
+                                        }
+                                        else
+                                        {
+                                            <span>No Products Found</span>
+                                        }
+                                    </h4>
+                                    <p class="products-grid-empty-message">
+                                        @if (!string.IsNullOrEmpty(Model.SearchTerm) || Model.CategoryId != "all" || Model.StockFilter != "all")
+                                        {
+                                            <span>Try adjusting your search filters</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Try adding new products to get started</span>
+                                        }
+                                    </p>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a href="/ProductManagement/CreateProduct" class="btn-admin-with-icon">
+                                            <i class="fas fa-plus me-1"></i> Add New Product
+                                        </a>
+                                        @if (!string.IsNullOrEmpty(Model.SearchTerm) || Model.CategoryId != "all" || Model.StockFilter != "all")
+                                        {
+                                            <a href="/ProductManagement/Products" class="btn-admin-secondary">
+                                                <i class="fas fa-undo me-2"></i> Clear Filters
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- ========== PAGINATION FOR GRID VIEW ========== -->
+                    <div class="products-pagination">
+                        <span id="pageInfo">Page @Model.Page of @totalPages</span>
+
+                        <div class="products-pagination-btns">
+                            <button class="btn-gold pagination-btn"
+                                    onclick="changePage(@(Model.Page - 1), 'grid')"
+                                    @(Model.Page <= 1 ? "disabled" : "")>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+
+                            <button class="btn-gold pagination-btn"
+                                    onclick="changePage(@(Model.Page + 1), 'grid')"
+                                    @(Model.Page >= totalPages ? "disabled" : "")>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notifications Container -->
+<div id="adminToastContainer" class="admin-toast-container"></div>
+
+<!-- UPDATED LIVE PREVIEW MODAL -->
+<div id="productPreviewModal" class="preview-modal" style="display: none;">
+    <div class="preview-modal-overlay" id="previewModalOverlay"></div>
+    <div class="preview-modal-content">
+        <div class="preview-modal-header">
+            <h3><i class="fas fa-eye"></i> Product Preview</h3>
+            <button type="button" class="preview-close-btn" id="closeProductPreviewBtn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="preview-modal-body">
+            <div class="preview-modal-card">
+                <!-- Two Column Layout -->
+                <div class="preview-modal-grid">
+                    <!-- Left Column: Image Only -->
+                    <div class="preview-modal-left">
+                        <div class="preview-modal-image-container">
+                            <img id="previewModalImage" src="" alt="Preview" class="preview-modal-image" style="display: none;" />
+                            <div id="noImagePreview" class="preview-modal-no-image" style="display: flex;">
+                                <i class="fas fa-image"></i>
+                                <p>No image available</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Everything below image -->
+                    <div class="preview-modal-right">
+                        <!-- Title -->
+                        <div class="preview-title-row">
+                            <h4 id="previewModalTitle" class="preview-modal-title">Product Name</h4>
+                        </div>
+
+                        <!-- Price Badge -->
+                        <div class="preview-price-row">
+                            <div class="price-frame-content">
+                                <span id="previewModalPrice" class="price-amount">RM 0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Category, Stock, Badge - Same Line -->
+                        <div class="preview-info-row">
+                            <div class="preview-info-item">
+                                <span class="preview-info-label"><i class="fas fa-tags"></i> Category</span>
+                                <span id="previewModalCategory" class="preview-info-value">Not selected</span>
+                            </div>
+                            <div class="preview-info-item">
+                                <span class="preview-info-label"><i class="fas fa-box"></i> Stock</span>
+                                <span id="previewModalStock" class="preview-info-value">0 units</span>
+                            </div>
+                            <div class="preview-info-item">
+                                <span class="preview-info-label"><i class="fas fa-star"></i> Badge</span>
+                                <span id="previewModalBadge" class="preview-info-value">None</span>
+                            </div>
+                        </div>
+
+                        <!-- Description Section -->
+                        <div class="preview-section">
+                            <div class="preview-section-header">
+                                <h5><i class="fas fa-align-left"></i> Description</h5>
+                            </div>
+                            <div class="preview-section-content">
+                                <p id="previewModalDesc" class="preview-section-text">No description available</p>
+                            </div>
+                        </div>
+
+                        <!-- Recipe Instructions Section -->
+                        <div class="preview-section">
+                            <div class="preview-section-header">
+                                <h5><i class="fas fa-utensils"></i> Recipe Instructions</h5>
+                            </div>
+                            <div class="preview-section-content">
+                                <p id="previewModalRecipe" class="preview-section-text recipe-text">No recipe instructions available</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="preview-modal-footer">
+            <button type="button" class="btn-admin-secondary" id="closeProductPreviewBtn2">
+                <i class="fas fa-times"></i> Close Preview
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ========== GLOBAL VARIABLES ==========
+        window.currentPage = @Model.Page;
+        window.currentPageSize = @Model.PageSize;
+        window.currentViewMode = '@Model.ViewMode';
+        window.totalCount = @Model.TotalCount;
+        window.isLoading = false;
+        window.searchTimer = null;
+        window.filtersChanged = false;
+
+        // ========== TOAST NOTIFICATION SYSTEM ==========
+        function showToast(type, title, message, duration = 5000) {
+            const container = document.getElementById('adminToastContainer');
+            if (!container) {
+                console.warn('Toast container not found');
+                return;
+            }
+
+            const toastId = 'toast-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+
+            let icon;
+            let toastClass;
+
+            switch(type) {
+                case 'success':
+                    icon = '<i class="fas fa-check-circle"></i>';
+                    toastClass = 'admin-toast-success';
+                    break;
+                case 'error':
+                    icon = '<i class="fas fa-exclamation-circle"></i>';
+                    toastClass = 'admin-toast-error';
+                    duration = 8000; // Longer for errors
+                    break;
+                case 'warning':
+                    icon = '<i class="fas fa-exclamation-triangle"></i>';
+                    toastClass = 'admin-toast-warning';
+                    break;
+                case 'info':
+                    icon = '<i class="fas fa-info-circle"></i>';
+                    toastClass = 'admin-toast-info';
+                    break;
+                default:
+                    icon = '<i class="fas fa-bell"></i>';
+                    toastClass = 'admin-toast-info';
+            }
+
+            const toastHTML = `
+                <div id="${toastId}" class="admin-toast ${toastClass}">
+                    <div class="admin-toast-icon">
+                        ${icon}
+                    </div>
+                    <div class="admin-toast-content">
+                        <h4 class="admin-toast-title">${title}</h4>
+                        <p class="admin-toast-message">${message}</p>
+                    </div>
+                    <button type="button" class="admin-toast-close" onclick="removeToast('${toastId}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="admin-toast-progress">
+                        <div class="admin-toast-progress-bar"></div>
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('afterbegin', toastHTML);
+
+            const toastElement = document.getElementById(toastId);
+
+            // Animate in
+            setTimeout(() => {
+                toastElement.classList.add('show');
+            }, 10);
+
+            // Auto remove after duration
+            if (duration > 0) {
+                setTimeout(() => {
+                    removeToast(toastId);
+                }, duration);
+            }
+
+            return toastId;
+        }
+
+        function removeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (!toast) return;
+
+            toast.classList.remove('show');
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(120%)';
+
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, 300);
+        }
+
+        function showSuccessToast(message, title = 'Success') {
+            return showToast('success', title, message);
+        }
+
+        function showErrorToast(message, title = 'Error') {
+            return showToast('error', title, message, 8000);
+        }
+
+        function showWarningToast(message, title = 'Warning') {
+            return showToast('warning', title, message, 6000);
+        }
+
+        function showInfoToast(message, title = 'Info') {
+            return showToast('info', title, message, 5000);
+        }
+
+        // ========== INITIALIZE TOASTS FROM TEMPDATA ==========
+        function initializeToastsFromTempData() {
+            // Check for success toast from TempData
+            const successMessage = '@Html.Raw(TempData["Success"])';
+            if (successMessage && successMessage.trim() !== '') {
+                setTimeout(() => {
+                    showSuccessToast(successMessage);
+                }, 500);
+            }
+
+            // Check for error toast from TempData
+            const errorMessage = '@Html.Raw(TempData["FormErrors"])';
+            if (errorMessage && errorMessage.trim() !== '') {
+                setTimeout(() => {
+                    showErrorToast(errorMessage);
+                }, 500);
+            }
+
+            // Also check for old error message format
+            const oldErrorMessage = '@Html.Raw(TempData["ErrorMessage"])';
+            if (oldErrorMessage && oldErrorMessage.trim() !== '') {
+                setTimeout(() => {
+                    showErrorToast(oldErrorMessage);
+                }, 500);
+            }
+        }
+
+        // ========== LOADING FUNCTIONS ==========
+        function showLoading() {
+            if (window.isLoading) return;
+            window.isLoading = true;
+
+            console.log('Showing loading overlay...');
+
+            const loadingHTML = `
+                <div class="product-loading-overlay" style="display: flex !important;">
+                    <div class="product-loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading products...</p>
+                    </div>
+                </div>
+            `;
+
+            const tableWrapper = document.querySelector('.products-table-container');
+            if (tableWrapper) {
+                console.log('Table wrapper found, adding loading spinner');
+                tableWrapper.style.position = 'relative';
+                tableWrapper.style.minHeight = '200px';
+                if (!tableWrapper.querySelector('.product-loading-overlay')) {
+                    tableWrapper.insertAdjacentHTML('beforeend', loadingHTML);
+                }
+            } else {
+                console.error('Table wrapper not found!');
+            }
+        }
+
+        function hideLoading() {
+            window.isLoading = false;
+            console.log('Hiding loading spinner...');
+
+            document.querySelectorAll('.product-loading-overlay').forEach(el => {
+                console.log('Removing loading overlay');
+                el.remove();
+            });
+
+            document.querySelectorAll('.products-table-container').forEach(el => {
+                el.style.minHeight = '';
+            });
+        }
+
+        // ========== HELPER FUNCTIONS ==========
+        function updateURL(params) {
+            const baseUrl = window.location.pathname;
+            const queryString = new URLSearchParams(params).toString();
+            const newUrl = queryString ? `${baseUrl}?${queryString}` : baseUrl;
+            window.history.pushState({}, '', newUrl);
+        }
+
+        function getFormData(viewMode = null) {
+            const activeView = document.querySelector('.view-content.active');
+            const isListView = activeView.id === 'listView';
+
+            let search, category, stock, pageSize;
+
+            if (isListView) {
+                search = document.getElementById('searchInput')?.value || '';
+                category = document.getElementById('categorySelect')?.value || 'all';
+                stock = document.getElementById('stockSelect')?.value || 'all';
+                pageSize = document.getElementById('pageSizeSelect')?.value || '20';
+            } else {
+                search = document.getElementById('searchInputGrid')?.value || '';
+                category = document.getElementById('categorySelectGrid')?.value || 'all';
+                stock = document.getElementById('stockSelectGrid')?.value || 'all';
+                pageSize = document.getElementById('pageSizeSelectGrid')?.value || '20';
+            }
+
+            const targetViewMode = viewMode || window.currentViewMode;
+
+            // Ensure pageSize is a number
+            pageSize = parseInt(pageSize) || 20;
+            if (pageSize < 10) pageSize = 10;
+            if (pageSize > 100) pageSize = 100;
+
+            return {
+                search: search.trim(),
+                category: category,
+                stock: stock,
+                page: window.currentPage || 1,
+                pageSize: pageSize,
+                viewMode: targetViewMode
+            };
+        }
+
+        // ========== PAGE INFO UPDATER ==========
+        function updatePageInfo() {
+            const pageInfoElements = document.querySelectorAll('#pageInfo');
+            if (pageInfoElements.length > 0) {
+                // Calculate total pages based on total count and current page size
+                const totalPages = Math.ceil(window.totalCount / window.currentPageSize);
+                if (totalPages === 0) {
+                    pageInfoElements.forEach(el => {
+                        el.textContent = `Page ${window.currentPage} of 1`;
+                    });
+                } else {
+                    pageInfoElements.forEach(el => {
+                        el.textContent = `Page ${window.currentPage} of ${totalPages}`;
+                    });
+                }
+            }
+        }
+
+        // ========== PAGINATION FUNCTIONS ==========
+        window.changePage = async function(newPage, viewMode) {
+            console.log('changePage called:', {
+                newPage,
+                viewMode,
+                currentPage: window.currentPage,
+                totalCount: window.totalCount,
+                currentPageSize: window.currentPageSize
+            });
+
+            if (newPage < 1) return;
+
+            // Calculate total pages to validate
+            const totalPages = Math.ceil(window.totalCount / window.currentPageSize);
+            if (totalPages === 0 && newPage > 1) return;
+            if (newPage > totalPages) return;
+
+            window.currentPage = newPage;
+            reloadContent();
+        };
+
+        // ========== SEARCH AUTO-APPLY FUNCTION ==========
+        function scheduleSearchAutoApply() {
+            console.log('Schedule search auto-apply triggered');
+
+            if (window.searchTimer) {
+                clearTimeout(window.searchTimer);
+            }
+
+            window.searchTimer = setTimeout(() => {
+                console.log('Auto-applying search...');
+                applySearchOnly();
+            }, 500);
+        }
+
+        function applySearchOnly() {
+            console.log('applySearchOnly called (search auto-apply)');
+
+            window.currentPage = 1;
+
+            if (!validateSearch()) {
+                return;
+            }
+
+            reloadContent();
+        }
+
+        function applyAllFilters() {
+            console.log('applyAllFilters called (manual apply button)');
+
+            window.currentPage = 1;
+
+            if (!validateSearch()) {
+                return;
+            }
+
+            window.filtersChanged = false;
+            reloadContent();
+        }
+
+        // ========== MAIN AJAX FUNCTION ==========
+        async function reloadContent() {
+            console.log('=== reloadContent START ===');
+
+            try {
+                showLoading();
+
+                const params = getFormData();
+                console.log('Form data for AJAX:', params);
+
+                updateURL(params);
+
+                const response = await fetch(`/ProductManagement/Products?${new URLSearchParams(params)}`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const html = await response.text();
+                console.log('Content loaded, length:', html.length);
+
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                const newContent = doc.querySelector('.product-management-container');
+                if (newContent) {
+                    document.querySelector('.product-management-container').innerHTML = newContent.innerHTML;
+                }
+
+                reinitializeAfterAjax();
+
+                console.log('=== reloadContent SUCCESS ===');
+
+            } catch (error) {
+                console.error('=== reloadContent ERROR ===', error);
+                showSearchError('Error loading product data. Please try again.');
+            } finally {
+                setTimeout(() => {
+                    hideLoading();
+                    console.log('=== reloadContent COMPLETE ===');
+                }, 300);
+            }
+        }
+
+        // ========== REINITIALIZE AFTER AJAX ==========
+        function reinitializeAfterAjax() {
+            console.log('Reinitializing after AJAX...');
+
+            calculateStats();
+            initializeEventListeners();
+            initializeProductPreview(); // This will attach view button events
+            initializeViewToggle();
+            updateGlobalVariables();
+            updatePageInfo();
+            attachModalCloseEvents();
+
+            // Reattach read more functionality
+            document.querySelectorAll('.btn-read-more').forEach(button => {
+                const productId = button.closest('[id^="desc-"]')?.id.replace('desc-', '');
+                if (productId) {
+                    button.onclick = () => toggleDescription(productId);
+                }
+            });
+        }
+
+        function updateGlobalVariables() {
+            // Try to get updated page info
+            const pageInfo = document.getElementById('pageInfo');
+            if (pageInfo) {
+                const match = pageInfo.textContent.match(/Page (\d+) of (\d+)/);
+                if (match) {
+                    window.currentPage = parseInt(match[1]);
+                }
+            }
+
+            // Update page size from form
+            const pageSizeSelect = document.querySelector('select[name="pageSize"]:not([style*="display: none"])');
+            if (pageSizeSelect) {
+                window.currentPageSize = parseInt(pageSizeSelect.value) || 20;
+            }
+
+            // Update view mode
+            const activeView = document.querySelector('.view-content.active');
+            if (activeView) {
+                window.currentViewMode = activeView.id === 'listView' ? 'list' : 'grid';
+            }
+
+            // Update total count from stats
+            const totalProductsElement = document.querySelector('#statTotalProducts h3');
+            if (totalProductsElement) {
+                const totalText = totalProductsElement.textContent.trim();
+                const totalMatch = totalText.match(/\d+/);
+                if (totalMatch) {
+                    window.totalCount = parseInt(totalMatch[0]);
+                }
+            }
+        }
+
+        // ========== READ MORE FUNCTIONALITY ==========
+        function toggleDescription(productId) {
+            const descElement = document.getElementById(`desc-${productId}`);
+            const fullDesc = descElement.getAttribute('data-full-desc');
+            const button = descElement.querySelector('.btn-read-more');
+            const row = descElement.closest('tr');
+
+            if (descElement.classList.contains('expanded')) {
+                // Collapse
+                descElement.classList.remove('expanded');
+                row.classList.remove('expanded-row');
+                if (fullDesc.length > 60) {
+                    descElement.innerHTML = fullDesc.substring(0, 60) + '...' +
+                        '<span class="product-info-expand">' +
+                        '<button type="button" class="btn-read-more" onclick="toggleDescription(\'' + productId + '\')">' +
+                        '<i class="fas fa-chevron-down"></i> Read More' +
+                        '</button>' +
+                        '</span>';
+                } else {
+                    descElement.innerHTML = fullDesc;
+                }
+            } else {
+                // Expand
+                descElement.classList.add('expanded');
+                row.classList.add('expanded-row');
+                descElement.innerHTML = fullDesc +
+                    '<span class="product-info-expand">' +
+                    '<button type="button" class="btn-read-more" onclick="toggleDescription(\'' + productId + '\')">' +
+                    '<i class="fas fa-chevron-up"></i> Show Less' +
+                    '</button>' +
+                    '</span>';
+            }
+        }
+
+        // ========== VALIDATION FUNCTIONS ==========
+        function validateSearch() {
+            const activeView = document.querySelector('.view-content.active');
+            const searchInput = activeView.id === 'listView' ?
+                document.getElementById('searchInput') :
+                document.getElementById('searchInputGrid');
+
+            if (!searchInput) return true;
+
+            const searchTerm = searchInput.value.trim();
+
+            if (searchTerm.length > 100) {
+                showSearchError('Search term cannot exceed 100 characters');
+                searchInput.value = searchTerm.substring(0, 100);
+                return false;
+            }
+
+            const regex = /[<>]/;
+            if (regex.test(searchTerm)) {
+                showSearchError('Search term contains invalid characters');
+                return false;
+            }
+
+            return true;
+        }
+
+        function showSearchError(message) {
+            const errorDiv = document.getElementById('searchError');
+            const messageSpan = document.getElementById('searchErrorMessage');
+
+            if (errorDiv && messageSpan) {
+                messageSpan.textContent = message;
+                errorDiv.style.display = 'block';
+
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // ========== STATS CALCULATION ==========
+        function calculateStats() {
+            const visibleView = document.querySelector('.view-content.active');
+            if (!visibleView) return;
+
+            let availableCount = 0;
+            let outOfStockCount = 0;
+
+            if (visibleView.id === 'listView') {
+                const rows = visibleView.querySelectorAll('.products-table tbody tr[data-product-id]');
+                rows.forEach(row => {
+                    const statusBadge = row.querySelector('.product-status-badge');
+                    if (statusBadge) {
+                        if (statusBadge.classList.contains('product-status-available')) {
+                            availableCount++;
+                        } else if (statusBadge.classList.contains('product-status-outofstock')) {
+                            outOfStockCount++;
+                        }
+                    }
+                });
+            }
+            else if (visibleView.id === 'gridView') {
+                const cards = visibleView.querySelectorAll('.product-card');
+                cards.forEach(card => {
+                    // You may need to add status badges to grid view cards
+                    const stockElement = card.querySelector('.stock-quantity');
+                    if (stockElement) {
+                        const stockText = stockElement.textContent.trim();
+                        const stockMatch = stockText.match(/\d+/);
+                        const stockQuantity = stockMatch ? parseInt(stockMatch[0]) : 0;
+
+                        if (stockQuantity === 0) {
+                            outOfStockCount++;
+                        } else {
+                            availableCount++;
+                        }
+                    }
+                });
+            }
+
+            const statAvailable = document.getElementById('availableCount');
+            const statOutOfStock = document.getElementById('outOfStockCount');
+
+            if (statAvailable) {
+                statAvailable.textContent = availableCount;
+            }
+            if (statOutOfStock) {
+                statOutOfStock.textContent = outOfStockCount;
+            }
+        }
+
+        // ========== EVENT LISTENERS ==========
+        function initializeEventListeners() {
+            console.log('initializeEventListeners called');
+
+            // ========== FILTER EVENT LISTENERS ==========
+
+            // SEARCH INPUT - auto-apply on typing
+            const searchInputs = document.querySelectorAll('#searchInput, #searchInputGrid');
+            searchInputs.forEach(input => {
+                const newInput = input.cloneNode(true);
+                input.parentNode.replaceChild(newInput, input);
+
+                newInput.addEventListener('input', function() {
+                    console.log('Search input changed - will auto-apply');
+                    scheduleSearchAutoApply();
+                });
+
+                newInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        console.log('Enter key pressed in search');
+                        applySearchOnly();
+                    }
+                });
+
+                newInput.addEventListener('blur', validateSearch);
+            });
+
+            // CATEGORY FILTER
+            const categorySelects = document.querySelectorAll('#categorySelect, #categorySelectGrid');
+            categorySelects.forEach(select => {
+                const newSelect = select.cloneNode(true);
+                select.parentNode.replaceChild(newSelect, select);
+
+                newSelect.addEventListener('change', function() {
+                    console.log('Category filter changed - waiting for apply button');
+                    window.filtersChanged = true;
+                });
+            });
+
+            // STOCK FILTER
+            const stockSelects = document.querySelectorAll('#stockSelect, #stockSelectGrid');
+            stockSelects.forEach(select => {
+                const newSelect = select.cloneNode(true);
+                select.parentNode.replaceChild(newSelect, select);
+
+                newSelect.addEventListener('change', function() {
+                    console.log('Stock filter changed - waiting for apply button');
+                    window.filtersChanged = true;
+                });
+            });
+
+            // PAGE SIZE FILTER
+            const pageSizeSelects = document.querySelectorAll('#pageSizeSelect, #pageSizeSelectGrid');
+            pageSizeSelects.forEach(select => {
+                const newSelect = select.cloneNode(true);
+                select.parentNode.replaceChild(newSelect, select);
+
+                newSelect.addEventListener('change', function() {
+                    console.log('Page size changed - waiting for apply button');
+                    window.filtersChanged = true;
+                    window.currentPage = 1; // Reset to page 1 when page size changes
+                });
+            });
+
+            // ========== BUTTON EVENT LISTENERS ==========
+
+            // Apply filters button
+            const applyBtns = document.querySelectorAll('#applyFiltersBtn, #applyFiltersBtnGrid');
+            applyBtns.forEach(btn => {
+                const newBtn = btn.cloneNode(true);
+                btn.parentNode.replaceChild(newBtn, btn);
+
+                newBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Apply filters button clicked (manual - all filters)');
+                    applyAllFilters();
+                });
+            });
+
+            // Reset filters button
+            const resetBtns = document.querySelectorAll('#resetFiltersBtn, #resetFiltersBtnGrid');
+            resetBtns.forEach(btn => {
+                const newBtn = btn.cloneNode(true);
+                btn.parentNode.replaceChild(newBtn, btn);
+
+                newBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Reset filters button clicked');
+
+                    const activeView = document.querySelector('.view-content.active');
+                    if (activeView.id === 'listView') {
+                        document.getElementById('searchInput').value = '';
+                        document.getElementById('categorySelect').value = 'all';
+                        document.getElementById('stockSelect').value = 'all';
+                        document.getElementById('pageSizeSelect').value = '20';
+                    } else {
+                        document.getElementById('searchInputGrid').value = '';
+                        document.getElementById('categorySelectGrid').value = 'all';
+                        document.getElementById('stockSelectGrid').value = 'all';
+                        document.getElementById('pageSizeSelectGrid').value = '20';
+                    }
+
+                    window.currentPage = 1;
+                    window.filtersChanged = false;
+
+                    applyAllFilters();
+                });
+            });
+
+            // ========== KEYBOARD SHORTCUTS ==========
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    console.log('Ctrl+Enter pressed - applying all filters');
+                    applyAllFilters();
+                }
+
+                const activeView = document.querySelector('.view-content.active');
+                const searchInput = activeView.id === 'listView' ?
+                    document.getElementById('searchInput') :
+                    document.getElementById('searchInputGrid');
+
+                if (e.key === 'Escape' && searchInput && document.activeElement === searchInput) {
+                    searchInput.value = '';
+                    applySearchOnly();
+                }
+            });
+
+            // ========== PAGE UNLOAD WARNING ==========
+            window.addEventListener('beforeunload', function(e) {
+                if (window.filtersChanged) {
+                    e.preventDefault();
+                    e.returnValue = 'You have unsaved filter changes. Are you sure you want to leave?';
+                    return e.returnValue;
+                }
+            });
+        }
+
+        // ========== VIEW TOGGLE ==========
+        function initializeViewToggle() {
+            const viewToggleBtn = document.querySelector('#viewToggle');
+            const viewToggleBtnGrid = document.querySelector('#viewToggleGrid');
+
+            if (viewToggleBtn) {
+                viewToggleBtn.addEventListener('click', viewToggleHandler);
+            }
+
+            if (viewToggleBtnGrid) {
+                viewToggleBtnGrid.addEventListener('click', viewToggleHandler);
+            }
+
+            updateViewToggleButton(window.currentViewMode);
+        }
+
+        function viewToggleHandler(e) {
+            e.preventDefault();
+            const currentView = this.dataset.currentView;
+            const newView = currentView === "list" ? "grid" : "list";
+
+            window.currentViewMode = newView;
+
+            const params = getFormData(newView);
+            updateURL(params);
+
+            reloadContent();
+        }
+
+        function updateViewToggleButton(viewType) {
+            const buttons = document.querySelectorAll('.view-toggle-single');
+            buttons.forEach(button => {
+                const icon = button.querySelector('.view-toggle-icon i');
+                const text = button.querySelector('.view-toggle-text');
+
+                if (viewType === "list") {
+                    icon.className = "fas fa-list";
+                    text.textContent = "List View";
+                } else {
+                    icon.className = "fas fa-th-large";
+                    text.textContent = "Grid View";
+                }
+
+                button.dataset.currentView = viewType;
+            });
+        }
+
+        // ========== PRODUCT PREVIEW MODAL ==========
+        function initializeProductPreview() {
+            console.log('Initializing product preview...');
+
+            // Remove existing event listeners to prevent duplicates
+            document.querySelectorAll('.view-product-btn').forEach(button => {
+                button.removeEventListener('click', productPreviewHandler);
+                button.addEventListener('click', productPreviewHandler);
+            });
+
+            // Also initialize close buttons
+            const closeBtn1 = document.getElementById('closeProductPreviewBtn');
+            const closeBtn2 = document.getElementById('closeProductPreviewBtn2');
+            const overlay = document.getElementById('previewModalOverlay');
+
+            if (closeBtn1) {
+                closeBtn1.onclick = closeProductPreview;
+            }
+            if (closeBtn2) {
+                closeBtn2.onclick = closeProductPreview;
+            }
+            if (overlay) {
+                overlay.onclick = closeProductPreview;
+            }
+        }
+
+        function productPreviewHandler(e) {
+            console.log('View button clicked');
+            e.preventDefault();
+
+            const button = this;
+            const productId = button.getAttribute('data-product-id');
+            const productName = button.getAttribute('data-product-name');
+            const productPrice = button.getAttribute('data-product-price');
+            const productCategory = button.getAttribute('data-product-category');
+            const productBadge = button.getAttribute('data-product-badge');
+            const productDesc = button.getAttribute('data-product-desc');
+            const productImage = button.getAttribute('data-product-image');
+            const productStock = button.getAttribute('data-product-stock');
+            const productRecipe = button.getAttribute('data-product-recipe');
+
+            console.log('Product data:', {
+                productId,
+                productName,
+                productPrice,
+                productStock,
+                productRecipe
+            });
+
+            // Update modal content
+            document.getElementById('previewModalTitle').textContent = productName || 'Product Name';
+            document.getElementById('previewModalPrice').textContent = 'RM ' + (parseFloat(productPrice) || 0).toFixed(2);
+            document.getElementById('previewModalCategory').textContent = productCategory || 'Not selected';
+            document.getElementById('previewModalBadge').textContent = productBadge || 'None';
+            document.getElementById('previewModalDesc').textContent = productDesc || 'No description available';
+
+            // Display stock quantity
+            const stockQuantity = parseInt(productStock) || 0;
+            document.getElementById('previewModalStock').textContent = stockQuantity + ' units';
+
+            // Display recipe instructions (use description if recipe is empty)
+            const recipeText = productRecipe && productRecipe.trim() !== '' ?
+                productRecipe : (productDesc || 'No recipe instructions available');
+            document.getElementById('previewModalRecipe').textContent = recipeText;
+
+            // Handle image display
+            const previewImage = document.getElementById('previewModalImage');
+            const noImagePreview = document.getElementById('noImagePreview');
+
+            if (productImage && productImage.trim() !== '' && productImage !== '/images/products/default-product.png') {
+                previewImage.src = productImage;
+                previewImage.style.display = 'block';
+                previewImage.classList.add('loaded');
+
+                if (noImagePreview) {
+                    noImagePreview.style.display = 'none';
+                }
+
+                // Ensure image fits container properly
+                previewImage.onload = function() {
+                    this.style.width = '100%';
+                    this.style.height = '100%';
+                    this.style.objectFit = 'contain';
+                    this.style.objectPosition = 'center';
+                    this.style.opacity = '1';
+                };
+
+                // If image is already loaded, trigger onload manually
+                if (previewImage.complete) {
+                    previewImage.onload();
+                }
+            } else {
+                previewImage.style.display = 'none';
+                previewImage.classList.remove('loaded');
+                if (noImagePreview) {
+                    noImagePreview.style.display = 'flex';
+                }
+            }
+
+            // Show modal
+            document.getElementById('productPreviewModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProductPreview() {
+            document.getElementById('productPreviewModal').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        // Add modal close on overlay click and Escape key
+        function attachModalCloseEvents() {
+            const modal = document.getElementById('productPreviewModal');
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('preview-modal-overlay')) {
+                        closeProductPreview();
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && document.getElementById('productPreviewModal').style.display === 'block') {
+                    closeProductPreview();
+                }
+            });
+        }
+
+        // ========== INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Document ready - Product Management');
+
+            calculateStats();
+            initializeEventListeners();
+            initializeProductPreview(); // This attaches the view button events
+            initializeViewToggle();
+            updatePageInfo();
+            attachModalCloseEvents();
+
+            // Initialize toast notifications from TempData
+            initializeToastsFromTempData();
+
+            // Initialize read more functionality
+            document.querySelectorAll('.btn-read-more').forEach(button => {
+                const productId = button.closest('[id^="desc-"]')?.id.replace('desc-', '');
+                if (productId) {
+                    button.onclick = () => toggleDescription(productId);
+                }
+            });
+
+            // HIGHLIGHT NEW PRODUCT
+            const highlightId = '@ViewBag.HighlightId';
+            if (highlightId) {
+                setTimeout(() => {
+                    const currentView = document.querySelector('.view-content.active');
+                    const highlightedElement = currentView.querySelector(`[data-product-id="${highlightId}"]`);
+
+                    if (highlightedElement) {
+                        highlightedElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                        highlightedElement.style.animation = 'productHighlight 2s ease 3';
+
+                        setTimeout(() => {
+                            highlightedElement.classList.remove('product-row-highlighted');
+                            highlightedElement.style.animation = '';
+                        }, 5000);
+                    }
+                }, 500);
+            }
+        });
+
+        // ========== HELPER FUNCTIONS ==========
+        // Make functions globally available
+        window.reloadContent = reloadContent;
+        window.changePage = changePage;
+        window.applyAllFilters = applyAllFilters;
+        window.applySearchOnly = applySearchOnly;
+        window.updatePageInfo = updatePageInfo;
+        window.toggleDescription = toggleDescription;
+        window.showToast = showToast;
+        window.showSuccessToast = showSuccessToast;
+        window.showErrorToast = showErrorToast;
+        window.removeToast = removeToast;
+    </script>
+}

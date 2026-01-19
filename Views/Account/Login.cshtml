@@ -1,0 +1,206 @@
+﻿@model Mini_Project.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Login - The Mystery Leaf";
+}
+
+<div class="login-container-victorian">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100 py-5">
+            <div class="col-md-10 col-lg-9">
+                <div class="row g-0 login-wrapper-victorian">
+                    <!-- Left Side - Victorian Branding -->
+                    <div class="col-lg-6 login-brand-victorian">
+                        <div class="brand-content-victorian">
+                            <div class="brand-icon-victorian mb-4">
+                                <img src="~/images/favicon.png" alt="The Mystery Leaf Logo" class="img-fluid" />
+                            </div>
+                            <h2 class="brand-title-victorian mb-3">
+                                THE MYSTERY<br>
+                                <span style="color: var(--gold);">LEAF</span>
+                            </h2>
+                            <p class="brand-description-victorian mb-4">
+                                <em>"Where every cup tells a story... and every leaf holds a secret"</em>
+                            </p>
+                            <div class="brand-features-victorian">
+                                <div class="brand-feature-victorian">
+                                    <i class="fas fa-certificate"></i>
+                                    <span>Enigmatic Brews Since 1892</span>
+                                </div>
+                                <div class="brand-feature-victorian">
+                                    <i class="fas fa-certificate"></i>
+                                    <span>Secret Recipes & Hidden Flavors</span>
+                                </div>
+                                <div class="brand-feature-victorian">
+                                    <i class="fas fa-certificate"></i>
+                                    <span>A Journey of Discovery</span>
+                                </div>
+                            </div>
+                            <div class="vintage-ornament mt-4">
+                                <span>✧</span>
+                                <span>ESTABLISHED 1892</span>
+                                <span>✧</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Side - Login Form -->
+                    <div class="col-lg-6 login-form-victorian">
+                        <div class="login-form-content-victorian">
+                            <div class="text-center mb-4">
+                                <h3 class="login-heading-victorian">Welcome Back!</h3>
+                                <p class="login-subheading-victorian">Unlock your account to discover hidden flavors</p>
+                            </div>
+
+                            <form asp-action="Login" method="post" class="victorian-login-form">
+                                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger-victorian" role="alert"></div>
+
+                                <!-- Username/Email Field -->
+                                <div class="form-group-victorian mb-4">
+                                    <label asp-for="UsernameOrEmail" class="form-label-victorian">
+                                        <i class="fas fa-user-circle"></i> Username
+                                    </label>
+                                    <div class="input-wrapper-victorian">
+                                        <i class="fas fa-user input-icon"></i>
+                                        <input asp-for="UsernameOrEmail"
+                                               class="form-control-victorian"
+                                               placeholder="Enter your name..."
+                                               autofocus />
+                                    </div>
+                                    <span asp-validation-for="UsernameOrEmail" class="text-danger-victorian small"></span>
+                                </div>
+
+                                <!-- Password Field -->
+                                <div class="form-group-victorian mb-4">
+                                    <label asp-for="Password" class="form-label-victorian">
+                                        <i class="fas fa-key"></i> Password
+                                    </label>
+                                    <div class="input-wrapper-victorian password-wrapper">
+                                        <i class="fas fa-lock input-icon"></i>
+                                        <input asp-for="Password"
+                                               class="form-control-victorian"
+                                               type="password"
+                                               id="passwordInput"
+                                               placeholder="Enter your password..." />
+                                        <button type="button" class="password-toggle-victorian" onclick="togglePassword()" aria-label="Toggle password visibility">
+                                            <i class="fas fa-eye" id="toggleIcon"></i>
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="Password" class="text-danger-victorian small"></span>
+                                </div>
+
+                                <!-- Remember Me & Forgot Password -->
+                                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                                    <div class="form-check-victorian">
+                                        <input asp-for="RememberMe" class="form-check-input-victorian" id="rememberMe" />
+                                        <label asp-for="RememberMe" class="form-check-label-victorian" for="rememberMe">
+                                            Remember me
+                                        </label>
+                                    </div>
+                                    <a href="/Account/ForgotPassword" class="forgot-link-victorian">
+                                        <i class="fas fa-question-circle me-1"></i>Forgot Password?
+                                    </a>
+                                </div>
+
+                                <!-- reCAPTCHA -->
+                                <div class="form-group-victorian mb-4">
+                                    <div class="recaptcha-wrapper">
+                                        <div class="g-recaptcha" data-sitekey="@ViewBag.RecaptchaSiteKey" data-callback="onRecaptchaCallback"></div>
+                                    </div>
+                                    <input type="hidden" id="RecaptchaResponse" name="RecaptchaResponse" />
+                                    <span id="recaptchaError" class="text-danger-victorian small" style="display: none;">
+                                        Please verify that you are not a robot
+                                    </span>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" class="btn-victorian-primary w-100 mb-3" id="loginButton">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Enter The Mystery
+                                </button>
+
+                                <!-- Sign Up Link -->
+                                <div class="text-center signup-section-victorian">
+                                    <div class="ornamental-divider">
+                                        <span>❖</span>
+                                    </div>
+                                    <p class="signup-text-victorian">
+                                        New to our establishment?
+                                    </p>
+                                    <a asp-action="Register" class="signup-link-victorian">
+                                        <i class="fas fa-user-plus me-2"></i>Join The Mystery
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+
+    <!-- Google reCAPTCHA -->
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('passwordInput');
+            const toggleIcon = document.getElementById('toggleIcon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // reCAPTCHA callback
+        function onRecaptchaCallback(token) {
+            console.log('reCAPTCHA token received:', token);
+            document.getElementById('RecaptchaResponse').value = token;
+            document.getElementById('recaptchaError').style.display = 'none';
+            console.log('Token saved to hidden field');
+        }
+
+        // Validate reCAPTCHA before form submission
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('.victorian-login-form');
+
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    const recaptchaResponse = document.getElementById('RecaptchaResponse').value;
+                    const recaptchaError = document.getElementById('recaptchaError');
+
+                    if (!recaptchaResponse) {
+                        e.preventDefault();
+                        recaptchaError.style.display = 'block';
+                        return false;
+                    } else {
+                        recaptchaError.style.display = 'none';
+                    }
+                });
+            }
+        });
+
+        // Add fade-in animation on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginWrapper = document.querySelector('.login-wrapper-victorian');
+            if (loginWrapper) {
+                loginWrapper.style.opacity = '0';
+                loginWrapper.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    loginWrapper.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                    loginWrapper.style.opacity = '1';
+                    loginWrapper.style.transform = 'translateY(0)';
+                }, 100);
+            }
+        });
+    </script>
+}

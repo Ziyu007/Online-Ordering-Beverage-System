@@ -1,0 +1,77 @@
+﻿@using Mini_Project.Helpers
+@{
+    var stats = ViewBag.Stats as ProductStats;
+    var total = stats?.Total ?? 0;
+    var available = stats?.Available ?? 0;
+    var outOfStock = stats?.OutOfStock ?? 0;
+    var lowStock = stats?.LowStock ?? 0;
+    var healthyStock = stats?.HealthyStock ?? 0;
+}
+
+<div class="product-stats-grid">
+    <!-- Total Products -->
+    <div class="product-stat-card active" id="statTotalProducts"
+         onclick="filterByStat('all', 'all')">
+        <div class="product-stat-icon" style="background: linear-gradient(135deg, #C19A5B 0%, #8B6B2C 100%);">
+            <i class="fas fa-boxes"></i>
+        </div>
+        <div class="product-stat-content">
+            <h3>@total</h3>
+            <p>Total Products</p>
+            <span class="product-stat-sub">All items in menu</span>
+        </div>
+    </div>
+
+    <!-- Healthy Stock -->
+    <div class="product-stat-card" id="statHealthyStock"
+         onclick="filterByStat('Available', 'healthy')">
+        <div class="product-stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #047857 100%);">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="product-stat-content">
+            <h3>@healthyStock</h3>
+            <p>Healthy Stock</p>
+            <span class="product-stat-sub">Stock ≥ 10 units</span>
+        </div>
+    </div>
+
+    <!-- Low Stock -->
+    <div class="product-stat-card" id="statLowStock"
+         onclick="filterByStat('Available', 'low')">
+        <div class="product-stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="product-stat-content">
+            <h3>@lowStock</h3>
+            <p>Low Stock</p>
+            <span class="product-stat-sub">Below 10 units</span>
+        </div>
+    </div>
+
+    <!-- Out of Stock -->
+    <div class="product-stat-card" id="statOutOfStock"
+         onclick="filterByStat('OutOfStock', 'out')">
+        <div class="product-stat-icon" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+            <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="product-stat-content">
+            <h3>@outOfStock</h3>
+            <p>Out of Stock</p>
+            <span class="product-stat-sub">Need restock</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterByStat(status, stock) {
+        // Update filter values
+        $('select[name="stock"]').val(stock);
+
+        // Trigger AJAX update
+        updateProductsTable();
+
+        // Highlight active card
+        $('.product-stat-card').removeClass('active');
+        $(event.currentTarget).addClass('active');
+    }
+</script>
